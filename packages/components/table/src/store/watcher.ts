@@ -1,4 +1,12 @@
-import { computed, getCurrentInstance, ref, toRefs, unref, watch } from 'vue'
+import {
+  computed,
+  getCurrentInstance,
+  ref,
+  toRaw,
+  toRefs,
+  unref,
+  watch,
+} from 'vue'
 import { ensureArray, hasOwn, isArray, isString } from '@element-plus/utils'
 import {
   getColumnById,
@@ -52,7 +60,7 @@ const doFlattenColumns = <T extends DefaultRow>(
       // eslint-disable-next-line prefer-spread
       result.push.apply(result, doFlattenColumns(column.children))
     } else {
-      result.push(column)
+      result.push(toRaw(column))
     }
   })
   return result
