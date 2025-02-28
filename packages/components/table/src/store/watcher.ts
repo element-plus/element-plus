@@ -60,7 +60,7 @@ const doFlattenColumns = <T extends DefaultRow>(
       // eslint-disable-next-line prefer-spread
       result.push.apply(result, doFlattenColumns(column.children))
     } else {
-      result.push(toRaw(column))
+      result.push(column)
     }
   })
   return result
