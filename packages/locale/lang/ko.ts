@@ -192,7 +192,7 @@ export default {
     },
     popconfirm: {
       confirmButtonText: '예',
-      cancelButtonText: '아니오',
+      cancelButtonText: '아니요',
     },
     carousel: {
       leftArrow: '캐러셀 왼쪽 화살표',
