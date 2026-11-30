@@ -90,7 +90,87 @@ describe('Table body rendering', () => {
     })
   })
 
+  it('does not re-render a static slot column when the parent updates the columns', async () => {
+    const render = vi.fn((row) => row.name)
+    wrapper = mount({
+      components: { ElTable, ElTableColumn },
+      template: `
+        <el-table :data="testData">
+          <el-table-column prop="name">
+            <template #default="{ row }">{{ render(row) }}</template>
+          </el-table-column>
+          <el-table-column v-for="item in columns" :key="item.prop" :prop="item.prop" :label="item.label">
+            <template #default="{ row }">{{ item.label }}{{ row[item.prop] }}</template>
+          </el-table-column>
+        </el-table>
+      `,
+      data() {
+        return {
+          testData: getTestData(),
+          columns: [{ prop: 'director', label: 'x' }],
+        }
+      },
+      methods: { render },
+    })
+    await doubleWait()
+    render.mockClear()
+
+    wrapper.vm.columns[0].label = 'y'
+    await doubleWait()
+    expect(getColumnTexts(wrapper, 1)[0]).toBe('yJohn Lasseter')
+    // replaces the dynamic slot of the v-for column only
+    wrapper.vm.columns[0] = { prop: 'director', label: 'z' }
+    await doubleWait()
+    expect(getColumnTexts(wrapper, 1)[0]).toBe('zJohn Lasseter')
+    expect(render).not.toHaveBeenCalled()
+  })
+
   describe('cells still update when their inputs change', () => {
+    it('column default slot replaced by the parent', async () => {
+      const formatter = vi.fn((row) => row.director)
+      wrapper = mount({
+        components: { ElTable, ElTableColumn },
+        template: `
+          <el-table ref="table" :data="testData" row-key="id" highlight-current-row>
+            <el-table-column prop="director" :formatter="formatter" />
+            <el-table-column v-for="item in columns" :key="item.key" :prop="item.prop">
+              <template #default="{ row }">{{ item.prefix }}{{ row.name }}</template>
+            </el-table-column>
+          </el-table>
+        `,
+        data() {
+          return {
+            testData: getTestData(),
+            columns: [{ key: 'name', prop: 'name', prefix: 'a:' }],
+          }
+        },
+        methods: { formatter },
+      })
+      await doubleWait()
+      const names = getTestData().map(({ name }) => name)
+      expect(getColumnTexts(wrapper, 1)).toEqual(names.map((n) => `a:${n}`))
+      formatter.mockClear()
+
+      // same key and column props, new object with a different prefix
+      wrapper.vm.columns[0] = { ...wrapper.vm.columns[0], prefix: 'b:' }
+      await doubleWait()
+      expect(getColumnTexts(wrapper, 1)).toEqual(names.map((n) => `b:${n}`))
+      // a column with a static slot is not re-rendered
+      expect(formatter).not.toHaveBeenCalled()
+
+      // the new object is tracked by the cells
+      wrapper.vm.columns[0].prefix = 'c:'
+      await doubleWait()
+      expect(getColumnTexts(wrapper, 1)).toEqual(names.map((n) => `c:${n}`))
+
+      wrapper.vm.columns[0] = { ...wrapper.vm.columns[0], prefix: 'd:' }
+      // a later unrelated body render must not leave the cells stale
+      wrapper.vm.$refs.table.setCurrentRow(wrapper.vm.testData[1])
+      await doubleWait()
+      expect(getColumnTexts(wrapper, 1)).toEqual(names.map((n) => `d:${n}`))
+      expect(formatter).not.toHaveBeenCalled()
+    })
+
     it('column formatter change', async () => {
       wrapper = mount({
         components: { ElTable, ElTableColumn },
