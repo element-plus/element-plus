@@ -1,0 +1,1 @@
+import{G as e,K as t,V as n,dt as r,ht as i,t as a,wt as o}from"./framework.2Wr01HfK.js";var s={};function c(a,s){let c=i(`el-button`),l=i(`el-affix`);return r(),n(l,{position:`bottom`,offset:20},{default:o(()=>[t(c,{type:`primary`},{default:o(()=>[e(`Offset bottom 20px`)]),_:1})]),_:1})}var l=a(s,[[`render`,c]]);export{l as t};
