@@ -124,18 +124,43 @@ describe('QRCode', () => {
     expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
   })
 
-  it('uses the configured locale for the image and expired state', () => {
+  it('shows loading and scanned feedback until the parent reactivates it', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, status: 'loading' },
+    })
+
+    expect(wrapper.get('[role="status"]').text()).toBe('Loading QR code')
+    expect(wrapper.find('[role="img"]').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    await wrapper.setProps({ status: 'scanned' })
+
+    expect(wrapper.get('[role="status"]').text()).toBe('QR code scanned')
+    expect(wrapper.find('[role="img"]').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    await wrapper.setProps({ status: 'active' })
+
+    expect(wrapper.find('[role="status"]').exists()).toBe(false)
+    expect(wrapper.get('svg[role="img"] path').attributes('d')).toBeTruthy()
+  })
+
+  it('uses the configured locale for the image and status messages', () => {
     const wrapper = mount(() => (
       <ElConfigProvider locale={Chinese}>
         <ElQrCode value={url} />
         <ElQrCode value={url} status="expired" />
+        <ElQrCode value={url} status="loading" />
+        <ElQrCode value={url} status="scanned" />
       </ElConfigProvider>
     ))
 
     expect(wrapper.get('svg[role="img"]').attributes('aria-label')).toBe(
       '二维码'
     )
-    expect(wrapper.get('[role="status"]').text()).toBe('二维码已过期')
+    expect(
+      wrapper.findAll('[role="status"]').map((status) => status.text())
+    ).toEqual(['二维码已过期', '二维码加载中', '二维码已扫描'])
     expect(wrapper.get('button').text()).toBe('刷新')
   })
 

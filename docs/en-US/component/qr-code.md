@@ -37,9 +37,9 @@ qr-code/size-and-error-level
 
 :::
 
-## Expired Status
+## Status
 
-Set `status` to `expired` when the current code expires. The component replaces the code with an expired message and a refresh button. Handle `refresh` to obtain a new `value` and set `status` back to `active` when the new value is ready.
+Use `loading` while requesting a code and `scanned` after the application receives confirmation of a scan. Set `status` to `expired` when the current code expires. The expired state shows a refresh button. Handle `refresh` to obtain a new `value` and set `status` back to `active` when the new value is ready.
 
 :::demo
 
@@ -51,15 +51,15 @@ qr-code/expired
 
 ### Attributes
 
-| Name                 | Description                                                | Type                              | Default                 |
-| -------------------- | ---------------------------------------------------------- | --------------------------------- | ----------------------- |
-| value ^(required)    | Text or URL to encode                                      | ^[string]                         | —                       |
-| size                 | Width and height in pixels, including the white margin     | ^[number]                         | `160`                   |
-| icon ^(2.14.10)      | URL of the image displayed in the center                   | ^[string]                         | —                       |
-| icon-size ^(2.14.10) | Width and height of the center image in pixels             | ^[number]                         | `40`                    |
-| error-level          | Error correction level, from lowest (`L`) to highest (`H`) | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'` | `'M'`                   |
-| status               | Display state controlled by the application                | ^[enum]`'active' \| 'expired'`    | `'active'`              |
-| aria-label ^(a11y)   | Accessible name for the QR code image                      | ^[string]                         | Localized QR code label |
+| Name                 | Description                                                                     | Type                                                     | Default                 |
+| -------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------- |
+| value ^(required)    | Text or URL to encode                                                           | ^[string]                                                | —                       |
+| size                 | Width and height in pixels, including the white margin                          | ^[number]                                                | `160`                   |
+| icon ^(2.14.10)      | URL of the image displayed in the center                                        | ^[string]                                                | —                       |
+| icon-size ^(2.14.10) | Width and height of the center image in pixels                                  | ^[number]                                                | `40`                    |
+| error-level          | Error correction level, from lowest (`L`) to highest (`H`)                      | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'`                        | `'M'`                   |
+| status               | Display state controlled by the application. `loading` and `scanned` ^(2.14.10) | ^[enum]`'active' \| 'expired' \| 'loading' \| 'scanned'` | `'active'`              |
+| aria-label ^(a11y)   | Accessible name for the QR code image                                           | ^[string]                                                | Localized QR code label |
 
 ### Events
 

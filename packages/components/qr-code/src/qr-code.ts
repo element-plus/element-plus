@@ -44,7 +44,7 @@ export const qrCodeProps = buildProps({
    */
   status: {
     type: String,
-    values: ['active', 'expired'],
+    values: ['active', 'expired', 'loading', 'scanned'],
     default: 'active',
   },
   /**

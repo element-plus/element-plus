@@ -1,8 +1,30 @@
 <template>
   <div :class="ns.b()" :style="{ width: `${size}px`, height: `${size}px` }">
-    <div v-if="status === 'expired'" :class="ns.e('expired')">
-      <span role="status">{{ translate('expired') }}</span>
-      <el-button link type="primary" size="small" @click="emit('refresh')">
+    <div v-if="status !== 'active'" :class="ns.e('status')">
+      <el-icon
+        v-if="status === 'loading'"
+        :class="ns.is('loading')"
+        :size="24"
+        aria-hidden="true"
+      >
+        <loading />
+      </el-icon>
+      <el-icon
+        v-else-if="status === 'scanned'"
+        :color="'var(' + ns.cssVarName('color-success') + ')'"
+        :size="24"
+        aria-hidden="true"
+      >
+        <circle-check-filled />
+      </el-icon>
+      <span role="status">{{ translate(status) }}</span>
+      <el-button
+        v-if="status === 'expired'"
+        link
+        type="primary"
+        size="small"
+        @click="emit('refresh')"
+      >
         {{ translate('refresh') }}
       </el-button>
     </div>
@@ -54,7 +76,9 @@ import { computed, ref, watch } from 'vue'
 import { useMounted } from '@vueuse/core'
 import { QrCodeDataType, encode } from 'uqr'
 import { ElButton } from '@element-plus/components/button'
+import { ElIcon } from '@element-plus/components/icon'
 import { useLocale, useNamespace } from '@element-plus/hooks'
+import { CircleCheckFilled, Loading } from '@element-plus/icons-vue'
 import English from '@element-plus/locale/lang/en'
 import { debugWarn } from '@element-plus/utils'
 import { qrCodeEmits, qrCodeProps } from './qr-code'

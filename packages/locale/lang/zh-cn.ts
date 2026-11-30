@@ -193,6 +193,8 @@ export default {
     qrcode: {
       label: '二维码',
       expired: '二维码已过期',
+      loading: '二维码加载中',
+      scanned: '二维码已扫描',
       refresh: '刷新',
     },
     carousel: {
