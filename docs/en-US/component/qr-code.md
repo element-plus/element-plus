@@ -47,6 +47,16 @@ qr-code/expired
 
 :::
 
+## Custom Colors
+
+Use `color` for the QR pattern and `bg-color` for its background, including the quiet zone. Choose a dark foreground and a light background so the code is easy to scan.
+
+:::demo
+
+qr-code/colors
+
+:::
+
 ## API
 
 ### Attributes
@@ -57,6 +67,8 @@ qr-code/expired
 | size                 | Width and height in pixels, including the white margin                          | ^[number]                                                | `160`                   |
 | icon ^(2.14.10)      | URL of the image displayed in the center                                        | ^[string]                                                | —                       |
 | icon-size ^(2.14.10) | Width and height of the center image in pixels                                  | ^[number]                                                | `40`                    |
+| color ^(2.14.10)     | Foreground CSS color of the QR code                                             | ^[string]                                                | `#000`                  |
+| bg-color ^(2.14.10)  | Background CSS color of the QR code                                             | ^[string]                                                | `#fff`                  |
 | error-level          | Error correction level, from lowest (`L`) to highest (`H`)                      | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'`                        | `'M'`                   |
 | status               | Display state controlled by the application. `loading` and `scanned` ^(2.14.10) | ^[enum]`'active' \| 'expired' \| 'loading' \| 'scanned'` | `'active'`              |
 | aria-label ^(a11y)   | Accessible name for the QR code image                                           | ^[string]                                                | Localized QR code label |

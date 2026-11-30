@@ -46,6 +46,25 @@ describe('QRCode', () => {
     expect(svg.get('path').attributes('d')).not.toBe(originalPath)
   })
 
+  it('updates the foreground and background colors without changing the QR pattern', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const modules = wrapper.get('svg > path')
+    const background = wrapper.get('svg > rect')
+    const originalPath = modules.attributes('d')
+
+    expect(modules.attributes('fill')).toBe('#000')
+    expect(background.attributes('fill')).toBe('#fff')
+
+    await wrapper.setProps({
+      color: 'var(--el-color-primary)',
+      bgColor: 'rgb(241, 248, 255)',
+    })
+
+    expect(modules.attributes('fill')).toBe('var(--el-color-primary)')
+    expect(background.attributes('fill')).toBe('rgb(241, 248, 255)')
+    expect(modules.attributes('d')).toBe(originalPath)
+  })
+
   it('encodes with each supported error correction level', async () => {
     const wrapper = mount(ElQrCode, { props: { value: url } })
     const defaultPath = wrapper.get('svg path').attributes('d')

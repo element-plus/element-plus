@@ -32,6 +32,20 @@ export const qrCodeProps = buildProps({
     validator: (value: number) => Number.isFinite(value) && value > 0,
   },
   /**
+   * @description foreground color of the QR code
+   */
+  color: {
+    type: String,
+    default: '#000',
+  },
+  /**
+   * @description background color of the QR code
+   */
+  bgColor: {
+    type: String,
+    default: '#fff',
+  },
+  /**
    * @description error correction level
    */
   errorLevel: {

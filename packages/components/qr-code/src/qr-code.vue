@@ -36,8 +36,8 @@
       role="img"
       shape-rendering="crispEdges"
     >
-      <rect width="100%" height="100%" fill="#fff" />
-      <path :d="qrCode.path" fill="#000" />
+      <rect width="100%" height="100%" :fill="bgColor" />
+      <path :d="qrCode.path" :fill="color" />
       <g
         v-if="isMounted && iconLayout"
         :visibility="iconLoaded ? undefined : 'hidden'"
@@ -48,7 +48,7 @@
           :y="iconLayout.start"
           :width="iconLayout.backgroundSize"
           :height="iconLayout.backgroundSize"
-          fill="#fff"
+          :fill="bgColor"
         />
         <image
           :key="icon"
@@ -63,9 +63,13 @@
         <path
           v-if="iconLayout.lightPath"
           :d="iconLayout.lightPath"
-          fill="#fff"
+          :fill="bgColor"
         />
-        <path v-if="iconLayout.darkPath" :d="iconLayout.darkPath" fill="#000" />
+        <path
+          v-if="iconLayout.darkPath"
+          :d="iconLayout.darkPath"
+          :fill="color"
+        />
       </g>
     </svg>
   </div>
