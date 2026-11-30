@@ -1,6 +1,6 @@
 <template>
   <div :class="ns.b()" :style="{ width: `${size}px`, height: `${size}px` }">
-    <div v-if="status !== 'active'" :class="ns.e('status')">
+    <div :class="[ns.e('status'), ns.is('active', status === 'active')]">
       <el-icon
         v-if="status === 'loading'"
         :class="ns.is('loading')"
@@ -17,7 +17,9 @@
       >
         <circle-check-filled />
       </el-icon>
-      <span role="status">{{ translate(status) }}</span>
+      <span role="status" aria-atomic="true">
+        {{ status === 'active' ? '' : translate(status) }}
+      </span>
       <el-button
         v-if="status === 'expired'"
         link
@@ -29,7 +31,7 @@
       </el-button>
     </div>
     <svg
-      v-else-if="qrCode"
+      v-if="status === 'active' && qrCode"
       :class="ns.e('image')"
       :viewBox="`0 0 ${qrCode.size} ${qrCode.size}`"
       :aria-label="ariaLabel || translate('label')"

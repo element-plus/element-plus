@@ -191,6 +191,13 @@ export default {
       confirmButtonText: 'हाँ',
       cancelButtonText: 'नहीं',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'QR code expired', // to be translated
+      loading: 'Loading QR code', // to be translated
+      scanned: 'QR code scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'कैरोसेल तीर बाएँ',
       rightArrow: 'कैरोसेल तीर दाएँ',

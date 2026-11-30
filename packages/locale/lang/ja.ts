@@ -193,6 +193,13 @@ export default {
       confirmButtonText: 'はい',
       cancelButtonText: 'いいえ',
     },
+    qrcode: {
+      label: 'QRコード',
+      expired: 'QRコードの有効期限が切れました',
+      loading: 'QRコードを読み込み中',
+      scanned: 'QRコードをスキャンしました',
+      refresh: '更新',
+    },
     carousel: {
       leftArrow: 'Carousel arrow left', // to be translated
       rightArrow: 'Carousel arrow right', // to be translated

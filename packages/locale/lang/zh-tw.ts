@@ -191,6 +191,13 @@ export default {
       confirmButtonText: '確認',
       cancelButtonText: '取消',
     },
+    qrcode: {
+      label: 'QR 碼',
+      expired: 'QR 碼已過期',
+      loading: 'QR 碼載入中',
+      scanned: 'QR 碼已掃描',
+      refresh: '重新整理',
+    },
     carousel: {
       leftArrow: '上一張投影片',
       rightArrow: '下一張投影片',

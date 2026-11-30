@@ -196,6 +196,13 @@ export default {
       confirmButtonText: 'Ha',
       cancelButtonText: 'Yoʻq',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'QR code expired', // to be translated
+      loading: 'Loading QR code', // to be translated
+      scanned: 'QR code scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Karuselning chap strelkasi',
       rightArrow: 'Karuselning oʻng strelkasi',

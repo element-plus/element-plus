@@ -194,6 +194,13 @@ export default {
       confirmButtonText: '예',
       cancelButtonText: '아니오',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'QR code expired', // to be translated
+      loading: 'Loading QR code', // to be translated
+      scanned: 'QR code scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: '캐러셀 왼쪽 화살표',
       rightArrow: '캐러셀 오른쪽 화살표',
