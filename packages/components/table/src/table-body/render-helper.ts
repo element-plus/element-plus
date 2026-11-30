@@ -1,13 +1,14 @@
 import { computed, h, inject } from 'vue'
 import { merge } from 'lodash-unified'
 import { useNamespace } from '@element-plus/hooks'
-import { isBoolean, isPropAbsent } from '@element-plus/utils'
+import { hasOwn, isBoolean, isPropAbsent } from '@element-plus/utils'
 import { getRowIdentity } from '../util'
 import { TABLE_INJECTION_KEY } from '../tokens'
 import useEvents from './events-helper'
 import useStyles from './styles-helper'
 import TdWrapper from './td-wrapper.vue'
 
+import type { CSSProperties } from 'vue'
 import type { TableBodyProps } from './defaults'
 import type {
   DefaultRow,
@@ -44,6 +45,66 @@ function useRender<T extends DefaultRow>(props: Partial<TableBodyProps<T>>) {
   } = useStyles(props)
 
   let displayIndex = -1
+
+  // Per-cell values that must keep their identity between renders, so that a
+  // cell whose inputs did not change skips its update when the body re-renders.
+  // The caches are rebuilt on every body render from the entries still in use,
+  // which keeps them bounded to the rendered cells and columns.
+  let cellCache = new Map<string, CellCacheEntry<T>>()
+  let prevCellCache = cellCache
+  let columnCache = new Map<TableColumnCtx<T>, ColumnCacheEntry<T>>()
+  let prevColumnCache = columnCache
+
+  const resetRenderCache = () => {
+    prevCellCache = cellCache
+    cellCache = new Map()
+    prevColumnCache = columnCache
+    columnCache = new Map()
+  }
+
+  const getCellCacheEntry = (key: string): CellCacheEntry<T> => {
+    // duplicated keys (e.g. a non unique `row-key`) must not share an entry
+    if (cellCache.has(key)) return createCellCacheEntry()
+    const entry = prevCellCache.get(key) ?? createCellCacheEntry()
+    cellCache.set(key, entry)
+    return entry
+  }
+
+  const createCellCacheEntry = (): CellCacheEntry<T> => {
+    const entry: CellCacheEntry<T> = {
+      row: undefined as unknown as T,
+      tooltipOptions: undefined,
+      style: undefined,
+      onMouseenter: ($event: MouseEvent) =>
+        handleCellMouseEnter(
+          $event,
+          entry.row,
+          entry.tooltipOptions as TableOverflowTooltipOptions
+        ),
+    }
+    return entry
+  }
+
+  // `renderCell` gets a copy of the column with the cell's own `realWidth`.
+  // The copy is reused while the column is shallowly equal to it, and a new
+  // copy is created as soon as any property of the column changes.
+  const getColumnData = (column: TableColumnCtx<T>, realWidth: number) => {
+    let entry = columnCache.get(column)
+    if (!entry) {
+      const prevEntry = prevColumnCache.get(column)
+      entry =
+        prevEntry && isShallowEqual(prevEntry.snapshot, column)
+          ? prevEntry
+          : { snapshot: Object.assign({}, column), copies: new Map() }
+      columnCache.set(column, entry)
+    }
+    let columnData = entry.copies.get(realWidth)
+    if (!columnData) {
+      columnData = Object.assign({}, entry.snapshot, { realWidth })
+      entry.copies.set(realWidth, columnData)
+    }
+    return columnData
+  }
 
   const firstDefaultColumnIndex = computed(() => {
     return props.store?.states.columns.value.findIndex(
@@ -96,11 +157,9 @@ function useRender<T extends DefaultRow>(props: Partial<TableBodyProps<T>>) {
         if (!rowspan || !colspan) {
           return null
         }
-        const columnData = Object.assign({}, column)
-        columnData.realWidth = getColspanRealWidth(
-          columns.value,
-          colspan,
-          cellIndex
+        const columnData = getColumnData(
+          column,
+          getColspanRealWidth(columns.value, colspan, cellIndex)
         )
         const data: RenderRowData<T> = {
           store: store!,
@@ -129,6 +188,7 @@ function useRender<T extends DefaultRow>(props: Partial<TableBodyProps<T>>) {
         }
         const baseKey = `${getKeyOfRow(row, $index)},${cellIndex}`
         const patchKey = columnData.columnKey || columnData.rawColumnKey || ''
+        const key = `${patchKey}${baseKey}`
         const mergedTooltipOptions =
           column.showOverflowTooltip &&
           merge(
@@ -138,24 +198,36 @@ function useRender<T extends DefaultRow>(props: Partial<TableBodyProps<T>>) {
             tooltipOptions,
             column.showOverflowTooltip
           )
+        const cache = getCellCacheEntry(key)
+        cache.row = row
+        cache.tooltipOptions = mergedTooltipOptions
+        const style = getCellStyle($index, cellIndex, row, column)
+        if (!cache.style || !isShallowEqual(cache.style, style)) {
+          cache.style = style
+        }
         return h(
           TdWrapper,
           {
-            style: getCellStyle($index, cellIndex, row, column),
+            style: cache.style,
             class: getCellClass($index, cellIndex, row, column, colspan - 1),
-            key: `${patchKey}${baseKey}`,
+            key,
             rowspan,
             colspan,
-            onMouseenter: ($event: MouseEvent) =>
-              handleCellMouseEnter(
-                $event,
-                row,
-                mergedTooltipOptions as TableOverflowTooltipOptions
-              ),
+            // everything the slot below reads from this render, so that the
+            // cell updates when one of these changes and skips otherwise
+            row,
+            column: columnData,
+            index: $index,
+            expanded,
+            treeNode: data.treeNode && getTreeNodeSignature(data.treeNode),
+            onMouseenter: cache.onMouseenter,
             onMouseleave: handleCellMouseLeave,
           },
           {
             default: () => cellChildren(cellIndex, column, data),
+            // the slot only depends on the props above (and on the reactive
+            // state it reads itself), so it does not force an update
+            $stable: true,
           }
         )
       })
@@ -297,10 +369,39 @@ function useRender<T extends DefaultRow>(props: Partial<TableBodyProps<T>>) {
   }
 
   return {
+    resetRenderCache,
     wrappedRowRender,
     tooltipContent,
     tooltipTrigger,
   }
+}
+
+interface CellCacheEntry<T extends DefaultRow> {
+  row: T
+  tooltipOptions: TableOverflowTooltipOptions | false | undefined
+  style: CSSProperties | undefined
+  onMouseenter: ($event: MouseEvent) => void
+}
+
+interface ColumnCacheEntry<T extends DefaultRow> {
+  snapshot: TableColumnCtx<T>
+  copies: Map<number, TableColumnCtx<T>>
+}
+
+function isShallowEqual<O extends object>(a: O, b: O) {
+  const keys = Object.keys(a) as (keyof O)[]
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every((key) => hasOwn(b, key as string) && a[key] === b[key])
+}
+
+function getTreeNodeSignature({
+  indent,
+  level,
+  expanded,
+  loading,
+  noLazyChildren,
+}: TreeNode) {
+  return [indent, level, expanded, loading, noLazyChildren].join()
 }
 
 export default useRender
