@@ -27,13 +27,23 @@ qr-code/icon
 
 :::
 
-## Size and Error Correction
+## Size
 
-Use `size` to set the width and height in pixels. The size includes the four-module white margin around the code. Use `error-level` to control how much damage the code can tolerate. A higher level uses more space for error correction and leaves less room for data.
+Use `size` to set the width and height in pixels. The size includes the four-module white margin around the code.
 
 :::demo
 
-qr-code/size-and-error-level
+qr-code/size
+
+:::
+
+## Error Correction
+
+Use `error-level` to control how much damage the code can tolerate. A higher level uses more space for error correction and leaves less room for data.
+
+:::demo
+
+qr-code/error-level
 
 :::
 
