@@ -193,6 +193,11 @@ export default {
       confirmButtonText: 'Yes',
       cancelButtonText: 'No',
     },
+    qrcode: {
+      label: 'QR code',
+      expired: 'QR code expired',
+      refresh: 'Refresh',
+    },
     carousel: {
       leftArrow: 'Carousel arrow left',
       rightArrow: 'Carousel arrow right',

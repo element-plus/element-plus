@@ -235,6 +235,11 @@
         "text": "Progress"
       },
       {
+        "link": "/qr-code",
+        "text": "QRCode",
+        "promotion": "2.14.10"
+      },
+      {
         "link": "/result",
         "text": "Result"
       },

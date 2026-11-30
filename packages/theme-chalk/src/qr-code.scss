@@ -1,0 +1,32 @@
+@use 'mixins/mixins' as *;
+
+@include b(qr-code) {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+
+  @include e(image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @include e(expired) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 8px;
+    box-sizing: border-box;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: getCssVar('text-color', 'primary');
+    background-color: getCssVar('fill-color', 'light');
+    border-radius: getCssVar('border-radius', 'base');
+    font-size: getCssVar('font-size', 'base');
+  }
+}

@@ -1,0 +1,51 @@
+import { buildProps } from '@element-plus/utils'
+
+import type { ExtractPublicPropTypes } from 'vue'
+import type QrCode from './qr-code.vue'
+
+export const qrCodeProps = buildProps({
+  /**
+   * @description text or URL to encode
+   */
+  value: {
+    type: String,
+    required: true,
+  },
+  /**
+   * @description width and height in pixels, including the quiet zone
+   */
+  size: {
+    type: Number,
+    default: 160,
+    validator: (value: number) => Number.isFinite(value) && value > 0,
+  },
+  /**
+   * @description error correction level
+   */
+  errorLevel: {
+    type: String,
+    values: ['L', 'M', 'Q', 'H'],
+    default: 'M',
+  },
+  /**
+   * @description current status of the QR code
+   */
+  status: {
+    type: String,
+    values: ['active', 'expired'],
+    default: 'active',
+  },
+  /**
+   * @description accessible label for the QR code image
+   */
+  ariaLabel: String,
+} as const)
+
+export type QrCodeProps = ExtractPublicPropTypes<typeof qrCodeProps>
+
+export const qrCodeEmits = {
+  refresh: () => true,
+}
+
+export type QrCodeEmits = typeof qrCodeEmits
+export type QrCodeInstance = InstanceType<typeof QrCode> & unknown

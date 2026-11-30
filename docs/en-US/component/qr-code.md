@@ -1,0 +1,56 @@
+---
+title: QRCode
+lang: en-US
+---
+
+# QRCode ^(2.14.10)
+
+Generate a QR code from text or a URL.
+
+## Basic Usage
+
+Pass the content to encode as `value`. An empty value or one that exceeds the QR code's capacity leaves the pattern blank.
+
+:::demo
+
+qr-code/basic
+
+:::
+
+## Size and Error Correction
+
+Use `size` to set the width and height in pixels. The size includes the four-module white margin around the code. Use `error-level` to control how much damage the code can tolerate. A higher level uses more space for error correction and leaves less room for data.
+
+:::demo
+
+qr-code/size-and-error-level
+
+:::
+
+## Expired Status
+
+Set `status` to `expired` when the current code expires. The component replaces the code with an expired message and a refresh button. Handle `refresh` to obtain a new `value` and set `status` back to `active` when the new value is ready.
+
+:::demo
+
+qr-code/expired
+
+:::
+
+## API
+
+### Attributes
+
+| Name               | Description                                                | Type                              | Default                 |
+| ------------------ | ---------------------------------------------------------- | --------------------------------- | ----------------------- |
+| value ^(required)  | Text or URL to encode                                      | ^[string]                         | —                       |
+| size               | Width and height in pixels, including the white margin     | ^[number]                         | `160`                   |
+| error-level        | Error correction level, from lowest (`L`) to highest (`H`) | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'` | `'M'`                   |
+| status             | Display state controlled by the application                | ^[enum]`'active' \| 'expired'`    | `'active'`              |
+| aria-label ^(a11y) | Accessible name for the QR code image                      | ^[string]                         | Localized QR code label |
+
+### Events
+
+| Name    | Description                                   | Type                    |
+| ------- | --------------------------------------------- | ----------------------- |
+| refresh | Triggers when the refresh button is activated | ^[Function]`() => void` |

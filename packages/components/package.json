@@ -18,7 +18,8 @@
     "@element-plus/utils": "workspace:^",
     "@popperjs/core": "catalog:",
     "@vueuse/core": "catalog:",
-    "lodash-unified": "catalog:"
+    "lodash-unified": "catalog:",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@element-plus/test-utils": "workspace:^",
