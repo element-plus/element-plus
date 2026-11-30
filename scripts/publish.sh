@@ -8,7 +8,8 @@ pnpm update:version
 pnpm build
 
 cd dist/element-plus
-NPM_CONFIG_WORKSPACE_DIR="$(pwd)/../.." pnpm publish --access public --no-git-checks
+NPM_CONFIG_WORKSPACE_DIR="$(pwd)/../.." pnpm publish \
+  --access public --no-git-checks --publish-wait-timeout 900000
 cd -
 
 cd internal/eslint-config
