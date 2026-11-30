@@ -17,6 +17,16 @@ qr-code/basic
 
 :::
 
+## With an Icon
+
+Pass an image URL to `icon` to place it in the center of the QR code. Use a small icon and `error-level="H"` to help scanners read the code around the image.
+
+:::demo
+
+qr-code/icon
+
+:::
+
 ## Size and Error Correction
 
 Use `size` to set the width and height in pixels. The size includes the four-module white margin around the code. Use `error-level` to control how much damage the code can tolerate. A higher level uses more space for error correction and leaves less room for data.
@@ -41,13 +51,15 @@ qr-code/expired
 
 ### Attributes
 
-| Name               | Description                                                | Type                              | Default                 |
-| ------------------ | ---------------------------------------------------------- | --------------------------------- | ----------------------- |
-| value ^(required)  | Text or URL to encode                                      | ^[string]                         | —                       |
-| size               | Width and height in pixels, including the white margin     | ^[number]                         | `160`                   |
-| error-level        | Error correction level, from lowest (`L`) to highest (`H`) | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'` | `'M'`                   |
-| status             | Display state controlled by the application                | ^[enum]`'active' \| 'expired'`    | `'active'`              |
-| aria-label ^(a11y) | Accessible name for the QR code image                      | ^[string]                         | Localized QR code label |
+| Name                 | Description                                                | Type                              | Default                 |
+| -------------------- | ---------------------------------------------------------- | --------------------------------- | ----------------------- |
+| value ^(required)    | Text or URL to encode                                      | ^[string]                         | —                       |
+| size                 | Width and height in pixels, including the white margin     | ^[number]                         | `160`                   |
+| icon ^(2.14.10)      | URL of the image displayed in the center                   | ^[string]                         | —                       |
+| icon-size ^(2.14.10) | Width and height of the center image in pixels             | ^[number]                         | `40`                    |
+| error-level          | Error correction level, from lowest (`L`) to highest (`H`) | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'` | `'M'`                   |
+| status               | Display state controlled by the application                | ^[enum]`'active' \| 'expired'`    | `'active'`              |
+| aria-label ^(a11y)   | Accessible name for the QR code image                      | ^[string]                         | Localized QR code label |
 
 ### Events
 

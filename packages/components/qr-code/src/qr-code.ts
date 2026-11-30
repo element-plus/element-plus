@@ -20,6 +20,18 @@ export const qrCodeProps = buildProps({
     validator: (value: number) => Number.isFinite(value) && value > 0,
   },
   /**
+   * @description URL of the image at the center of the QR code
+   */
+  icon: String,
+  /**
+   * @description width and height of the center image in pixels
+   */
+  iconSize: {
+    type: Number,
+    default: 40,
+    validator: (value: number) => Number.isFinite(value) && value > 0,
+  },
+  /**
    * @description error correction level
    */
   errorLevel: {

@@ -62,6 +62,47 @@ describe('QRCode', () => {
     expect(patterns.size).toBe(4)
   })
 
+  it('centers the icon and updates its size in pixels', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    expect(wrapper.find('svg image').exists()).toBe(false)
+
+    await wrapper.setProps({ icon: '/icon.png' })
+    const svg = wrapper.get('svg[role="img"]')
+    const modules = Number(svg.attributes('viewBox')?.split(' ')[2])
+    const image = svg.get('image')
+    const iconWidth = Number(image.attributes('width'))
+
+    expect(image.attributes('href')).toBe('/icon.png')
+    expect(iconWidth * (160 / modules)).toBeCloseTo(40)
+    expect(Number(image.attributes('height'))).toBe(iconWidth)
+    expect(Number(image.attributes('x')) + iconWidth / 2).toBeCloseTo(
+      modules / 2
+    )
+    expect(image.attributes('y')).toBe(image.attributes('x'))
+
+    await wrapper.setProps({ iconSize: 24 })
+    expect(Number(image.attributes('width')) * (160 / modules)).toBeCloseTo(24)
+  })
+
+  it('preserves the QR modules while an icon loads or fails', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, icon: '/icon.png' },
+    })
+    await wrapper.vm.$nextTick()
+    const originalPath = wrapper.get('svg > path').attributes('d')
+    const overlay = wrapper.get('svg > g')
+    expect(overlay.attributes('visibility')).toBe('hidden')
+
+    await overlay.get('image').trigger('load')
+    expect(overlay.attributes('visibility')).toBeUndefined()
+
+    await wrapper.setProps({ icon: '/missing.png' })
+    expect(overlay.attributes('visibility')).toBe('hidden')
+    await overlay.get('image').trigger('error')
+    expect(overlay.attributes('visibility')).toBe('hidden')
+    expect(wrapper.get('svg > path').attributes('d')).toBe(originalPath)
+  })
+
   it('emits a refresh request and waits for the parent to reactivate it', async () => {
     const wrapper = mount(ElQrCode, { props: { value: url } })
 

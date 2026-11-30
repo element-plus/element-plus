@@ -16,13 +16,43 @@
     >
       <rect width="100%" height="100%" fill="#fff" />
       <path :d="qrCode.path" fill="#000" />
+      <g
+        v-if="isMounted && iconLayout"
+        :visibility="iconLoaded ? undefined : 'hidden'"
+        aria-hidden="true"
+      >
+        <rect
+          :x="iconLayout.start"
+          :y="iconLayout.start"
+          :width="iconLayout.backgroundSize"
+          :height="iconLayout.backgroundSize"
+          fill="#fff"
+        />
+        <image
+          :key="icon"
+          :href="icon"
+          :x="iconLayout.offset"
+          :y="iconLayout.offset"
+          :width="iconLayout.size"
+          :height="iconLayout.size"
+          @load="updateIconLoaded"
+          @error="updateIconLoaded"
+        />
+        <path
+          v-if="iconLayout.lightPath"
+          :d="iconLayout.lightPath"
+          fill="#fff"
+        />
+        <path v-if="iconLayout.darkPath" :d="iconLayout.darkPath" fill="#000" />
+      </g>
     </svg>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
-import { encode } from 'uqr'
+import { computed, ref, watch } from 'vue'
+import { useMounted } from '@vueuse/core'
+import { QrCodeDataType, encode } from 'uqr'
 import { ElButton } from '@element-plus/components/button'
 import { useLocale, useNamespace } from '@element-plus/hooks'
 import English from '@element-plus/locale/lang/en'
@@ -38,6 +68,7 @@ const emit = defineEmits(qrCodeEmits)
 
 const ns = useNamespace('qr-code')
 const { t } = useLocale()
+const quietZone = 4
 
 const translate = (key: keyof typeof English.el.qrcode) => {
   const path = `el.qrcode.${key}`
@@ -49,9 +80,9 @@ const qrCode = computed(() => {
   if (!props.value) return undefined
 
   try {
-    const { data, size } = encode(props.value, {
+    const { data, size, types } = encode(props.value, {
       ecc: props.errorLevel,
-      border: 4,
+      border: quietZone,
     })
     const modules: string[] = []
 
@@ -61,10 +92,63 @@ const qrCode = computed(() => {
       })
     })
 
-    return { size, path: modules.join('') }
+    return { size, data, types, path: modules.join('') }
   } catch {
     debugWarn('ElQrCode', 'The value could not be encoded as a QR code.')
     return undefined
   }
 })
+
+const iconLoaded = ref(false)
+const isMounted = useMounted()
+
+const updateIconLoaded = (event: Event) => {
+  const image = event.currentTarget as SVGImageElement
+  if (image.getAttribute('href') === props.icon) {
+    iconLoaded.value = event.type === 'load'
+  }
+}
+
+const iconLayout = computed(() => {
+  if (!props.icon || !qrCode.value) return undefined
+
+  const { data, size, types } = qrCode.value
+  const iconSize = Math.min(
+    (props.iconSize / props.size) * size,
+    size - quietZone * 2
+  )
+  if (!Number.isFinite(iconSize) || iconSize <= 0) return undefined
+
+  const offset = (size - iconSize) / 2
+  const start = Math.floor(offset)
+  const end = Math.ceil(offset + iconSize)
+  const lightModules: string[] = []
+  const darkModules: string[] = []
+
+  // Keep positioning, timing and alignment patterns visible over the icon.
+  for (let y = start; y < end; y++) {
+    for (let x = start; x < end; x++) {
+      if (types[y][x] !== QrCodeDataType.Data) {
+        const modules = data[y][x] ? darkModules : lightModules
+        modules.push(`M${x} ${y}h1v1h-1z`)
+      }
+    }
+  }
+
+  return {
+    size: iconSize,
+    offset,
+    start,
+    backgroundSize: end - start,
+    lightPath: lightModules.join(''),
+    darkPath: darkModules.join(''),
+  }
+})
+
+watch(
+  [() => props.icon, () => props.status, () => Boolean(iconLayout.value)],
+  () => {
+    iconLoaded.value = false
+  }
+)
 </script>
