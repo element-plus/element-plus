@@ -257,24 +257,7 @@ For performance reasons, it is more recommended to custom css variables under a 
 }
 ```
 
-If you want to control css var by script, try this:
-
-```ts
-// document.documentElement is global
-const el = document.documentElement
-// const el = document.getElementById('xxx')
-
-// get css var
-getComputedStyle(el).getPropertyValue(`--el-color-primary`)
-
-// set css var
-el.style['--el-color-primary'] = 'red'
-```
-
-If you want a more elegant way, check this out.
-[useCssVar | VueUse](https://vueuse.org/core/usecssvar/)
-
-### RGB channel variables ^(2.14.10)
+#### RGB channel variables ^(2.14.10)
 
 In both light and dark themes, Element Plus generates companion RGB channel
 variables for the base theme colors and shades `light-3`, `light-5`, `light-7`,
@@ -293,12 +276,12 @@ colors that follow the theme:
 }
 ```
 
-When you customize a theme with Sass colors, the `-rgb` variables follow those
-values. If you configure a shade with a CSS expression such as
-`var(--brand-shade)`, define its companion `-rgb` variable with a comma-separated
-list of channels to use it with `rgba()`. For a dark theme override, set the
-companion on `html.dark` after loading the dark stylesheet, which clears the light
-theme's channels for that shade.
+Sass color overrides also update their companion `-rgb` variables. If you set a
+shade to a CSS expression such as `var(--brand-shade)`, supply its RGB channels
+as a comma-separated list in the companion variable. Set it in the same theme
+scope and load it after the compiled theme stylesheet. For the page's dark theme,
+use `html.dark`. The compiled dark theme clears the light theme's RGB channels
+for that shade.
 
 :::warning
 
@@ -307,3 +290,20 @@ shades and `-rgb` variables you use separately, or customize Sass colors at
 compile time.
 
 :::
+
+#### Update CSS variables from JavaScript
+
+```ts
+// document.documentElement is global
+const el = document.documentElement
+// const el = document.getElementById('xxx')
+
+// get css var
+getComputedStyle(el).getPropertyValue(`--el-color-primary`)
+
+// set css var
+el.style['--el-color-primary'] = 'red'
+```
+
+If you want a more elegant way, check this out.
+[useCssVar | VueUse](https://vueuse.org/core/usecssvar/)
