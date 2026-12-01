@@ -1,4 +1,5 @@
 import type { ComponentInternalInstance, PropType, Ref, VNode } from 'vue'
+import type { ColumnAlignment } from '@element-plus/constants'
 import type { DefaultRow, Table, TableSortOrder } from '../table/defaults'
 import type {
   TableOverflowTooltipFormatter,
@@ -44,6 +45,7 @@ type TableColumnCtx<T extends DefaultRow = DefaultRow> = {
   resizable: boolean
   columnKey: string
   rawColumnKey: string
+  // runtime values are generated CSS classes (`is-*`) or null, not the raw prop values
   align: string
   headerAlign: string
   showOverflowTooltip?: boolean | TableOverflowTooltipOptions
@@ -151,11 +153,11 @@ interface TableColumnProps<T extends DefaultRow = DefaultRow> {
   /**
    * @description alignment, the value should be 'left' \/ 'center' \/ 'right'
    */
-  align?: string
+  align?: ColumnAlignment | (string & {})
   /**
    * @description alignment of the table header. If omitted, the value of the above `align` attribute will be applied, the value should be 'left' \/ 'center' \/ 'right'
    */
-  headerAlign?: string
+  headerAlign?: ColumnAlignment | (string & {})
   /**
    * @description whether to hide extra content and show them in a tooltip when hovering on the cell
    */
