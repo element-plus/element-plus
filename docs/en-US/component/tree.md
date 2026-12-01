@@ -17,6 +17,16 @@ tree/basic
 
 :::
 
+## Connecting lines ^(2.14.10)
+
+Set `show-line` to display connecting lines between nodes. Use the `--el-tree-line-color` CSS variable to customize the line color.
+
+:::demo
+
+tree/show-line
+
+:::
+
 ## Selectable
 
 Used for node selection.
@@ -149,6 +159,7 @@ tree/draggable
 | auto-expand-parent           | whether to expand father node when a child node is expanded                                                                                                                                                                                                                                                                                                                 | ^[boolean]                                             | true    |
 | default-expanded-keys        | array of keys of initially expanded nodes                                                                                                                                                                                                                                                                                                                                   | ^[array]`Array<string \| number>`                      | —       |
 | show-checkbox                | whether node is selectable                                                                                                                                                                                                                                                                                                                                                  | ^[boolean]                                             | false   |
+| show-line ^(2.14.10)         | whether to display connecting lines between nodes                                                                                                                                                                                                                                                                                                                           | ^[boolean]                                             | false   |
 | check-strictly               | whether checked state of a node not affects its father and child nodes when `show-checkbox` is `true`                                                                                                                                                                                                                                                                       | ^[boolean]                                             | false   |
 | default-checked-keys         | array of keys of initially checked nodes                                                                                                                                                                                                                                                                                                                                    | ^[array]`Array<string \| number>`                      | —       |
 | current-node-key             | key of initially selected node                                                                                                                                                                                                                                                                                                                                              | ^[string] / ^[number]                                  | —       |

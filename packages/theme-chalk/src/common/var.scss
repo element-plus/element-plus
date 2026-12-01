@@ -1197,6 +1197,7 @@ $tree: map.merge(
     'node-hover-bg-color': getCssVar('fill-color', 'light'),
     'text-color': getCssVar('text-color-regular'),
     'expand-icon-color': getCssVar('text-color-placeholder'),
+    'line-color': getCssVar('border-color-light'),
   ),
   $tree
 );

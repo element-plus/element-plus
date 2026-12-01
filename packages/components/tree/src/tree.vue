@@ -6,7 +6,10 @@
       ns.is('dragging', !!dragState.draggingNode),
       ns.is('drop-not-allow', !dragState.allowDrop),
       ns.is('drop-inner', dragState.dropType === 'inner'),
-      { [ns.m('highlight-current')]: highlightCurrent },
+      {
+        [ns.m('highlight-current')]: highlightCurrent,
+        [ns.m('show-line')]: showLine,
+      },
     ]"
     role="tree"
   >
@@ -14,6 +17,8 @@
       v-for="child in root.childNodes"
       :key="getNodeKey(child)"
       :node="child"
+      :is-first="child === visibleRootNodes[0]"
+      :is-last="child === visibleRootNodes[visibleRootNodes.length - 1]"
       :props="props"
       :accordion="accordion"
       :render-after-expand="renderAfterExpand"
@@ -92,6 +97,9 @@ export default defineComponent({
     store.value.initialize()
 
     const root = ref<Node>(store.value.root)
+    const visibleRootNodes = computed(() =>
+      props.showLine ? root.value.childNodes.filter((node) => node.visible) : []
+    )
     const currentNode = ref<Node | null>(null)
     const el$ = ref<Nullable<HTMLElement>>(null)
     const dropIndicator$ = ref<Nullable<HTMLElement>>(null)
@@ -338,6 +346,7 @@ export default defineComponent({
 
       // computed
       isEmpty,
+      visibleRootNodes,
 
       // methods
       filter,
