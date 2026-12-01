@@ -32,6 +32,7 @@ export function useTree(
   emit: SetupContext<typeof treeEmits>['emit']
 ) {
   const expandedKeySet = ref<Set<TreeKey>>(new Set())
+  let preFilterExpandedKeys: Set<TreeKey> | null = null
   const currentKey = ref<TreeKey | undefined>()
   const tree = shallowRef<Tree | undefined>()
   const listRef = ref<typeof FixedSizeList | undefined>()
@@ -145,7 +146,26 @@ export function useTree(
   function filter(query: string) {
     const keys = doFilter(query)
     if (keys) {
+      if (preFilterExpandedKeys === null) {
+        preFilterExpandedKeys = new Set(expandedKeySet.value)
+      }
       expandedKeySet.value = keys
+    } else if (!query && preFilterExpandedKeys !== null) {
+      const restoredKeys = new Set<TreeKey>()
+      const nodeMap = tree.value?.treeNodeMap
+      expandedKeySet.value.forEach((key) => {
+        const node = nodeMap?.get(key)
+        if (node) node.expanded = false
+      })
+      preFilterExpandedKeys.forEach((key) => {
+        const node = nodeMap?.get(key)
+        if (node) {
+          node.expanded = true
+          restoredKeys.add(key)
+        }
+      })
+      expandedKeySet.value = restoredKeys
+      preFilterExpandedKeys = null
     }
   }
 
@@ -178,6 +198,7 @@ export function useTree(
   }
 
   function setExpandedKeys(keys: TreeKey[]) {
+    preFilterExpandedKeys = null
     const expandedKeys = new Set<TreeKey>()
     const nodeMap = tree.value!.treeNodeMap
 
@@ -281,6 +302,7 @@ export function useTree(
   }
 
   function setData(data: TreeData) {
+    preFilterExpandedKeys = null
     tree.value = createTree(data)
   }
 
