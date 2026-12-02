@@ -1,7 +1,7 @@
 <template>
   <div class="slider-demo-block">
-    <el-slider v-model="value" :marks="marks" reverse />
-    <el-slider v-model="range" :marks="marks" range reverse />
+    <el-slider v-model="value" reverse />
+    <el-slider v-model="range" range reverse />
     <el-slider v-model="value" vertical reverse height="200px" />
   </div>
 </template>
@@ -11,7 +11,6 @@ import { ref } from 'vue'
 
 const value = ref(30)
 const range = ref([20, 70])
-const marks = { 0: '0', 50: '50', 100: '100' }
 </script>
 
 <style scoped>
