@@ -291,6 +291,27 @@ compile time.
 
 :::
 
+#### Use additional shades on demand
+
+In addition to the shades in the default stylesheet, the Sass `$colors` map
+includes `light-1`, `light-2`, `light-4`, and `light-6`. Read the shade you
+need at build time. This example makes `var(--app-accent)` use the primary
+`light-4` shade from the active theme.
+
+```scss
+@use 'sass:map';
+@use 'element-plus/theme-chalk/src/common/var.scss' as light;
+@use 'element-plus/theme-chalk/src/dark/var.scss' as dark;
+
+:root {
+  --app-accent: #{map.get(light.$colors, 'primary', 'light-4')};
+}
+
+html.dark {
+  --app-accent: #{map.get(dark.$colors, 'primary', 'light-4')};
+}
+```
+
 #### Update CSS variables from JavaScript
 
 ```ts
