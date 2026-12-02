@@ -73,6 +73,14 @@ slider/vertical-mode
 
 :::
 
+## Reverse direction ^(2.15.0)
+
+:::demo Set `reverse` to reverse the slider direction.
+
+slider/reverse
+
+:::
+
 ## Show marks
 
 :::demo Setting this `marks` attribute can show mark on slider.
@@ -109,6 +117,7 @@ slider/restrict-value
 | format-tooltip              | format to display tooltip value                                                                                                                      | ^[Function]`(value: number) => number \| string`                                                                                                                            | —       |
 | range                       | whether to select a range                                                                                                                            | ^[boolean]                                                                                                                                                                  | false   |
 | vertical                    | vertical mode                                                                                                                                        | ^[boolean]                                                                                                                                                                  | false   |
+| reverse ^(2.15.0)           | whether to reverse the direction of the slider                                                                                                       | ^[boolean]                                                                                                                                                                  | false   |
 | height                      | slider height, required in vertical mode                                                                                                             | ^[string]                                                                                                                                                                   | —       |
 | aria-label ^(a11y) ^(2.7.2) | native `aria-label` attribute                                                                                                                        | ^[string]                                                                                                                                                                   | —       |
 | range-start-label           | when `range` is true, screen reader label for the start of the range                                                                                 | ^[string]                                                                                                                                                                   | —       |
