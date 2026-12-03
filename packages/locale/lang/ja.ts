@@ -2,22 +2,22 @@ export default {
   name: 'ja',
   el: {
     breadcrumb: {
-      label: 'Breadcrumb', // to be translated
+      label: 'パンくずリスト',
     },
     colorpicker: {
       confirm: 'OK',
       clear: 'クリア',
-      defaultLabel: 'color picker', // to be translated
+      defaultLabel: 'カラーピッカー',
       description:
-        'current color is {color}. press enter to select a new color.', // to be translated
-      alphaLabel: 'pick alpha value', // to be translated
-      alphaDescription: 'alpha {alpha}, current color is {color}', // to be translated
-      hueLabel: 'pick hue value', // to be translated
-      hueDescription: 'hue {hue}, current color is {color}', // to be translated
-      svLabel: 'pick saturation and brightness value', // to be translated
+        '現在の色は {color} です。Enterキーを押すと新しい色を選択できます。',
+      alphaLabel: '透明度の値を選択',
+      alphaDescription: '透明度 {alpha}、現在の色は {color}',
+      hueLabel: '色相の値を選択',
+      hueDescription: '色相 {hue}、現在の色は {color}',
+      svLabel: '彩度と明度の値を選択',
       svDescription:
-        'saturation {saturation}, brightness {brightness}, current color is {color}', // to be translated
-      predefineDescription: 'select {value} as the color', // to be translated
+        '彩度 {saturation}、明度 {brightness}、現在の色は {color}',
+      predefineDescription: '{value} を色として選択',
     },
     datepicker: {
       now: '現在',
@@ -26,11 +26,11 @@ export default {
       clear: 'クリア',
       confirm: 'OK',
       dateTablePrompt:
-        'Use the arrow keys and enter to select the day of the month', // to be translated
-      monthTablePrompt: 'Use the arrow keys and enter to select the month', // to be translated
-      quarterTablePrompt: 'Use the arrow keys and enter to select the quarter', // to be translated
-      yearTablePrompt: 'Use the arrow keys and enter to select the year', // to be translated
-      selectedDate: 'Selected date', // to be translated
+        '矢印キーとEnterキーで日付を選択します',
+      monthTablePrompt: '矢印キーとEnterキーで月を選択します',
+      quarterTablePrompt: '矢印キーとEnterキーで四半期を選択します',
+      yearTablePrompt: '矢印キーとEnterキーで年を選択します',
+      selectedDate: '選択中の日付',
       selectDate: '日付を選択',
       selectTime: '時間を選択',
       startDate: '開始日',
@@ -64,13 +64,13 @@ export default {
         sat: '土',
       },
       weeksFull: {
-        sun: 'Sunday', // to be translated
-        mon: 'Monday', // to be translated
-        tue: 'Tuesday', // to be translated
-        wed: 'Wednesday', // to be translated
-        thu: 'Thursday', // to be translated
-        fri: 'Friday', // to be translated
-        sat: 'Saturday', // to be translated
+        sun: '日曜日',
+        mon: '月曜日',
+        tue: '火曜日',
+        wed: '水曜日',
+        thu: '木曜日',
+        fri: '金曜日',
+        sat: '土曜日',
       },
       months: {
         jan: '1月',
@@ -91,8 +91,8 @@ export default {
       characters: '{count} / {max} 文字',
     },
     inputNumber: {
-      decrease: 'decrease number', // to be translated
-      increase: 'increase number', // to be translated
+      decrease: '数を減らす',
+      increase: '数を増やす',
     },
     select: {
       loading: 'ロード中',
@@ -104,7 +104,7 @@ export default {
       loading: 'ロード中',
     },
     dropdown: {
-      toggleDropdown: 'Toggle Dropdown', // to be translated
+      toggleDropdown: 'ドロップダウンを切り替え',
     },
     cascader: {
       noMatch: 'データなし',
@@ -117,27 +117,27 @@ export default {
       pagesize: '件/ページ',
       total: '総計 {total} 件',
       pageClassifier: 'ページ目へ',
-      page: 'Page', // to be translated
-      prev: 'Go to previous page', // to be translated
-      next: 'Go to next page', // to be translated
-      currentPage: 'page {pager}', // to be translated
-      prevPages: 'Previous {pager} pages', // to be translated
-      nextPages: 'Next {pager} pages', // to be translated
+      page: 'ページ',
+      prev: '前のページへ移動',
+      next: '次のページへ移動',
+      currentPage: '{pager} ページ',
+      prevPages: '前の {pager} ページ',
+      nextPages: '次の {pager} ページ',
       deprecationWarning:
-        'Deprecated usages detected, please refer to the el-pagination documentation for more details', // to be translated
+        '非推奨の使用方法が検出されました。詳細は el-pagination のドキュメントを参照してください',
     },
     dialog: {
-      close: 'Close this dialog', // to be translated
+      close: 'このダイアログを閉じる',
     },
     drawer: {
-      close: 'Close this dialog', // to be translated
+      close: 'このダイアログを閉じる',
     },
     messagebox: {
       title: 'メッセージ',
       confirm: 'OK',
       cancel: 'キャンセル',
       error: '正しくない入力',
-      close: 'Close this dialog', // to be translated
+      close: 'このダイアログを閉じる',
     },
     upload: {
       deleteTip: 'Delキーを押して削除する',
@@ -146,9 +146,9 @@ export default {
       continue: '続行する',
     },
     slider: {
-      defaultLabel: 'slider between {min} and {max}', // to be translated
-      defaultRangeStartLabel: 'pick start value', // to be translated
-      defaultRangeEndLabel: 'pick end value', // to be translated
+      defaultLabel: '{min} から {max} の間のスライダー',
+      defaultRangeStartLabel: '開始値を選択',
+      defaultRangeEndLabel: '終了値を選択',
     },
     table: {
       emptyText: 'データなし',
@@ -156,21 +156,21 @@ export default {
       resetFilter: '初期化',
       clearFilter: 'すべて',
       sumText: '合計',
-      selectAllLabel: 'Select all rows', // to be translated
-      selectRowLabel: 'Select this row', // to be translated
-      expandRowLabel: 'Expand this row', // to be translated
-      collapseRowLabel: 'Collapse this row', // to be translated
-      sortLabel: 'Sort by {column}', // to be translated
-      filterLabel: 'Filter by {column}', // to be translated
+      selectAllLabel: 'すべての行を選択',
+      selectRowLabel: 'この行を選択',
+      expandRowLabel: 'この行を展開',
+      collapseRowLabel: 'この行を折りたたむ',
+      sortLabel: '{column} で並べ替え',
+      filterLabel: '{column} で絞り込み',
     },
     tag: {
-      close: 'Close this tag', // to be translated
+      close: 'このタグを閉じる',
     },
     tour: {
       next: '次へ',
       previous: '前へ',
       finish: 'ツアー終了',
-      close: 'Close this dialog', // to be translated
+      close: 'このダイアログを閉じる',
     },
     tree: {
       emptyText: 'データなし',
@@ -194,13 +194,13 @@ export default {
       cancelButtonText: 'いいえ',
     },
     carousel: {
-      leftArrow: 'Carousel arrow left', // to be translated
-      rightArrow: 'Carousel arrow right', // to be translated
-      indicator: 'Carousel switch to index {index}', // to be translated
+      leftArrow: 'カルーセルの左矢印',
+      rightArrow: 'カルーセルの右矢印',
+      indicator: 'カルーセルを {index} 番目に切り替え',
     },
     inputOTP: {
-      groupLabel: 'OTP Input', // to be translated
-      defaultLabel: 'Please enter OTP character {index}', // to be translated
+      groupLabel: 'OTP 入力',
+      defaultLabel: 'OTP の {index} 文字目を入力してください',
     },
   },
 }
