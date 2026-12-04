@@ -732,6 +732,87 @@ describe('DatePicker', () => {
     vi.useRealTimers()
   })
 
+  describe('panel persistent behavior', () => {
+    afterEach(() => {
+      delete process.env.RUN_TEST_WITH_PERSISTENT
+    })
+
+    it('lazily mounts the panel and keeps it alive after the first opening', async () => {
+      // Honor the `persistent` prop just like in production, so that the prop
+      // value is respected instead of being forced to true in the test env.
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker v-model="value" ref="picker" />`,
+        () => ({ value: '' })
+      )
+
+      // The panel is not mounted before the first opening.
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      const picker = wrapper.vm.$refs.picker as any
+      picker.handleOpen()
+      await nextTick()
+      await rAF()
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+
+      picker.handleClose()
+      await nextTick()
+      await rAF()
+      // Kept alive after the first opening to preserve its internal state.
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+    })
+
+    it('destroys the panel after closing when persistent is false', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker v-model="value" ref="picker" :persistent="false" />`,
+        () => ({ value: '' })
+      )
+
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      const picker = wrapper.vm.$refs.picker as any
+      picker.handleOpen()
+      await nextTick()
+      await rAF()
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+
+      picker.handleClose()
+      await nextTick()
+      await rAF()
+      // The panel is destroyed once the popper closes.
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+    })
+
+    it('commits a typed range value before the panel is ever opened', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker
+          type="daterange"
+          :automatic-dropdown="false"
+          v-model="value"
+        />`,
+        () => ({ value: ['2022-01-01', '2022-12-31'] })
+      )
+      await nextTick()
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      // Keyboard entry never opens the popper when `automaticDropdown` is false,
+      // so the panel has to be mounted while typing to provide the parser.
+      // Dispatch `input` and `change` in separate ticks, as a browser does.
+      const [startInput] = wrapper.findAll('input')
+      ;(startInput.element as HTMLInputElement).value = '2022/7/8'
+      await startInput.trigger('input')
+      await nextTick()
+      await startInput.trigger('change')
+      await nextTick()
+
+      const vm = wrapper.vm as any
+      expect(dayjs(vm.value[0]).format('YYYY-MM-DD')).toBe('2022-07-08')
+      expect(dayjs(vm.value[1]).format('YYYY-MM-DD')).toBe('2022-12-31')
+    })
+  })
+
   it('should have same common propreties for default slot', async () => {
     const testCellData = (cell) => {
       const cellProperties = [
