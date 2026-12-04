@@ -113,6 +113,10 @@ export const sliderProps = buildProps({
    */
   vertical: Boolean,
   /**
+   * @description whether to reverse the direction of the slider
+   */
+  reverse: Boolean,
+  /**
    * @description slider height, required in vertical mode
    */
   height: String,

@@ -63,11 +63,11 @@ export const useSlide = (
     return props.vertical
       ? {
           height: barSize.value,
-          bottom: barStart.value,
+          [props.reverse ? 'top' : 'bottom']: barStart.value,
         }
       : {
           width: barSize.value,
-          left: barStart.value,
+          [props.reverse ? 'right' : 'left']: barStart.value,
         }
   })
 
@@ -159,6 +159,7 @@ export const useSlide = (
       newPercent = ((clientX - sliderOffsetLeft) / initData.sliderSize) * 100
     }
     if (newPercent < 0 || newPercent > 100) return
+    if (props.reverse) newPercent = 100 - newPercent
     return setPosition(newPercent)
   }
 
