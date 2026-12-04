@@ -755,6 +755,44 @@ describe('Tabs.vue', () => {
       }
     }
 
+    const mountOverflowTabs = async () => {
+      const resize = mockNavLayout(140)
+      const wrapper = mount(Tabs, {
+        attachTo: document.body,
+        props: { overflowMode: 'dropdown', defaultValue: 'a' },
+        slots: {
+          default: () =>
+            ['a', 'b', 'c', 'd', 'e'].map((name) => (
+              <TabPane key={name} name={name} label={name} />
+            )),
+        },
+      })
+      onTestFinished(() => wrapper.unmount())
+      await resize()
+      const more = await vi.waitFor(() =>
+        wrapper.get<HTMLButtonElement>('button.el-tabs__nav-more')
+      )
+
+      const focusMenuItem = async (label: string) => {
+        await more.trigger('click')
+        const item = await vi.waitFor(() => {
+          expect(more.attributes('aria-expanded')).toBe('true')
+          const menuId = more.attributes('aria-controls')
+          const menu = document.querySelector(`[id="${menuId}"]`)
+          const item = Array.from(
+            menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+          ).find((element) => element.textContent?.trim() === label)
+          expect(item).toBeDefined()
+          return item!
+        })
+        item.focus()
+        expect(document.activeElement).toBe(item)
+        return item
+      }
+
+      return { wrapper, resize, more, focusMenuItem }
+    }
+
     test('selects a custom label from the menu and respects disabled panes and beforeLeave', async () => {
       const resize = mockNavLayout(140)
       const beforeLeave = vi.fn((name: TabPaneName) =>
@@ -861,6 +899,67 @@ describe('Tabs.vue', () => {
       await resize(140)
       await vi.waitFor(() => expect(visibleTabs()).toEqual(['a', 'b']))
       expect(wrapper.find('button.el-tabs__nav-more').exists()).toBe(true)
+    })
+
+    test.each(['c', 'd'])(
+      'handles focus on %s when tab c leaves the overflow menu',
+      async (name) => {
+        const { wrapper, resize, more, focusMenuItem } =
+          await mountOverflowTabs()
+        const item = await focusMenuItem(name)
+
+        await resize(190)
+
+        await vi.waitFor(() => {
+          expect(wrapper.get('#tab-c').classes('is-overflowed')).toBe(false)
+          expect(wrapper.get('#tab-d').classes('is-overflowed')).toBe(true)
+          expect(more.attributes('aria-expanded')).toBe(String(name === 'd'))
+          expect(document.activeElement).toBe(
+            name === 'c' ? more.element : item
+          )
+        })
+      }
+    )
+
+    test.each([
+      { props: { overflowMode: 'scroll' as const }, focus: 'more' },
+      { props: { overflowMode: 'scroll' as const }, focus: 'outside' },
+      { props: { tabPosition: 'left' as const }, focus: 'menu' },
+      { props: { tabPosition: 'left' as const }, focus: 'outside' },
+    ])(
+      'preserves $focus focus when switching to $props',
+      async ({ props, focus }) => {
+        const { wrapper, more, focusMenuItem } = await mountOverflowTabs()
+        const activeTab = wrapper.get('#tab-a').element
+        const outside = document.createElement('button')
+        document.body.append(outside)
+        onTestFinished(() => outside.remove())
+
+        if (focus === 'menu') {
+          await focusMenuItem('c')
+        } else {
+          const target = focus === 'outside' ? outside : more.element
+          target.focus()
+          expect(document.activeElement).toBe(target)
+        }
+
+        await wrapper.setProps(props)
+
+        await vi.waitFor(() => {
+          expect(wrapper.find('button.el-tabs__nav-more').exists()).toBe(false)
+          expect(document.activeElement).toBe(
+            focus === 'outside' ? outside : activeTab
+          )
+        })
+      }
+    )
+
+    test('forwards the tabs tabindex to the overflow menu button', async () => {
+      const { wrapper, more } = await mountOverflowTabs()
+
+      await wrapper.setProps({ tabindex: -1 })
+
+      expect(more.attributes('tabindex')).toBe('-1')
     })
 
     test.each(['left', 'right'] as const)(

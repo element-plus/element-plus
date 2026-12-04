@@ -3,6 +3,7 @@ import {
   defineComponent,
   inject,
   nextTick,
+  onBeforeUpdate,
   onMounted,
   onUpdated,
   ref,
@@ -54,6 +55,7 @@ import type {
   VNode,
 } from 'vue'
 import type { TabBarInstance } from './tab-bar'
+import type { DropdownInstance } from '@element-plus/components/dropdown'
 import type { TabPaneName, TabsPaneContext } from './constants'
 import type { Scrollable } from './composables/use-tab-nav-touch'
 
@@ -133,6 +135,8 @@ const TabNav = defineComponent({
     const el$ = ref<HTMLDivElement>()
     const moreWrap$ = ref<HTMLDivElement>()
     const more$ = ref<HTMLButtonElement>()
+    const dropdown$ = ref<DropdownInstance>()
+    let restoreMoreOnHide = false
     const tabRefsMap = ref<{ [key: TabPaneName]: HTMLDivElement }>({})
 
     const tabBarRef = ref<TabBarInstance>()
@@ -306,20 +310,59 @@ const TabNav = defineComponent({
       navOffset.value = Math.min(newOffset, maxOffset)
     }
 
+    const getOverflowMenuFocus = () => {
+      const activeElement = document.activeElement
+      if (!activeElement) return
+      if (activeElement === more$.value) return activeElement
+
+      const menuId = more$.value?.getAttribute('aria-controls')
+      if (menuId && activeElement.closest('[role=menu]')?.id === menuId) {
+        return activeElement
+      }
+    }
+
+    const restoreOverflowFocus = async (previous: Element) => {
+      await nextTick()
+      const { activeElement, body } = document
+      if (activeElement !== previous && activeElement !== body) return
+
+      const more = more$.value
+      if (!more) {
+        tabRefsMap.value[props.currentName]?.focus({ preventScroll: true })
+        scrollToActiveTab()
+      } else if (!previous.isConnected) {
+        if (more.getAttribute('aria-expanded') === 'true') {
+          restoreMoreOnHide = true
+          dropdown$.value?.handleClose()
+        } else {
+          more.focus({ preventScroll: true })
+        }
+      }
+    }
+
+    const handleOverflowVisibilityChange = async (visible: boolean) => {
+      const restoreFocus = !visible && restoreMoreOnHide
+      restoreMoreOnHide = false
+      if (!restoreFocus) return
+
+      // Let the dropdown release its focus trap before restoring focus.
+      await nextTick()
+      if (document.activeElement === document.body) {
+        more$.value?.focus({ preventScroll: true })
+      }
+    }
+
     const applyOverflowedTabs = (next: Set<number>) => {
       const focusedElement = document.activeElement
-      const menuId = more$.value?.getAttribute('aria-controls')
-      const focusedMore =
-        focusedElement === more$.value ||
-        (menuId && focusedElement?.closest('[role=menu]')?.id === menuId)
+      const overflowFocus = getOverflowMenuFocus()
       const focusedTab = props.panes.find((pane) => {
         const name = pane.paneName
         return !isUndefined(name) && tabRefsMap.value[name] === focusedElement
       })
       overflowedTabs.value = next
 
-      if (focusedMore && next.size === 0) {
-        focusActiveTab()
+      if (overflowFocus) {
+        restoreOverflowFocus(overflowFocus)
       } else if (focusedTab && next.has(focusedTab.uid)) {
         nextTick(() => more$.value?.focus({ preventScroll: true }))
       }
@@ -500,6 +543,11 @@ const TabNav = defineComponent({
     onMounted(() => {
       if (useOverflowDropdown.value) update()
       else setTimeout(() => scrollToActiveTab(), 0)
+    })
+    onBeforeUpdate(() => {
+      if (useOverflowDropdown.value) return
+      const overflowFocus = getOverflowMenuFocus()
+      if (overflowFocus) restoreOverflowFocus(overflowFocus)
     })
     onUpdated(() => update())
 
@@ -692,7 +740,10 @@ const TabNav = defineComponent({
             <div ref={moreWrap$} class={ns.e('nav-more-wrap')}>
               {hasOverflow.value && (
                 <ElDropdown
+                  ref={dropdown$}
                   trigger="click"
+                  tabindex={props.tabindex ?? rootTabs.props.tabindex}
+                  onVisible-change={handleOverflowVisibilityChange}
                   placement={
                     rootTabs.props.tabPosition === 'top'
                       ? 'bottom-end'
