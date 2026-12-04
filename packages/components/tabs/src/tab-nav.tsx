@@ -447,6 +447,7 @@ const TabNav = defineComponent({
               emit('tabClick', pane, tabName, ev)
             }}
             onKeydown={(ev: KeyboardEvent) => {
+              if (!isFocus.value) return
               const code = getEventCode(ev)
               if (
                 closable &&
