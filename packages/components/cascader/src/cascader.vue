@@ -657,6 +657,11 @@ const isSameOrDescendantNode = (
   )
 }
 
+/** Whether `node` is `target` itself. */
+const isSameNode = (node: CascaderNode, target: CascaderNode): boolean =>
+  node.pathValues.length === target.pathValues.length &&
+  isSameOrDescendantNode(node, target)
+
 const deleteTag = (tag: Tag) => {
   const node = tag.node as CascaderNode
   if (cascaderPanelRef.value) {
@@ -664,9 +669,14 @@ const deleteTag = (tag: Tag) => {
     cascaderPanelRef.value.calculateCheckedValue()
   } else {
     // The panel is destroyed by `persistent: false`, recalculate the value
-    // from the nodes resolved from the model value instead.
+    // from the nodes resolved from the model value instead. Strict checking
+    // does not touch the descendants of the node, the mounted panel only
+    // unchecks the node itself, so the fallback has to match that.
+    const shouldRemove = config.value.checkStrictly
+      ? (checkedNode: CascaderNode) => isSameNode(checkedNode, node)
+      : (checkedNode: CascaderNode) => isSameOrDescendantNode(checkedNode, node)
     const values = checkedNodes.value
-      .filter((checkedNode) => !isSameOrDescendantNode(checkedNode, node))
+      .filter((checkedNode) => !shouldRemove(checkedNode))
       .map((checkedNode) => checkedNode.valueByOption)
     checkedValue.value = (
       multiple.value ? values : (values[0] ?? valueOnClear.value)
@@ -709,7 +719,11 @@ const getStrategyCheckedNodes = (): CascaderNode[] => {
     case 'parent': {
       const clickedNodes = getCheckedNodes(false)
       if (!clickedNodes.length) {
-        return collapseCheckedNodes(checkedNodes.value)
+        // Strict checking never infers a parent selection from its children,
+        // the mounted panel keeps the checked nodes as they are.
+        return config.value.checkStrictly
+          ? checkedNodes.value
+          : collapseCheckedNodes(checkedNodes.value)
       }
       const clickedNodesValue = clickedNodes.map((o) => o.value)
       const parentNodes = clickedNodes.filter(

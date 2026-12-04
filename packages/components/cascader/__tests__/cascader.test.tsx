@@ -1628,4 +1628,57 @@ describe('persistent: false', () => {
       expect(wrapper.findAll(TAG).length).toBe(0)
     })
   })
+
+  test('keeps independently selected descendants in strict mode', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([['zhejiang'], ['zhejiang', 'hangzhou']])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true, checkStrictly: true }}
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang',
+        'Zhejiang / Hangzhou',
+      ])
+
+      await wrapper.findAll(TAG)[0].find('.el-tag__close').trigger('click')
+      await nextTick()
+      expect(value.value).toEqual([['zhejiang', 'hangzhou']])
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Hangzhou',
+      ])
+    })
+  })
+
+  test('does not infer parent selections in strict mode', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([
+        ['zhejiang', 'hangzhou'],
+        ['zhejiang', 'ningbo'],
+        ['zhejiang', 'wenzhou'],
+      ])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true, checkStrictly: true }}
+          showCheckedStrategy="parent"
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Hangzhou',
+        'Zhejiang / Ningbo',
+        'Zhejiang / Wenzhou',
+      ])
+    })
+  })
 })
