@@ -92,6 +92,28 @@ export type TabNavProps = ExtractPropTypes<typeof tabNavProps>
 export type TabNavPropsPublic = ExtractPublicPropTypes<typeof tabNavProps>
 export type TabNavEmits = typeof tabNavEmits
 
+const getOverflowedTabs = (
+  tabs: { uid: number; width: number }[],
+  activeIndex: number,
+  availableWidth: number,
+  borderWidth: number
+) => {
+  // Reserve space for the active tab before fitting the leading tabs.
+  const kept = tabs[Math.max(activeIndex, 0)]
+  let usedWidth = borderWidth + (kept?.width ?? 0)
+  let hasHiddenTab = false
+  const overflowed = new Set<number>()
+
+  for (const tab of tabs) {
+    if (tab === kept) continue
+    usedWidth += tab.width
+    hasHiddenTab ||= isGreaterThan(usedWidth, availableWidth)
+    if (hasHiddenTab) overflowed.add(tab.uid)
+  }
+
+  return overflowed
+}
+
 const COMPONENT_NAME = 'ElTabNav'
 const TabNav = defineComponent({
   name: COMPONENT_NAME,
@@ -284,6 +306,25 @@ const TabNav = defineComponent({
       navOffset.value = Math.min(newOffset, maxOffset)
     }
 
+    const applyOverflowedTabs = (next: Set<number>) => {
+      const focusedElement = document.activeElement
+      const menuId = more$.value?.getAttribute('aria-controls')
+      const focusedMore =
+        focusedElement === more$.value ||
+        (menuId && focusedElement?.closest('[role=menu]')?.id === menuId)
+      const focusedTab = props.panes.find((pane) => {
+        const name = pane.paneName
+        return !isUndefined(name) && tabRefsMap.value[name] === focusedElement
+      })
+      overflowedTabs.value = next
+
+      if (focusedMore && next.size === 0) {
+        focusActiveTab()
+      } else if (focusedTab && next.has(focusedTab.uid)) {
+        nextTick(() => more$.value?.focus({ preventScroll: true }))
+      }
+    }
+
     const updateOverflowedTabs = () => {
       const nav = nav$.value
       const wrapper = el$.value
@@ -318,45 +359,20 @@ const TabNav = defineComponent({
         (width, tab) => width + tab.width,
         borderWidth
       )
-      const next = new Set<number>()
-
-      if (isGreaterThan(totalWidth, availableWidth)) {
-        const activeIndex = props.panes.findIndex((pane) => pane.active)
-        // Reserve space for the active tab before fitting the leading tabs.
-        const kept = tabs[Math.max(activeIndex, 0)]
-        const remainingWidth =
-          availableWidth - more.getBoundingClientRect().width
-        let usedWidth = borderWidth + (kept?.width ?? 0)
-        let hasHiddenTab = false
-
-        for (const tab of tabs) {
-          if (tab === kept) continue
-          usedWidth += tab.width
-          hasHiddenTab ||= isGreaterThan(usedWidth, remainingWidth)
-          if (hasHiddenTab) next.add(tab.uid)
-        }
-      }
-
+      const next = isGreaterThan(totalWidth, availableWidth)
+        ? getOverflowedTabs(
+            tabs,
+            props.panes.findIndex((pane) => pane.active),
+            availableWidth - more.getBoundingClientRect().width,
+            borderWidth
+          )
+        : new Set<number>()
+      const current = overflowedTabs.value
       if (
-        next.size !== overflowedTabs.value.size ||
-        [...next].some((uid) => !overflowedTabs.value.has(uid))
+        next.size !== current.size ||
+        [...next].some((uid) => !current.has(uid))
       ) {
-        const focusedElement = document.activeElement
-        const menuId = more$.value?.getAttribute('aria-controls')
-        const focusedMore =
-          focusedElement === more$.value ||
-          (menuId && focusedElement?.closest('[role=menu]')?.id === menuId)
-        const focusedTab = props.panes.find((pane) => {
-          const name = pane.paneName
-          return !isUndefined(name) && tabRefsMap.value[name] === focusedElement
-        })
-        overflowedTabs.value = next
-
-        if (focusedMore && next.size === 0) {
-          focusActiveTab()
-        } else if (focusedTab && next.has(focusedTab.uid)) {
-          nextTick(() => more$.value?.focus({ preventScroll: true }))
-        }
+        applyOverflowedTabs(next)
       }
     }
 
