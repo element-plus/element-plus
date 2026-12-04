@@ -779,6 +779,8 @@ describe('Tabs.vue', () => {
           expect(more.attributes('aria-expanded')).toBe('true')
           const menuId = more.attributes('aria-controls')
           const menu = document.querySelector(`[id="${menuId}"]`)
+          // Wait for the dropdown to finish opening and focus the menu.
+          expect(document.activeElement).toBe(menu)
           const item = Array.from(
             menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
           ).find((element) => element.textContent?.trim() === label)
