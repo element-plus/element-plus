@@ -20,22 +20,30 @@ export function useFilter(props: TreeProps, tree: Ref<Tree | undefined>) {
       return
     }
     const expandKeySet = new Set<TreeKey>()
+    const matchedKeySet = new Set<TreeKey>()
     const hiddenExpandIconKeys = hiddenExpandIconKeySet.value
     const hiddenKeys = hiddenNodeKeySet.value
     const family: TreeNode[] = []
     const nodes = tree.value?.treeNodes || []
     const filter = props.filterMethod
+    const isEmptyQuery = !query
     hiddenKeys.clear()
+    hiddenExpandIconKeys.clear()
     function traverse(nodes: TreeNode[]) {
       nodes.forEach((node) => {
         family.push(node)
         if (filter?.(query, node.data, node)) {
           family.forEach((member) => {
-            expandKeySet.add(member.key)
-            member.expanded = true
+            matchedKeySet.add(member.key)
+            if (!isEmptyQuery) {
+              expandKeySet.add(member.key)
+              member.expanded = true
+            }
           })
         } else {
-          node.expanded = false
+          if (!isEmptyQuery) {
+            node.expanded = false
+          }
           if (node.isLeaf) {
             hiddenKeys.add(node.key)
           }
@@ -45,7 +53,7 @@ export function useFilter(props: TreeProps, tree: Ref<Tree | undefined>) {
           traverse(children)
         }
         if (!node.isLeaf) {
-          if (!expandKeySet.has(node.key)) {
+          if (!matchedKeySet.has(node.key)) {
             hiddenKeys.add(node.key)
           } else if (children) {
             // If all child nodes are hidden, then the expand icon will be hidden
@@ -67,7 +75,7 @@ export function useFilter(props: TreeProps, tree: Ref<Tree | undefined>) {
       })
     }
     traverse(nodes)
-    return expandKeySet
+    return isEmptyQuery ? undefined : expandKeySet
   }
 
   function isForceHiddenExpandIcon(node: TreeNode): boolean {
