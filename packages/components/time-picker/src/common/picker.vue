@@ -17,7 +17,7 @@
     :placement="placement"
     :stop-popper-mouse-event="false"
     :hide-after="0"
-    persistent
+    :persistent="effectivePersistent"
     @before-show="onBeforeShow"
     @show="onShow"
     @hide="onHide"
@@ -263,6 +263,10 @@ const emptyValues = useEmptyValues(props, null)
 const refPopper = ref<TooltipInstance>()
 const inputRef = ref<InputInstance>()
 const valueOnOpen = ref<TimePickerDefaultProps['modelValue'] | null>(null)
+// The panel is mounted lazily on the first opening. After that it is kept
+// alive to preserve its internal state, unless `persistent` is set to false.
+const hasOpened = ref(false)
+const effectivePersistent = computed(() => props.persistent && hasOpened.value)
 let hasJustTabExitedInput = false
 let isClearIconMousedown = false
 
@@ -399,6 +403,7 @@ const setSelectionRange = (start: number, end: number, pos?: 'min' | 'max') => {
 
 const onBeforeShow = () => {
   pickerActualVisible.value = true
+  hasOpened.value = true
 }
 
 const onShow = () => {
