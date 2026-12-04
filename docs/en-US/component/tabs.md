@@ -47,6 +47,18 @@ tabs/tab-position
 
 :::
 
+## Overflow menu ^(2.14.10)
+
+Set `overflow-mode` to `dropdown` to show extra tabs in a menu when the tab bar runs out of space. The active tab stays visible in the tab bar.
+
+The dropdown is available for `top` and `bottom` tab positions. Tabs on the `left` and `right` use scrolling. With `stretch`, the tabs fill the available width when they all fit.
+
+:::demo Change the container width to see the menu appear and disappear. Choose a tab from the menu to bring it into the tab bar.
+
+tabs/overflow-menu
+
+:::
+
 ## Custom Tab
 
 You can use named slot to customize the tab label content.
@@ -95,18 +107,19 @@ tabs/default-value
 
 ### Tabs Attributes
 
-| Name                    | Description                                                                                                                             | Type                                                                                             | Default    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- |
-| model-value / v-model   | binding value, name of the selected tab, the default value is the name of first tab                                                     | ^[string] / ^[number]                                                                            | —          |
-| default-value ^(2.11.9) | The value of the tab that should be active when initially rendered. (avoid initial transition)                                          | ^[string] / ^[number]                                                                            | —          |
-| type                    | type of Tab                                                                                                                             | ^[enum]`'' \| 'card' \| 'border-card'`                                                           | ''         |
-| closable                | whether Tab is closable                                                                                                                 | ^[boolean]                                                                                       | false      |
-| addable                 | whether Tab is addable                                                                                                                  | ^[boolean]                                                                                       | false      |
-| editable                | whether Tab is addable and closable                                                                                                     | ^[boolean]                                                                                       | false      |
-| tab-position            | position of tabs                                                                                                                        | ^[enum]`'top' \| 'right' \| 'bottom' \| 'left'`                                                  | top        |
-| stretch                 | whether width of tab automatically fits its container                                                                                   | ^[boolean]                                                                                       | false      |
-| before-leave            | hook function before switching tab. If `false` is returned or a `Promise` is returned and then is rejected, switching will be prevented | ^[Function]`(activeName: TabPaneName, oldActiveName: TabPaneName) => Awaitable<void \| boolean>` | () => true |
-| tabindex ^(2.11.7)      | tabs tabindex                                                                                                                           | ^[string] / ^[number]                                                                            | 0          |
+| Name                     | Description                                                                                                                             | Type                                                                                             | Default    |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------- |
+| model-value / v-model    | binding value, name of the selected tab, the default value is the name of first tab                                                     | ^[string] / ^[number]                                                                            | —          |
+| default-value ^(2.11.9)  | The value of the tab that should be active when initially rendered. (avoid initial transition)                                          | ^[string] / ^[number]                                                                            | —          |
+| type                     | type of Tab                                                                                                                             | ^[enum]`'' \| 'card' \| 'border-card'`                                                           | ''         |
+| closable                 | whether Tab is closable                                                                                                                 | ^[boolean]                                                                                       | false      |
+| addable                  | whether Tab is addable                                                                                                                  | ^[boolean]                                                                                       | false      |
+| editable                 | whether Tab is addable and closable                                                                                                     | ^[boolean]                                                                                       | false      |
+| tab-position             | position of tabs                                                                                                                        | ^[enum]`'top' \| 'right' \| 'bottom' \| 'left'`                                                  | top        |
+| overflow-mode ^(2.14.10) | How to display tabs that exceed the available space. `dropdown` applies to `top` and `bottom` positions                                 | ^[enum]`'scroll' \| 'dropdown'`                                                                  | scroll     |
+| stretch                  | whether width of tab automatically fits its container                                                                                   | ^[boolean]                                                                                       | false      |
+| before-leave             | hook function before switching tab. If `false` is returned or a `Promise` is returned and then is rejected, switching will be prevented | ^[Function]`(activeName: TabPaneName, oldActiveName: TabPaneName) => Awaitable<void \| boolean>` | () => true |
+| tabindex ^(2.11.7)       | tabs tabindex                                                                                                                           | ^[string] / ^[number]                                                                            | 0          |
 
 ### Tabs Events
 

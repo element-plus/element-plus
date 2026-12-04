@@ -142,9 +142,87 @@
       padding: 0 20px;
       box-sizing: border-box;
     }
+
+    @include when(dropdown) {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+
+      .#{$namespace}-tabs__nav-scroll {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .#{$namespace}-tabs__nav {
+        max-width: 100%;
+      }
+
+      .#{$namespace}-tabs__item {
+        flex-shrink: 0;
+
+        &.is-active {
+          max-width: 100%;
+        }
+
+        .is-icon-close {
+          flex-shrink: 0;
+        }
+      }
+
+      .#{$namespace}-tabs__nav.is-stretch > .#{$namespace}-tabs__item {
+        flex: 1 0 auto;
+      }
+
+      .#{$namespace}-tabs__label {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .#{$namespace}-tabs__item.is-overflowed {
+        position: absolute;
+        visibility: hidden;
+        width: max-content;
+      }
+
+      &:not(.is-overflowing) .#{$namespace}-tabs__nav-more-wrap {
+        position: absolute;
+        inset-inline-end: 0;
+        visibility: hidden;
+      }
+    }
   }
   @include e(nav-scroll) {
     overflow: hidden;
+  }
+  @include e(nav-more-wrap) {
+    flex: none;
+    width: 32px;
+  }
+  @include e(nav-more) {
+    position: relative;
+    z-index: calc(#{getCssVar('index-normal')} + 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: getCssVar('tabs', 'header-height');
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: getCssVar('text-color', 'secondary');
+    font-size: getCssVar('font-size-base');
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: getCssVar('color-primary');
+    }
+
+    &:focus-visible {
+      outline: 2px solid getCssVar('color-primary');
+      outline-offset: -2px;
+    }
   }
   @include e((nav-next, nav-prev)) {
     position: absolute;
