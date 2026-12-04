@@ -1,0 +1,222 @@
+import { createSSRApp, h, resolveComponent } from 'vue'
+import { renderToString } from '@vue/server-renderer'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { ElConfigProvider } from '@element-plus/components/config-provider'
+import Chinese from '@element-plus/locale/lang/zh-cn'
+import ElementPlus, { ElQrCode } from '../../../element-plus/index'
+
+const url = 'https://element-plus.org/'
+
+describe('QRCode', () => {
+  it('resolves the kebab-case component after installing Element Plus', () => {
+    const wrapper = mount(
+      () => h(resolveComponent('el-qr-code'), { value: url }),
+      { global: { plugins: [ElementPlus] } }
+    )
+
+    expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
+  })
+
+  it('renders a labeled 160px SVG with a four-module quiet zone', () => {
+    const wrapper = mount(ElQrCode, { props: { value: 'Hello' } })
+    const svg = wrapper.get('svg[role="img"]')
+
+    expect(svg.attributes('aria-label')).toBe('QR code')
+    expect(wrapper.element.style.width).toBe('160px')
+    expect(wrapper.element.style.height).toBe('160px')
+    expect(svg.attributes('viewBox')).toBe('0 0 29 29')
+    expect(svg.get('path').attributes('d')).toBeTruthy()
+  })
+
+  it('updates the QR pattern, dimensions, and accessible label', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const originalPath = wrapper.get('svg path').attributes('d')
+
+    await wrapper.setProps({
+      value: '扫码登录 🔑',
+      size: 224,
+      ariaLabel: 'Scan to sign in',
+    })
+
+    const svg = wrapper.get('svg[role="img"]')
+    expect(svg.attributes('aria-label')).toBe('Scan to sign in')
+    expect(wrapper.element.style.width).toBe('224px')
+    expect(wrapper.element.style.height).toBe('224px')
+    expect(svg.get('path').attributes('d')).not.toBe(originalPath)
+  })
+
+  it('updates the foreground and background colors without changing the QR pattern', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const modules = wrapper.get('svg > path')
+    const background = wrapper.get('svg > rect')
+    const originalPath = modules.attributes('d')
+
+    expect(modules.attributes('fill')).toBe('#000')
+    expect(background.attributes('fill')).toBe('#fff')
+
+    await wrapper.setProps({
+      color: 'var(--el-color-primary)',
+      bgColor: 'rgb(241, 248, 255)',
+    })
+
+    expect(modules.attributes('fill')).toBe('var(--el-color-primary)')
+    expect(background.attributes('fill')).toBe('rgb(241, 248, 255)')
+    expect(modules.attributes('d')).toBe(originalPath)
+  })
+
+  it('encodes with each supported error correction level', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const defaultPath = wrapper.get('svg path').attributes('d')
+    const patterns = new Set<string>()
+
+    for (const errorLevel of ['L', 'M', 'Q', 'H'] as const) {
+      await wrapper.setProps({ errorLevel })
+      const path = wrapper.get('svg path').attributes('d') ?? ''
+      expect(path).toBeTruthy()
+      if (errorLevel === 'M') expect(path).toBe(defaultPath)
+      patterns.add(path)
+    }
+
+    expect(patterns.size).toBe(4)
+  })
+
+  it('centers the icon and updates its size in pixels', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    expect(wrapper.find('svg image').exists()).toBe(false)
+
+    await wrapper.setProps({ icon: '/icon.png' })
+    const svg = wrapper.get('svg[role="img"]')
+    const modules = Number(svg.attributes('viewBox')?.split(' ')[2])
+    const image = svg.get('image')
+    const iconWidth = Number(image.attributes('width'))
+
+    expect(image.attributes('href')).toBe('/icon.png')
+    expect(iconWidth * (160 / modules)).toBeCloseTo(40)
+    expect(Number(image.attributes('height'))).toBe(iconWidth)
+    expect(Number(image.attributes('x')) + iconWidth / 2).toBeCloseTo(
+      modules / 2
+    )
+    expect(image.attributes('y')).toBe(image.attributes('x'))
+
+    await wrapper.setProps({ iconSize: 24 })
+    expect(Number(image.attributes('width')) * (160 / modules)).toBeCloseTo(24)
+  })
+
+  it('preserves the QR modules while an icon loads or fails', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, icon: '/icon.png' },
+    })
+    await wrapper.vm.$nextTick()
+    const originalPath = wrapper.get('svg > path').attributes('d')
+    const overlay = wrapper.get('svg > g')
+    expect(overlay.attributes('visibility')).toBe('hidden')
+
+    await overlay.get('image').trigger('load')
+    expect(overlay.attributes('visibility')).toBeUndefined()
+
+    await wrapper.setProps({ icon: '/missing.png' })
+    expect(overlay.attributes('visibility')).toBe('hidden')
+    await overlay.get('image').trigger('error')
+    expect(overlay.attributes('visibility')).toBe('hidden')
+    expect(wrapper.get('svg > path').attributes('d')).toBe(originalPath)
+  })
+
+  it('emits a refresh request and waits for the parent to reactivate it', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+
+    expect(wrapper.find('button').exists()).toBe(false)
+    await wrapper.setProps({ status: 'expired' })
+
+    expect(wrapper.find('svg[role="img"]').exists()).toBe(false)
+    expect(wrapper.text()).toContain('QR code expired')
+    const refresh = wrapper.get('button')
+    expect(refresh.text()).toBe('Refresh')
+    expect(refresh.attributes('type')).toBe('button')
+    await refresh.trigger('click')
+
+    expect(wrapper.emitted('refresh')).toEqual([[]])
+    expect(wrapper.find('svg[role="img"]').exists()).toBe(false)
+
+    await wrapper.setProps({ status: 'active', value: `${url}?code=fresh` })
+    expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
+  })
+
+  it('keeps the live region mounted across status changes', async () => {
+    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const liveRegion = wrapper.get('[role="status"]')
+
+    expect(liveRegion.text()).toBe('')
+    expect(wrapper.get('svg[role="img"] path').attributes('d')).toBeTruthy()
+
+    await wrapper.setProps({ status: 'loading' })
+
+    expect(wrapper.get('[role="status"]').element).toBe(liveRegion.element)
+    expect(liveRegion.text()).toBe('Loading QR code')
+    expect(wrapper.find('[role="img"]').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    await wrapper.setProps({ status: 'scanned' })
+
+    expect(wrapper.get('[role="status"]').element).toBe(liveRegion.element)
+    expect(liveRegion.text()).toBe('QR code scanned')
+    expect(wrapper.find('[role="img"]').exists()).toBe(false)
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    await wrapper.setProps({ status: 'active' })
+
+    expect(wrapper.get('[role="status"]').element).toBe(liveRegion.element)
+    expect(liveRegion.text()).toBe('')
+    expect(wrapper.get('svg[role="img"] path').attributes('d')).toBeTruthy()
+  })
+
+  it('uses the configured locale for the image and status messages', () => {
+    const wrapper = mount(() => (
+      <ElConfigProvider locale={Chinese}>
+        <ElQrCode value={url} />
+        <ElQrCode value={url} status="expired" />
+        <ElQrCode value={url} status="loading" />
+        <ElQrCode value={url} status="scanned" />
+      </ElConfigProvider>
+    ))
+
+    expect(wrapper.get('svg[role="img"]').attributes('aria-label')).toBe(
+      '二维码'
+    )
+    expect(
+      wrapper.findAll('[role="status"]').map((status) => status.text())
+    ).toEqual(['', '二维码已过期', '二维码加载中', '二维码已扫描'])
+    expect(wrapper.get('button').text()).toBe('刷新')
+  })
+
+  it('recovers when a valid value replaces an empty or oversized value', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    try {
+      const wrapper = mount(ElQrCode, { props: { value: '' } })
+      expect(wrapper.find('svg path').exists()).toBe(false)
+
+      await wrapper.setProps({ value: '界'.repeat(1500) })
+      expect(wrapper.find('svg path').exists()).toBe(false)
+
+      await wrapper.setProps({ value: url })
+      expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('renders the QR pattern during SSR and preserves it on hydration', async () => {
+    const App = () => h(ElQrCode, { value: url })
+    const container = document.createElement('div')
+    container.innerHTML = await renderToString(h(App))
+    const path = container.querySelector('svg path')
+    expect(path?.getAttribute('d')).toBeTruthy()
+
+    const app = createSSRApp(App)
+    app.mount(container)
+    expect(container.querySelector('svg path')).toBe(path)
+    app.unmount()
+  })
+})

@@ -196,6 +196,13 @@ export default {
       confirmButtonText: 'Oui',
       cancelButtonText: 'Non',
     },
+    qrcode: {
+      label: 'Code QR',
+      expired: 'Le code QR a expiré',
+      loading: 'Chargement du code QR',
+      scanned: 'Code QR scanné',
+      refresh: 'Actualiser',
+    },
     carousel: {
       leftArrow: 'Flèche du carrousel vers la gauche',
       rightArrow: 'Flèche du carrousel vers la droite',

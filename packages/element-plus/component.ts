@@ -69,6 +69,7 @@ import { ElPopconfirm } from '@element-plus/components/popconfirm'
 import { ElPopover } from '@element-plus/components/popover'
 import { ElPopper } from '@element-plus/components/popper'
 import { ElProgress } from '@element-plus/components/progress'
+import { ElQrCode } from '@element-plus/components/qr-code'
 import {
   ElRadio,
   ElRadioButton,
@@ -180,6 +181,7 @@ export default [
   ElPopover,
   ElPopper,
   ElProgress,
+  ElQrCode,
   ElRadio,
   ElRadioButton,
   ElRadioGroup,
