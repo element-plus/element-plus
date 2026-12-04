@@ -1447,3 +1447,185 @@ describe('Cascader.vue', () => {
     }
   })
 })
+
+describe('persistent: false', () => {
+  // The tooltip always keeps its content rendered in the test environment.
+  // Opt in to the real `persistent` behavior so that hiding the dropdown
+  // destroys the panel like it does in the browser.
+  const withRealContentTeardown = async (run: () => Promise<void>) => {
+    const previous = process.env.RUN_TEST_WITH_PERSISTENT
+    process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+    try {
+      await run()
+    } finally {
+      if (previous === undefined) {
+        delete process.env.RUN_TEST_WITH_PERSISTENT
+      } else {
+        process.env.RUN_TEST_WITH_PERSISTENT = previous
+      }
+    }
+  }
+
+  const waitForPanelTeardown = async () => {
+    for (let i = 0; i < 5; i++) {
+      await rAF()
+      await nextTick()
+    }
+  }
+
+  test('renders the tags of the model value before the panel is mounted', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([
+        ['zhejiang', 'hangzhou'],
+        ['zhejiang', 'ningbo'],
+      ])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true }}
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Hangzhou',
+        'Zhejiang / Ningbo',
+      ])
+    })
+  })
+
+  test('keeps the selected tags after the dropdown is closed', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true }}
+          persistent={false}
+        />
+      ))
+
+      const trigger = wrapper.find(TRIGGER)
+      await trigger.trigger('click')
+      await nextTick()
+      ;(document.querySelector(NODE) as HTMLElement).click()
+      await nextTick()
+      ;(document.querySelectorAll(NODE)[1] as HTMLElement).click()
+      await nextTick()
+
+      expect(value.value).toEqual([['zhejiang', 'hangzhou']])
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Hangzhou',
+      ])
+
+      await trigger.trigger('click')
+      await waitForPanelTeardown()
+
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Hangzhou',
+      ])
+    })
+  })
+
+  test('keeps the label of the single selection after the dropdown is closed', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref(['zhejiang', 'hangzhou'])
+      const wrapper = _mount(() => (
+        <Cascader v-model={value.value} options={OPTIONS} persistent={false} />
+      ))
+
+      await nextTick()
+      expect(wrapper.find('input').element.value).toBe('Zhejiang / Hangzhou')
+
+      const trigger = wrapper.find(TRIGGER)
+      await trigger.trigger('click')
+      await nextTick()
+      await trigger.trigger('click')
+      await waitForPanelTeardown()
+
+      expect(wrapper.find('input').element.value).toBe('Zhejiang / Hangzhou')
+    })
+  })
+
+  test('removes the value when a tag is closed without a mounted panel', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([
+        ['zhejiang', 'hangzhou'],
+        ['zhejiang', 'ningbo'],
+      ])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true }}
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      await wrapper.findAll(TAG)[0].find('.el-tag__close').trigger('click')
+      await nextTick()
+
+      expect(value.value).toEqual([['zhejiang', 'ningbo']])
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang / Ningbo',
+      ])
+    })
+  })
+
+  test('clears the value without a mounted panel', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([['zhejiang', 'hangzhou']])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true }}
+          clearable
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      const trigger = wrapper.find(TRIGGER)
+      await trigger.trigger('mouseenter')
+      await wrapper.findComponent(CircleClose).trigger('click')
+      await nextTick()
+
+      expect(value.value).toEqual([])
+      expect(wrapper.findAll(TAG).length).toBe(0)
+    })
+  })
+
+  test('collapses fully checked nodes of the parent strategy', async () => {
+    await withRealContentTeardown(async () => {
+      const value = ref([
+        ['zhejiang', 'hangzhou'],
+        ['zhejiang', 'ningbo'],
+        ['zhejiang', 'wenzhou'],
+      ])
+      const wrapper = _mount(() => (
+        <Cascader
+          v-model={value.value}
+          options={OPTIONS}
+          props={{ multiple: true }}
+          showCheckedStrategy="parent"
+          persistent={false}
+        />
+      ))
+
+      await nextTick()
+      expect(wrapper.findAll(TAG).map((tag) => tag.text())).toEqual([
+        'Zhejiang',
+      ])
+
+      await wrapper.findAll(TAG)[0].find('.el-tag__close').trigger('click')
+      await nextTick()
+      expect(value.value).toEqual([])
+      expect(wrapper.findAll(TAG).length).toBe(0)
+    })
+  })
+})

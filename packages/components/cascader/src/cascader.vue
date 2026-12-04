@@ -280,21 +280,25 @@ import {
   useSlots,
   watch,
 } from 'vue'
-import { clamp, cloneDeep } from 'lodash-unified'
+import { clamp, cloneDeep, isEqual } from 'lodash-unified'
 import { useCssVar, useDebounceFn, useResizeObserver } from '@vueuse/core'
 import {
   NOOP,
+  castArray,
   focusNode,
   getEventCode,
   getSibling,
   isClient,
   isNumber,
   isPromise,
+  unique,
 } from '@element-plus/utils'
 import ElCascaderPanel, {
   CASCADER_PANEL_HEIGHT,
   CASCADER_PANEL_ITEM_SIZE,
+  useCascaderConfig,
 } from '@element-plus/components/cascader-panel'
+import Store from '@element-plus/components/cascader-panel/src/store'
 import ElInput from '@element-plus/components/input'
 import ElTooltip from '@element-plus/components/tooltip'
 import ElScrollbar from '@element-plus/components/scrollbar'
@@ -330,6 +334,7 @@ import type { ScrollbarInstance } from '@element-plus/components/scrollbar'
 import type { FixedSizeListInstance } from '@element-plus/components/virtual-list'
 import type {
   CascaderNode,
+  CascaderNodePathValue,
   CascaderPanelInstance,
   CascaderValue,
   Tag,
@@ -477,9 +482,44 @@ const readonly = computed(() => !props.filterable || multiple.value)
 const searchKeyword = computed(() =>
   multiple.value ? searchInputValue.value : inputValue.value
 )
-const checkedNodes: ComputedRef<CascaderNode[]> = computed(
-  () => cascaderPanelRef.value?.checkedNodes || []
-)
+const config = useCascaderConfig(props)
+
+/**
+ * Resolve the nodes of the current model value from the options.
+ *
+ * It is only used while the panel is not mounted, which happens when
+ * `persistent` is `false`: the tooltip destroys its content every time the
+ * dropdown is hidden, so the panel cannot be the source of the selection
+ * states anymore.
+ */
+const resolveCheckedNodes = (): CascaderNode[] => {
+  const { checkStrictly, lazy, multiple: isMultiple } = config.value
+  // Lazily loaded children are only known by the panel, there is nothing to
+  // resolve while it is not mounted.
+  if (lazy) return []
+
+  const store = new Store(props.options, config.value)
+  const leafOnly = !checkStrictly
+  const values = isMultiple ? castArray(props.modelValue) : [props.modelValue]
+
+  return unique(
+    values
+      .map((value) =>
+        store.getNodeByValue(value as CascaderNodePathValue, leafOnly)
+      )
+      .filter(
+        (node): node is CascaderNode => !!node && (checkStrictly || node.isLeaf)
+      )
+  )
+}
+
+const checkedNodes: ComputedRef<CascaderNode[]> = computed(() => {
+  const panelNodes = cascaderPanelRef.value?.checkedNodes
+  // An empty array still means the panel is mounted, keep using it as the
+  // single source of truth while it is alive.
+  if (panelNodes) return panelNodes
+  return resolveCheckedNodes()
+})
 
 const { wrapperRef, isFocused, handleBlur } = useFocusController(inputRef, {
   disabled: isDisabled,
@@ -606,11 +646,60 @@ const genTag = (node: CascaderNode): Tag => {
   }
 }
 
+/** Whether `node` is `target` itself or one of its descendants. */
+const isSameOrDescendantNode = (
+  node: CascaderNode,
+  target: CascaderNode
+): boolean => {
+  if (node.pathValues.length < target.pathValues.length) return false
+  return target.pathValues.every((value, index) =>
+    isEqual(node.pathValues[index], value)
+  )
+}
+
 const deleteTag = (tag: Tag) => {
   const node = tag.node as CascaderNode
-  node.doCheck(false)
-  cascaderPanelRef.value?.calculateCheckedValue()
+  if (cascaderPanelRef.value) {
+    node.doCheck(false)
+    cascaderPanelRef.value.calculateCheckedValue()
+  } else {
+    // The panel is destroyed by `persistent: false`, recalculate the value
+    // from the nodes resolved from the model value instead.
+    const values = checkedNodes.value
+      .filter((checkedNode) => !isSameOrDescendantNode(checkedNode, node))
+      .map((checkedNode) => checkedNode.valueByOption)
+    checkedValue.value = (
+      multiple.value ? values : (values[0] ?? valueOnClear.value)
+    ) as CascaderValue
+  }
   emit('removeTag', node.valueByOption)
+}
+
+/**
+ * Collapse the checked leaves into their highest fully checked ancestor.
+ * Only used while the panel is not mounted, the mounted panel already
+ * exposes the collapsed nodes.
+ */
+const collapseCheckedNodes = (nodes: CascaderNode[]): CascaderNode[] => {
+  const checkedNodeSet = new Set(nodes)
+
+  const isSubtreeChecked = (node: CascaderNode): boolean => {
+    if (node.isLeaf) return checkedNodeSet.has(node)
+    const validChildren = node.children.filter((child) => !child.isDisabled)
+    return validChildren.length > 0 && validChildren.every(isSubtreeChecked)
+  }
+
+  return unique(
+    nodes.map((node) => {
+      let topNode = node
+      let parent = node.parent
+      while (parent && isSubtreeChecked(parent)) {
+        topNode = parent
+        parent = parent.parent
+      }
+      return topNode
+    })
+  )
 }
 
 const getStrategyCheckedNodes = (): CascaderNode[] => {
@@ -619,8 +708,11 @@ const getStrategyCheckedNodes = (): CascaderNode[] => {
       return checkedNodes.value
     case 'parent': {
       const clickedNodes = getCheckedNodes(false)
-      const clickedNodesValue = clickedNodes!.map((o) => o.value)
-      const parentNodes = clickedNodes!.filter(
+      if (!clickedNodes.length) {
+        return collapseCheckedNodes(checkedNodes.value)
+      }
+      const clickedNodesValue = clickedNodes.map((o) => o.value)
+      const parentNodes = clickedNodes.filter(
         (o) => !o.parent || !clickedNodesValue.includes(o.parent.value)
       )
       return parentNodes
@@ -799,7 +891,7 @@ const calculateSuggestionMaxWidth = () => {
 }
 
 const getCheckedNodes = (leafOnly: boolean) => {
-  return cascaderPanelRef.value?.getCheckedNodes(leafOnly)
+  return cascaderPanelRef.value?.getCheckedNodes(leafOnly) ?? []
 }
 
 const handleExpandChange = (value: CascaderValue) => {
@@ -835,7 +927,13 @@ const handleKeyDown = (e: KeyboardEvent) => {
 }
 
 const handleClear = () => {
-  cascaderPanelRef.value?.clearCheckedNodes()
+  if (cascaderPanelRef.value) {
+    cascaderPanelRef.value.clearCheckedNodes()
+  } else {
+    checkedValue.value = (
+      multiple.value ? [] : valueOnClear.value
+    ) as CascaderValue
+  }
   if (!popperVisible.value && props.filterable) {
     syncPresentTextValue()
   }
@@ -996,7 +1094,8 @@ watch(
     () => props.collapseTags,
     () => props.maxCollapseTags,
   ],
-  calculatePresentTags
+  calculatePresentTags,
+  { immediate: true }
 )
 
 watch(tags, () => {
