@@ -732,6 +732,59 @@ describe('DatePicker', () => {
     vi.useRealTimers()
   })
 
+  describe('panel persistent behavior', () => {
+    it('lazily mounts the panel and keeps it alive after the first opening', async () => {
+      // Honor the `persistent` prop just like in production, so that the prop
+      // value is respected instead of being forced to true in the test env.
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker v-model="value" ref="picker" />`,
+        () => ({ value: '' })
+      )
+
+      // The panel is not mounted before the first opening.
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      const picker = wrapper.vm.$refs.picker as any
+      picker.handleOpen()
+      await nextTick()
+      await rAF()
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+
+      picker.handleClose()
+      await nextTick()
+      await rAF()
+      // Kept alive after the first opening to preserve its internal state.
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+
+      delete process.env.RUN_TEST_WITH_PERSISTENT
+    })
+
+    it('destroys the panel after closing when persistent is false', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker v-model="value" ref="picker" :persistent="false" />`,
+        () => ({ value: '' })
+      )
+
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      const picker = wrapper.vm.$refs.picker as any
+      picker.handleOpen()
+      await nextTick()
+      await rAF()
+      expect(document.querySelector('.el-picker__popper')).not.toBeNull()
+
+      picker.handleClose()
+      await nextTick()
+      await rAF()
+      // The panel is destroyed once the popper closes.
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      delete process.env.RUN_TEST_WITH_PERSISTENT
+    })
+  })
+
   it('should have same common propreties for default slot', async () => {
     const testCellData = (cell) => {
       const cellProperties = [
