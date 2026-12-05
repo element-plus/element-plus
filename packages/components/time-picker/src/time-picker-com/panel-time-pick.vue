@@ -181,7 +181,7 @@ const { timePickerOptions, onSetOption, getAvailableTime } = useTimePanel({
 })
 
 const getRangeAvailableTime = (date: Dayjs) => {
-  return getAvailableTime(date, props.datetimeRole || '', true)
+  return getAvailableTime(date, props.datetimeRole || '', true, date)
 }
 
 const parseUserInput = (value: Dayjs) => {
