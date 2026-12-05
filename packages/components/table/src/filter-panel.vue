@@ -42,8 +42,8 @@
         </div>
         <div :class="ns.e('bottom')">
           <button
-            :class="ns.is('disabled', filteredValue.length === 0)"
-            :disabled="filteredValue.length === 0"
+            :class="ns.is('disabled', confirmDisabled)"
+            :disabled="confirmDisabled"
             type="button"
             @click="handleConfirm"
           >
@@ -166,6 +166,10 @@ export default defineComponent({
     const rootRef = ref<HTMLElement | null>(null)
     const checkedIndex = ref(0)
     const filteredValue = ref<string[]>([])
+    const confirmDisabled = computed(
+      () =>
+        filteredValue.value.length === 0 && !props.column?.filteredValue?.length
+    )
 
     const filters = computed(() => {
       return props.column && props.column.filters
@@ -302,6 +306,7 @@ export default defineComponent({
       multiple,
       filterClassName,
       filteredValue,
+      confirmDisabled,
       filterValue,
       filters,
       handleConfirm,
