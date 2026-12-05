@@ -384,7 +384,10 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
     } else {
       const hoveringIndex = states.hoveringIndex
       nextTick(() => {
-        if (states.hoveringIndex === hoveringIndex) {
+        if (
+          states.hoveringIndex === hoveringIndex ||
+          !optionsArray.value[states.hoveringIndex]
+        ) {
           updateHoveringIndex()
         }
       })

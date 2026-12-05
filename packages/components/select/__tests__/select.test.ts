@@ -4852,3 +4852,106 @@ test('should preserve selected label when remote options change', async () => {
   expect(select.states.selected[0].value).toBe('foo-0')
   vi.useRealTimers()
 })
+
+test.each([
+  {
+    filterable: false,
+    multiple: false,
+    direction: 'next',
+    disabled: false,
+    expected: 'first',
+  },
+  {
+    filterable: true,
+    multiple: false,
+    direction: 'next',
+    disabled: false,
+    expected: 'first',
+  },
+  {
+    filterable: false,
+    multiple: true,
+    direction: 'next',
+    disabled: false,
+    expected: 'first',
+  },
+  {
+    filterable: false,
+    multiple: false,
+    direction: 'prev',
+    disabled: false,
+    expected: 'second',
+  },
+  {
+    filterable: false,
+    multiple: false,
+    direction: 'next',
+    disabled: true,
+    expected: 'second',
+  },
+] as const)(
+  'keeps navigation from visible-change: %j',
+  async ({ filterable, multiple, direction, disabled, expected }) => {
+    const select = ref<InstanceType<typeof Select>>()
+    const value = ref<string | string[]>(multiple ? [] : '')
+    const wrapper = mount({
+      components: { ElSelect: Select, ElOption: Option },
+      setup() {
+        const onVisibleChange = (visible: boolean) => {
+          if (visible) select.value!.navigateOptions(direction)
+        }
+        return {
+          select,
+          value,
+          filterable,
+          multiple,
+          disabled,
+          onVisibleChange,
+        }
+      },
+      template: `
+        <el-select ref="select" v-model="value" :filterable="filterable"
+          :multiple="multiple" @visible-change="onVisibleChange">
+          <el-option label="First" value="first" :disabled="disabled" />
+          <el-option label="Second" value="second" />
+        </el-select>
+      `,
+    })
+
+    await nextTick()
+    await wrapper.find('input').trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+    await wrapper.find('input').trigger('keydown', { key: 'Enter' })
+    expect(value.value).toEqual(multiple ? [expected] : expected)
+    wrapper.unmount()
+  }
+)
+
+test('resets navigation when its option is removed while opening', async () => {
+  const select = ref<InstanceType<typeof Select>>()
+  const options = ref(['first', 'second', 'third'])
+  const wrapper = mount({
+    components: { ElSelect: Select, ElOption: Option },
+    setup() {
+      const onVisibleChange = (visible: boolean) => {
+        if (visible) {
+          select.value!.navigateOptions('prev')
+          options.value = ['first']
+        }
+      }
+      return { select, options, onVisibleChange }
+    },
+    template: `
+      <el-select ref="select" @visible-change="onVisibleChange">
+        <el-option v-for="option in options" :key="option" :value="option" />
+      </el-select>
+    `,
+  })
+  await nextTick()
+  await wrapper.find('input').trigger('keydown', { key: 'ArrowDown' })
+  await nextTick()
+  expect(select.value!.states.hoveringIndex).toBe(-1)
+  await wrapper.find('input').trigger('keydown', { key: 'ArrowDown' })
+  expect(select.value!.states.hoveringIndex).toBe(0)
+  wrapper.unmount()
+})
