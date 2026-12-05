@@ -1,6 +1,7 @@
 import { nextTick, ref } from 'vue'
 import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, test } from 'vitest'
+import { ElForm } from '@element-plus/components/form'
 import SpeedDial from '../src/speed-dial.vue'
 
 enableAutoUnmount(afterEach)
@@ -247,6 +248,31 @@ describe('SpeedDial.vue', () => {
     await trigger.trigger('click')
     expect(trigger.attributes('aria-expanded')).toBe('false')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+
+  test('enables actions when the speed dial overrides a disabled form', async () => {
+    const wrapper = mount(
+      () => (
+        <ElForm disabled>
+          <SpeedDial {...props} disabled={false} />
+        </ElForm>
+      ),
+      { attachTo: document.body }
+    )
+    const dial = wrapper.getComponent(SpeedDial)
+    await dial.get(triggerSelector).trigger('keydown', {
+      key: 'ArrowUp',
+      code: 'ArrowUp',
+    })
+    const [create, archive, upload] = dial.findAll(itemSelector)
+    expect(create.element.hasAttribute('disabled')).toBe(false)
+    expect(archive.element.hasAttribute('disabled')).toBe(true)
+    expect(upload.element.hasAttribute('disabled')).toBe(false)
+    expect(document.activeElement).toBe(create.element)
+    await create.trigger('keydown', { key: 'ArrowUp', code: 'ArrowUp' })
+    expect(document.activeElement).toBe(upload.element)
+    await upload.trigger('click')
+    expect(dial.emitted('select')).toEqual([[0]])
   })
 
   test('enables the trigger when an empty actions list is populated', async () => {

@@ -56,7 +56,7 @@
           tabindex="-1"
           :aria-label="action.label"
           :icon="action.icon"
-          :disabled="unavailable || action.disabled"
+          :disabled="unavailable || !!action.disabled"
           @click="select(action)"
         >
           <slot name="action" :action="action">{{ action.label }}</slot>
