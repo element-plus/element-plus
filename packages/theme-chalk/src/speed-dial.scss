@@ -72,15 +72,27 @@
 
   @include m((up, down)) {
     @include e(actions) {
-      right: 0;
+      $gap: getCssVar('speed-dial', 'gap');
+      $offset: getCssVar('speed-dial', 'offset');
+
+      right: calc(-1 * $gap);
+      box-sizing: border-box;
+      max-height: calc(100vh - 100% - $offset);
+      max-height: calc(100dvh - 100% - $offset);
+      padding: $gap;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
       align-items: flex-end;
+
+      &[inert] {
+        overflow-y: hidden;
+      }
     }
   }
 
   @include m(up) {
     @include e(actions) {
       bottom: 100%;
-      padding-bottom: getCssVar('speed-dial', 'gap');
       flex-direction: column-reverse;
     }
   }
@@ -90,7 +102,6 @@
 
     @include e(actions) {
       top: 100%;
-      padding-top: getCssVar('speed-dial', 'gap');
       flex-direction: column;
     }
   }
