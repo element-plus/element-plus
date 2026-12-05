@@ -382,7 +382,12 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
     ) {
       nextTick(checkDefaultFirstOption)
     } else {
-      nextTick(updateHoveringIndex)
+      const hoveringIndex = states.hoveringIndex
+      nextTick(() => {
+        if (states.hoveringIndex === hoveringIndex) {
+          updateHoveringIndex()
+        }
+      })
     }
   }
 
