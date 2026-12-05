@@ -317,6 +317,11 @@
         "text": "Page Header"
       },
       {
+        "link": "/speed-dial",
+        "text": "Speed Dial",
+        "promotion": "2.14.10"
+      },
+      {
         "link": "/steps",
         "text": "Steps"
       },

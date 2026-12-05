@@ -1,0 +1,131 @@
+@use 'common/var' as *;
+@use 'mixins/mixins' as *;
+
+@include b(speed-dial) {
+  @include set-component-css-var('speed-dial', $speed-dial);
+
+  position: fixed;
+  display: inline-flex;
+  z-index: getCssVar('index', 'top');
+
+  @include e(trigger) {
+    &.#{$namespace}-button {
+      width: getCssVar('speed-dial', 'size');
+      height: getCssVar('speed-dial', 'size');
+      padding: 0;
+      font-size: getCssVar('font-size', 'extra-large');
+      box-shadow: getCssVar('box-shadow', 'light');
+    }
+  }
+
+  @include e(icon) {
+    transition: transform getCssVar('transition-duration', 'fast');
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @include when(expanded) {
+    @include e(icon) {
+      transform: rotate(45deg);
+    }
+
+    @include e(action-wrapper) {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @include e(actions) {
+    position: absolute;
+    display: flex;
+    width: max-content;
+    gap: getCssVar('speed-dial', 'gap');
+  }
+
+  @include e(action-wrapper) {
+    display: flex;
+    opacity: 0;
+    transform: scale(0);
+    transition-property: transform, opacity;
+    transition-duration: getCssVar('transition-duration', 'fast');
+    transition-timing-function: getCssVar('transition-function-fast-bezier');
+    transition-delay: calc(getCssVar('speed-dial', 'stagger-index') * 30ms);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  @include e(action) {
+    box-shadow: getCssVar('box-shadow', 'lighter');
+  }
+
+  @include m((up, down, left)) {
+    right: getCssVar('speed-dial', 'offset');
+  }
+
+  @include m((up, left, right)) {
+    bottom: getCssVar('speed-dial', 'offset');
+  }
+
+  @include m((up, down)) {
+    @include e(actions) {
+      right: 0;
+      align-items: flex-end;
+    }
+  }
+
+  @include m(up) {
+    @include e(actions) {
+      bottom: 100%;
+      padding-bottom: getCssVar('speed-dial', 'gap');
+      flex-direction: column-reverse;
+    }
+  }
+
+  @include m(down) {
+    top: getCssVar('speed-dial', 'offset');
+
+    @include e(actions) {
+      top: 100%;
+      padding-top: getCssVar('speed-dial', 'gap');
+      flex-direction: column;
+    }
+  }
+
+  @include m((left, right)) {
+    @include e(actions) {
+      bottom: 0;
+      box-sizing: content-box;
+      min-height: 100%;
+      max-width: calc(
+        100vw - 2 *
+          getCssVar('speed-dial', 'offset') - getCssVar(
+            'speed-dial',
+            'size'
+          ) - getCssVar('speed-dial', 'gap')
+      );
+      flex-wrap: wrap-reverse;
+      align-items: center;
+    }
+  }
+
+  @include m(left) {
+    @include e(actions) {
+      right: 100%;
+      padding-right: getCssVar('speed-dial', 'gap');
+      flex-direction: row-reverse;
+    }
+  }
+
+  @include m(right) {
+    left: getCssVar('speed-dial', 'offset');
+
+    @include e(actions) {
+      left: 100%;
+      padding-left: getCssVar('speed-dial', 'gap');
+    }
+  }
+}

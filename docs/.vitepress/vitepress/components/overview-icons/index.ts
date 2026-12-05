@@ -59,6 +59,7 @@ import OvBreadcrumb from './ov-breadcrumb.vue'
 import OvDropdown from './ov-dropdown.vue'
 import OvMenu from './ov-menu.vue'
 import OvPageHeader from './ov-page-header.vue'
+import OvSpeedDial from './ov-speed-dial.vue'
 import OvSteps from './ov-steps.vue'
 import OvTabs from './ov-tabs.vue'
 import OvAlert from './ov-alert.vue'
@@ -145,6 +146,7 @@ export default {
   dropdown: OvDropdown,
   menu: OvMenu,
   'page-header': OvPageHeader,
+  'speed-dial': OvSpeedDial,
   steps: OvSteps,
   splitter: OvSplitter,
   tabs: OvTabs,
