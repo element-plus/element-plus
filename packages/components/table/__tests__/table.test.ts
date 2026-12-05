@@ -579,6 +579,83 @@ describe('Table.vue', () => {
       filter.parentNode.removeChild(filter)
     })
 
+    it('can confirm clearing all options of an active multiple filter', async () => {
+      const btn = wrapper.find('.el-table__column-filter-trigger')
+      await btn.trigger('click')
+      await doubleWait()
+      const filter = document.body.querySelector('.el-table-filter')
+      const confirm = filter.querySelector(
+        '.el-table-filter__bottom button'
+      ) as HTMLButtonElement
+
+      triggerEvent(filter.querySelector('.el-checkbox'), 'click', true, false)
+      await doubleWait()
+      confirm.click()
+      await doubleWait()
+      expect(wrapper.findAll('.el-table__body-wrapper tbody tr')).toHaveLength(
+        3
+      )
+
+      await btn.trigger('click')
+      await doubleWait()
+      triggerEvent(filter.querySelector('.el-checkbox'), 'click', true, false)
+      await doubleWait()
+
+      expect(confirm.disabled).toBe(false)
+      expect(confirm.classList.contains('is-disabled')).toBe(false)
+      expect(wrapper.findAll('.el-table__body-wrapper tbody tr')).toHaveLength(
+        3
+      )
+      confirm.click()
+      await doubleWait()
+
+      expect(
+        (wrapper.vm as ComponentPublicInstance & { filters: any }).filters[
+          'director'
+        ]
+      ).toEqual([])
+      expect(wrapper.findAll('.el-table__body-wrapper tbody tr')).toHaveLength(
+        5
+      )
+      expect(wrapper.find('thead .cell.highlight').exists()).toBe(false)
+      await btn.trigger('click')
+      await doubleWait()
+      expect(confirm.disabled).toBe(true)
+      filter.parentNode.removeChild(filter)
+    })
+
+    it('keeps the active filter when clearing options without confirming', async () => {
+      const btn = wrapper.find('.el-table__column-filter-trigger')
+      await btn.trigger('click')
+      await doubleWait()
+      const filter = document.body.querySelector('.el-table-filter')
+      const confirm = filter.querySelector(
+        '.el-table-filter__bottom button'
+      ) as HTMLButtonElement
+
+      triggerEvent(filter.querySelector('.el-checkbox'), 'click', true, false)
+      await doubleWait()
+      confirm.click()
+      await doubleWait()
+      await btn.trigger('click')
+      await doubleWait()
+      triggerEvent(filter.querySelector('.el-checkbox'), 'click', true, false)
+      await doubleWait()
+      await btn.trigger('click')
+      await doubleWait()
+
+      expect(wrapper.findAll('.el-table__body-wrapper tbody tr')).toHaveLength(
+        3
+      )
+      expect(wrapper.find('thead .cell.highlight').exists()).toBe(true)
+      expect(
+        (wrapper.vm as ComponentPublicInstance & { filters: any }).filters[
+          'director'
+        ]
+      ).toEqual(['John Lasseter'])
+      filter.parentNode.removeChild(filter)
+    })
+
     it('does not highlight an unconfirmed multiple filter', async () => {
       const btn = wrapper.find('.el-table__column-filter-trigger')
 
