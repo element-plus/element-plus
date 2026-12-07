@@ -134,6 +134,33 @@ describe('QRCode', () => {
     }
   )
 
+  it('keeps the central alignment pattern visible over a loaded icon', async () => {
+    // This payload produces a version 8 QR code at level H.
+    const value = `https://example.com/${'a'.repeat(56)}`
+    const wrapper = mount(ElQrCode, {
+      props: { value, size: 228, errorLevel: 'H', icon: '/icon.png' },
+    })
+    await wrapper.vm.$nextTick()
+
+    const svg = wrapper.get('svg[role="img"]')
+    expect(svg.attributes('viewBox')).toBe('0 0 57 57')
+    const overlay = svg.get('g')
+    await overlay.get('image').trigger('load')
+    expect(overlay.attributes('visibility')).toBeUndefined()
+
+    const dark = overlay.get('image ~ path[fill="#000"]').attributes('d')!
+    const light = overlay.get('image ~ path[fill="#fff"]').attributes('d')!
+    const pattern = ['11111', '10001', '10101', '10001', '11111']
+    // With the quiet zone included, the central 5×5 pattern starts at (26, 26).
+    pattern.forEach((row, y) => {
+      Array.from(row).forEach((bit, x) => {
+        const cell = `M${26 + x} ${26 + y}h1v1h-1z`
+        expect(dark.includes(cell)).toBe(bit === '1')
+        expect(light.includes(cell)).toBe(bit === '0')
+      })
+    })
+  })
+
   it('preserves the QR modules while an icon loads or fails', async () => {
     const wrapper = mount(ElQrCode, {
       props: { value: url, icon: '/icon.png' },
