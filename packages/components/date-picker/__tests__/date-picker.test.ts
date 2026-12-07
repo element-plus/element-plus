@@ -784,6 +784,64 @@ describe('DatePicker', () => {
       expect(document.querySelector('.el-picker__popper')).toBeNull()
     })
 
+    it('commits a typed range value when persistent is false and the panel is closed', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker
+          type="daterange"
+          :automatic-dropdown="false"
+          :persistent="false"
+          v-model="value"
+        />`,
+        () => ({ value: ['2022-01-01', '2022-12-31'] })
+      )
+      await nextTick()
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      const [startInput] = wrapper.findAll('input')
+      ;(startInput.element as HTMLInputElement).value = '2022/7/8'
+      await startInput.trigger('input')
+      await nextTick()
+      await startInput.trigger('change')
+      await nextTick()
+
+      const vm = wrapper.vm as any
+      expect(dayjs(vm.value[0]).format('YYYY-MM-DD')).toBe('2022-07-08')
+    })
+
+    it('clears the model after the panel was destroyed by persistent', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker
+          type="daterange"
+          :persistent="false"
+          ref="picker"
+          v-model="value"
+        />`,
+        () => ({ value: ['2022-01-01', '2022-12-31'] })
+      )
+      await nextTick()
+
+      const picker = wrapper.vm.$refs.picker as any
+      picker.handleOpen()
+      await nextTick()
+      await rAF()
+      picker.handleClose()
+      await nextTick()
+      await rAF()
+      expect(document.querySelector('.el-picker__popper')).toBeNull()
+
+      await wrapper.find('.el-date-editor').trigger('mouseenter')
+      await nextTick()
+      const clearIcon = wrapper.find('.el-range__close-icon')
+      // The clear icon is wired on mousedown (which keeps the popper closed) + click.
+      await clearIcon.trigger('mousedown')
+      await clearIcon.trigger('click')
+      await nextTick()
+
+      expect((wrapper.vm as any).value).toBeNull()
+    })
+
     it('commits a typed range value before the panel is ever opened', async () => {
       process.env.RUN_TEST_WITH_PERSISTENT = 'true'
       const wrapper = _mount(

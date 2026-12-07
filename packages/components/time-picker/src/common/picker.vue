@@ -266,7 +266,12 @@ const valueOnOpen = ref<TimePickerDefaultProps['modelValue'] | null>(null)
 // The panel is mounted lazily on the first opening. After that it is kept
 // alive to preserve its internal state, unless `persistent` is set to false.
 const hasOpened = ref(false)
-const effectivePersistent = computed(() => props.persistent && hasOpened.value)
+// The panel registers the input parsers on setup, so it has to stay mounted
+// while the value is being edited by typing, even with `persistent` set to false.
+const isTyping = ref(false)
+const effectivePersistent = computed(
+  () => hasOpened.value && (props.persistent || isTyping.value)
+)
 let hasJustTabExitedInput = false
 let isClearIconMousedown = false
 
@@ -413,6 +418,7 @@ const onShow = () => {
 const onHide = () => {
   pickerActualVisible.value = false
   pickerVisible.value = false
+  isTyping.value = false
   emit('visible-change', false)
 }
 
@@ -477,6 +483,12 @@ const onClearIconMousedown = () => {
   isClearIconMousedown = true
 }
 
+// `handleClear` belongs to the panel and emits `pick` from it. Once the panel is
+// unmounted that emit goes nowhere, so the fallback has to clear the model itself.
+const isPanelMounted = computed(
+  () => effectivePersistent.value || pickerVisible.value
+)
+
 const onClear = (event?: MouseEvent) => {
   if (props.readonly || pickerDisabled.value) return
   isClearIconMousedown = false
@@ -484,7 +496,7 @@ const onClear = (event?: MouseEvent) => {
     event?.stopPropagation()
     // When the handleClear Function was provided, emit null will be executed inside it
     // There is no need for us to execute emit null twice. #14752
-    if (pickerOptions.value.handleClear) {
+    if (pickerOptions.value.handleClear && isPanelMounted.value) {
       pickerOptions.value.handleClear()
     } else {
       emitInput(emptyValues.valueOnClear.value)
@@ -673,11 +685,12 @@ const onUserInput = (e: string) => {
 }
 
 // The panel registers the input parsing/validation options (`parseUserInput`,
-// `isValidValue`, ...) on mount, so it has to exist while the user is editing
+// `isValidValue`, ...) on setup, so it has to exist while the user is editing
 // the value by typing. Focus alone does not open the popper when
 // `automaticDropdown` is false, therefore the panel is not always mounted by then.
 const markPanelUsed = () => {
   hasOpened.value = true
+  isTyping.value = true
 }
 
 const handleStartInput = (event: Event) => {
@@ -715,6 +728,7 @@ const handleStartChange = () => {
       userInput.value = null
     }
   }
+  isTyping.value = false
 }
 
 const handleEndChange = () => {
@@ -732,6 +746,7 @@ const handleEndChange = () => {
       userInput.value = null
     }
   }
+  isTyping.value = false
 }
 
 const focus = () => {
