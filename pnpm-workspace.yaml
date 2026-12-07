@@ -16,7 +16,7 @@ catalog:
   '@floating-ui/dom': ^1.8.0
   '@popperjs/core': npm:@sxzz/popperjs-es@^2.11.8
   '@vitejs/plugin-vue': ^6.0.11
-  '@vitejs/plugin-vue-jsx': ^5.1.6
+  '@vitejs/plugin-vue-jsx': ^5.1.7
   '@vue/server-renderer': 3.5.25
   '@vue/shared': 3.5.25
   '@vue/test-utils': 2.4.6
