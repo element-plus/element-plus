@@ -195,9 +195,9 @@ export default {
     },
     qrcode: {
       label: 'QRコード',
-      expired: 'QRコードの有効期限が切れました',
-      loading: 'QRコードを読み込み中',
-      scanned: 'QRコードをスキャンしました',
+      expired: '有効期限切れ',
+      loading: '読み込み中',
+      scanned: 'スキャン済み',
       refresh: '更新',
     },
     carousel: {

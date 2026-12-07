@@ -196,9 +196,9 @@ export default {
     },
     qrcode: {
       label: 'QR code', // to be translated
-      expired: 'QR code expired', // to be translated
-      loading: 'Loading QR code', // to be translated
-      scanned: 'QR code scanned', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
       refresh: 'Refresh', // to be translated
     },
     carousel: {

@@ -198,9 +198,9 @@ export default {
     },
     qrcode: {
       label: 'Code QR',
-      expired: 'Le code QR a expiré',
-      loading: 'Chargement du code QR',
-      scanned: 'Code QR scanné',
+      expired: 'Expiré',
+      loading: 'Chargement',
+      scanned: 'Scanné',
       refresh: 'Actualiser',
     },
     carousel: {

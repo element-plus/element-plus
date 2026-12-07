@@ -1,10 +1,14 @@
-import { createSSRApp, h, resolveComponent } from 'vue'
+import { createSSRApp, h, ref, resolveComponent } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { ElConfigProvider } from '@element-plus/components/config-provider'
+import { localeContextKey } from '@element-plus/hooks'
+import { CircleCloseFilled } from '@element-plus/icons-vue'
 import Chinese from '@element-plus/locale/lang/zh-cn'
 import ElementPlus, { ElQrCode } from '../../../element-plus/index'
+
+import type { ComponentMountingOptions } from '@vue/test-utils'
 
 const url = 'https://element-plus.org/'
 
@@ -206,7 +210,8 @@ describe('QRCode', () => {
     await wrapper.setProps({ status: 'expired' })
 
     expect(wrapper.find('svg[role="img"]').exists()).toBe(false)
-    expect(wrapper.text()).toContain('QR code expired')
+    expect(wrapper.get('[role="status"]').text()).toBe('Expired')
+    expect(wrapper.findComponent(CircleCloseFilled).exists()).toBe(true)
     const refresh = wrapper.get('button')
     expect(refresh.text()).toBe('Refresh')
     expect(refresh.attributes('type')).toBe('button')
@@ -217,16 +222,95 @@ describe('QRCode', () => {
 
     await wrapper.setProps({ status: 'active', value: `${url}?code=fresh` })
     expect(wrapper.find('button').exists()).toBe(false)
+    expect(wrapper.findComponent(CircleCloseFilled).exists()).toBe(false)
     expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
   })
 
+  it('keeps the compact refresh action accessible when the size changes', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, status: 'expired', size: 48 },
+    })
+    const refresh = wrapper.get('button')
+    expect(refresh.text()).toBe('')
+    expect(refresh.find('svg').exists()).toBe(true)
+    expect(refresh.attributes('aria-label')).toBe('Refresh')
+    await refresh.trigger('click')
+    expect(wrapper.emitted('refresh')).toEqual([[]])
+
+    await wrapper.setProps({ size: 160 })
+    expect(refresh.text()).toBe('Refresh')
+  })
+
+  it('shows one icon below 48px and keeps the status and refresh action accessible', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, size: 47 },
+      global: { provide: { [localeContextKey]: ref(Chinese) } },
+    })
+    const liveRegion = wrapper.get('[role="status"]')
+    for (const [status, text] of [
+      ['loading', '加载中'],
+      ['scanned', '已扫描'],
+      ['expired', '已过期'],
+    ] as const) {
+      await wrapper.setProps({ status })
+      expect(wrapper.findAll('svg')).toHaveLength(1)
+      expect(liveRegion.text()).toBe(text)
+      expect(wrapper.text()).toBe(text)
+      expect(wrapper.find('button').exists()).toBe(status === 'expired')
+    }
+
+    const refresh = wrapper.get('button')
+    expect(refresh.attributes('aria-label')).toContain('已过期')
+    expect(refresh.attributes('aria-label')).toContain('刷新')
+    await refresh.trigger('click')
+    expect(wrapper.emitted('refresh')).toEqual([[]])
+
+    await wrapper.setProps({ size: 48 })
+    expect(wrapper.findAll('svg')).toHaveLength(2)
+    expect(wrapper.get('button').attributes('aria-label')).toBe('刷新')
+  })
+
+  it('passes the localized status to the slot and only refreshes expired codes', async () => {
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, size: 47 },
+      global: { provide: { [localeContextKey]: ref(Chinese) } },
+      slots: {
+        status: ({ status, text, refresh }) => (
+          <button data-status={status} onClick={() => refresh()}>
+            {text}
+          </button>
+        ),
+      },
+    })
+    expect(wrapper.find('svg[role="img"]').exists()).toBe(true)
+    expect(wrapper.find('button').exists()).toBe(false)
+
+    for (const [status, text] of [
+      ['loading', '加载中'],
+      ['scanned', '已扫描'],
+      ['expired', '已过期'],
+    ] as const) {
+      await wrapper.setProps({ status })
+      const custom = wrapper.get('button')
+      expect(custom.attributes('data-status')).toBe(status)
+      expect(custom.text()).toBe(text)
+      await custom.trigger('click')
+      expect(wrapper.emitted('refresh') ?? []).toEqual(
+        status === 'expired' ? [[]] : []
+      )
+    }
+  })
+
   describe('refresh focus', () => {
-    function mountExpiredCode() {
+    function mountExpiredCode(
+      slots?: ComponentMountingOptions<typeof ElQrCode>['slots']
+    ) {
       const host = document.body.appendChild(document.createElement('div'))
       const outside = host.appendChild(document.createElement('button'))
       const wrapper = mount(ElQrCode, {
         attachTo: host,
         props: { value: url, status: 'expired' },
+        slots,
       })
       onTestFinished(() => {
         wrapper.unmount()
@@ -248,6 +332,20 @@ describe('QRCode', () => {
         expect(wrapper.element.tabIndex).toBe(-1)
       }
     )
+
+    it('transfers focus from a custom refresh button supplied by the status slot', async () => {
+      const { wrapper, refresh } = mountExpiredCode({
+        status: ({ refresh }) => <button onClick={refresh}>Retry</button>,
+      })
+      expect(refresh.text()).toBe('Retry')
+      refresh.element.focus()
+      await refresh.trigger('click')
+      expect(wrapper.emitted('refresh')).toEqual([[]])
+      expect(document.activeElement).toBe(refresh.element)
+
+      await wrapper.setProps({ status: 'active' })
+      expect(document.activeElement).toBe(wrapper.element)
+    })
 
     it('preserves focus moved outside while waiting for a refresh', async () => {
       const { wrapper, refresh, outside } = mountExpiredCode()
@@ -284,14 +382,14 @@ describe('QRCode', () => {
     await wrapper.setProps({ status: 'loading' })
 
     expect(wrapper.get('[role="status"]').element).toBe(liveRegion.element)
-    expect(liveRegion.text()).toBe('Loading QR code')
+    expect(liveRegion.text()).toBe('Loading')
     expect(wrapper.find('[role="img"]').exists()).toBe(false)
     expect(wrapper.find('button').exists()).toBe(false)
 
     await wrapper.setProps({ status: 'scanned' })
 
     expect(wrapper.get('[role="status"]').element).toBe(liveRegion.element)
-    expect(liveRegion.text()).toBe('QR code scanned')
+    expect(liveRegion.text()).toBe('Scanned')
     expect(wrapper.find('[role="img"]').exists()).toBe(false)
     expect(wrapper.find('button').exists()).toBe(false)
 
@@ -317,7 +415,7 @@ describe('QRCode', () => {
     )
     expect(
       wrapper.findAll('[role="status"]').map((status) => status.text())
-    ).toEqual(['', '二维码已过期', '二维码加载中', '二维码已扫描'])
+    ).toEqual(['', '已过期', '加载中', '已扫描'])
     expect(wrapper.get('button').text()).toBe('刷新')
   })
 

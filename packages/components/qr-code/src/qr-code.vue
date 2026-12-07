@@ -7,36 +7,77 @@
     :aria-label="label"
     tabindex="-1"
   >
-    <div :class="[ns.e('status'), ns.is('active', status === 'active')]">
-      <el-icon
-        v-if="status === 'loading'"
-        :class="ns.is('loading')"
-        :size="24"
-        aria-hidden="true"
+    <span :class="ns.e('announcement')" role="status" aria-atomic="true">
+      {{ statusText }}
+    </span>
+    <slot
+      v-if="status !== 'active'"
+      name="status"
+      :status="status"
+      :text="statusText"
+      :refresh="handleRefresh"
+    >
+      <div
+        v-if="size < 48"
+        :class="[ns.e('status'), ns.is('icon-only')]"
+        :style="{ fontSize: `${Math.min(14, size * 0.7)}px` }"
       >
-        <loading />
-      </el-icon>
-      <el-icon
-        v-else-if="status === 'scanned'"
-        :color="'var(' + ns.cssVarName('color-success') + ')'"
-        :size="24"
-        aria-hidden="true"
+        <el-button
+          v-if="status === 'expired'"
+          link
+          type="danger"
+          :icon="RefreshRight"
+          :aria-label="expiredRefreshLabel"
+          :title="expiredRefreshLabel"
+          @click="handleRefresh"
+        />
+        <el-icon
+          v-else
+          :class="ns.is('loading', status === 'loading')"
+          :color="
+            status === 'scanned'
+              ? `var(${ns.cssVarName('color-success')})`
+              : undefined
+          "
+          :title="statusText"
+          aria-hidden="true"
+        >
+          <loading v-if="status === 'loading'" />
+          <circle-check-filled v-else />
+        </el-icon>
+      </div>
+      <el-result
+        v-else
+        :class="[ns.e('status'), ns.is('compact', isCompact)]"
+        :icon="status === 'expired' ? 'error' : 'success'"
       >
-        <circle-check-filled />
-      </el-icon>
-      <span role="status" aria-atomic="true">
-        {{ status === 'active' ? '' : translate(status) }}
-      </span>
-      <el-button
-        v-if="status === 'expired'"
-        link
-        type="primary"
-        size="small"
-        @click="handleRefresh"
-      >
-        {{ translate('refresh') }}
-      </el-button>
-    </div>
+        <template v-if="status === 'loading'" #icon>
+          <el-icon :class="ns.is('loading')" aria-hidden="true"
+            ><loading
+          /></el-icon>
+        </template>
+        <template #title>
+          <p :title="isCompact ? statusText : undefined" aria-hidden="true">
+            {{ statusText }}
+          </p>
+        </template>
+        <template v-if="status === 'expired'" #extra>
+          <el-button
+            link
+            type="primary"
+            size="small"
+            :aria-label="translate('refresh')"
+            :title="isCompact ? translate('refresh') : undefined"
+            :icon="isCompact ? RefreshRight : undefined"
+            @click="handleRefresh"
+          >
+            <template v-if="!isCompact" #default>{{
+              translate('refresh')
+            }}</template>
+          </el-button>
+        </template>
+      </el-result>
+    </slot>
     <svg
       v-if="status === 'active' && qrCode"
       :class="ns.e('image')"
@@ -79,11 +120,19 @@ import { useMounted } from '@vueuse/core'
 import { QrCodeDataType, encode } from 'uqr'
 import { ElButton } from '@element-plus/components/button'
 import { ElIcon } from '@element-plus/components/icon'
+import { ElResult } from '@element-plus/components/result'
 import { useId, useLocale, useNamespace } from '@element-plus/hooks'
-import { CircleCheckFilled, Loading } from '@element-plus/icons-vue'
+import {
+  CircleCheckFilled,
+  Loading,
+  RefreshRight,
+} from '@element-plus/icons-vue'
 import English from '@element-plus/locale/lang/en'
 import { debugWarn } from '@element-plus/utils'
 import { qrCodeEmits, qrCodeProps } from './qr-code'
+
+import type { VNode } from 'vue'
+import type { QrCodeStatusSlotProps } from './qr-code'
 
 defineOptions({
   name: 'ElQrCode',
@@ -91,6 +140,9 @@ defineOptions({
 
 const props = defineProps(qrCodeProps)
 const emit = defineEmits(qrCodeEmits)
+defineSlots<{
+  status?: (props: QrCodeStatusSlotProps) => VNode[]
+}>()
 
 const ns = useNamespace('qr-code')
 const { t } = useLocale()
@@ -104,19 +156,26 @@ const translate = (key: keyof typeof English.el.qrcode) => {
 }
 
 const label = computed(() => props.ariaLabel || translate('label'))
+const expiredRefreshLabel = computed(
+  () => `${translate('expired')} — ${translate('refresh')}`
+)
+const isCompact = computed(() => props.size < 96)
+const statusText = computed(() =>
+  props.status === 'active' ? '' : translate(props.status)
+)
 const rootRef = ref<HTMLElement>()
-let refreshTrigger: HTMLButtonElement | undefined
+let refreshTrigger: Element | undefined
 
-const handleRefresh = (event: MouseEvent) => {
-  const button = event.currentTarget as HTMLButtonElement
-  refreshTrigger = button.matches(':focus') ? button : undefined
+const handleRefresh = () => {
+  if (props.status !== 'expired') return
+  refreshTrigger = rootRef.value?.querySelector(':focus') ?? undefined
   emit('refresh')
 }
 
 watch(
   () => props.status,
   () => {
-    // Transfer focus before Vue removes the button, if the user is still on it.
+    // Transfer focus before the old status view is removed.
     if (refreshTrigger?.matches(':focus')) {
       rootRef.value?.focus({ preventScroll: true })
     }

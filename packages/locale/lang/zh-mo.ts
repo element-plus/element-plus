@@ -193,9 +193,9 @@ export default {
     },
     qrcode: {
       label: '二維碼',
-      expired: '二維碼已過期',
-      loading: '二維碼載入中',
-      scanned: '二維碼已掃描',
+      expired: '已過期',
+      loading: '載入中',
+      scanned: '已掃描',
       refresh: '重新整理',
     },
     carousel: {

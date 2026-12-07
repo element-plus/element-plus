@@ -53,6 +53,8 @@ qr-code/error-level
 
 Use `loading` while requesting a code and `scanned` after the application receives confirmation of a scan. Set `status` to `expired` when the current code expires. The expired state shows a refresh button. Handle `refresh` to obtain a new `value` and set `status` back to `active` when the new value is ready.
 
+At sizes below 48 px, the built-in status view shows a single icon. When the code expires, the entire square acts as the refresh button.
+
 :::demo
 
 qr-code/expired
@@ -90,3 +92,9 @@ qr-code/colors
 | Name    | Description                                   | Type                    |
 | ------- | --------------------------------------------- | ----------------------- |
 | refresh | Triggers when the refresh button is activated | ^[Function]`() => void` |
+
+### Slots
+
+| Name   | Description        | Type                                                                                          |
+| ------ | ------------------ | --------------------------------------------------------------------------------------------- |
+| status | Custom status view | ^[object]`{ status: 'loading' \| 'expired' \| 'scanned', text: string, refresh: () => void }` |

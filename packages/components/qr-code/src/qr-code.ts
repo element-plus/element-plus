@@ -69,6 +69,12 @@ export const qrCodeProps = buildProps({
 
 export type QrCodeProps = ExtractPublicPropTypes<typeof qrCodeProps>
 
+export interface QrCodeStatusSlotProps {
+  status: Exclude<QrCodeProps['status'], 'active' | undefined>
+  text: string
+  refresh: () => void
+}
+
 export const qrCodeEmits = {
   refresh: () => true,
 }
