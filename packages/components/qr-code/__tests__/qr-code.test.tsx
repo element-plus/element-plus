@@ -82,7 +82,10 @@ describe('QRCode', () => {
   })
 
   it('centers the icon and updates its size in pixels', async () => {
-    const wrapper = mount(ElQrCode, { props: { value: url } })
+    const size = 200
+    const wrapper = mount(ElQrCode, {
+      props: { value: url, size, errorLevel: 'H' },
+    })
     expect(wrapper.find('svg image').exists()).toBe(false)
 
     await wrapper.setProps({ icon: '/icon.png' })
@@ -92,7 +95,7 @@ describe('QRCode', () => {
     const iconWidth = Number(image.attributes('width'))
 
     expect(image.attributes('href')).toBe('/icon.png')
-    expect(iconWidth * (160 / modules)).toBeCloseTo(40)
+    expect(iconWidth * (size / modules)).toBeCloseTo(40)
     expect(Number(image.attributes('height'))).toBe(iconWidth)
     expect(Number(image.attributes('x')) + iconWidth / 2).toBeCloseTo(
       modules / 2
@@ -100,8 +103,36 @@ describe('QRCode', () => {
     expect(image.attributes('y')).toBe(image.attributes('x'))
 
     await wrapper.setProps({ iconSize: 24 })
-    expect(Number(image.attributes('width')) * (160 / modules)).toBeCloseTo(24)
+    expect(Number(image.attributes('width')) * (size / modules)).toBeCloseTo(24)
   })
+
+  it.each([url, 'Hello'])(
+    'limits the whole-module icon backing at 48px for %s',
+    async (value) => {
+      const wrapper = mount(ElQrCode, {
+        props: { value, size: 48, icon: '/icon.png' },
+      })
+      await wrapper.vm.$nextTick()
+
+      const svg = wrapper.get('svg[role="img"]')
+      const modules = Number(svg.attributes('viewBox')?.split(' ')[2])
+      const image = svg.get('image')
+      await image.trigger('load')
+
+      const backing = svg.get('g > rect')
+      const backingWidth = Number(backing.attributes('width'))
+      const backingStart = Number(backing.attributes('x'))
+
+      expect(svg.get('g').attributes('visibility')).toBeUndefined()
+      expect(backingWidth).toBeGreaterThan(0)
+      expect(backingWidth).toBeLessThanOrEqual((modules - 8) * 0.2)
+      expect(backingWidth % 2).toBe(1)
+      expect(backingStart + backingWidth / 2).toBe(modules / 2)
+      expect(Number(image.attributes('width'))).toBeLessThanOrEqual(
+        backingWidth
+      )
+    }
+  )
 
   it('preserves the QR modules while an icon loads or fails', async () => {
     const wrapper = mount(ElQrCode, {

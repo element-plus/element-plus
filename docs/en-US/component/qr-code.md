@@ -19,7 +19,7 @@ qr-code/basic
 
 ## With an Icon
 
-Pass an image URL to `icon` to place it in the center of the QR code. Use a small icon and `error-level="H"` to help scanners read the code around the image.
+Pass an image URL to `icon` to place it in the center of the QR code. The component may reduce `icon-size` based on the QR matrix and error correction level to limit how much of the code the icon covers. Use a small icon and `error-level="H"` to help scanners read the code around the image.
 
 :::demo
 

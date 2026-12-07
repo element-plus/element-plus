@@ -143,15 +143,20 @@ const iconLayout = computed(() => {
   if (!props.icon || !qrCode.value) return undefined
 
   const { data, size, types } = qrCode.value
+  const maxIconRatio = { L: 0.15, M: 0.2, Q: 0.25, H: 0.3 }[props.errorLevel]
+  const backingLimit = Math.floor((size - quietZone * 2) * maxIconRatio)
+  // The QR matrix has an odd width, so a centered, module-aligned backing must too.
+  const maxBackingSize =
+    backingLimit % 2 === 0 ? backingLimit - 1 : backingLimit
   const iconSize = Math.min(
     (props.iconSize / props.size) * size,
-    size - quietZone * 2
+    maxBackingSize
   )
   if (!Number.isFinite(iconSize) || iconSize <= 0) return undefined
 
   const offset = (size - iconSize) / 2
   const start = Math.floor(offset)
-  const end = Math.ceil(offset + iconSize)
+  const end = size - start
   const lightModules: string[] = []
   const darkModules: string[] = []
 
