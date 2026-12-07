@@ -2,20 +2,16 @@
 @use 'common/var' as *;
 @use 'mixins/var' as *;
 @use 'mixins/mixins' as *;
+@use 'mixins/theme';
 
 // for better performance do not dynamically change the root variable if you really
 // do not need that, since this could introduce recalculation overhead for rendering.
 // https://lisilinhart.info/posts/css-variables-performance/
 
 // common
-:root {
+@include theme.root {
   @include set-css-var-value('color-white', $color-white);
   @include set-css-var-value('color-black', $color-black);
-
-  // get rgb
-  @each $type in (primary, success, warning, danger, error, info) {
-    @include set-css-color-rgb($type);
-  }
 
   // Typography
   @include set-component-css-var('font-size', $font-size);
@@ -43,12 +39,11 @@
 }
 
 // for light
-:root {
+@include theme.root {
   color-scheme: light;
 
-  // --el-color-#{$type}
-  // --el-color-#{$type}-light-{$i}
-  @each $type in (primary, success, warning, danger, error, info) {
+  // Theme colors, shades, and RGB channels.
+  @each $type in $types {
     @include set-css-color-type($colors, $type);
   }
 
