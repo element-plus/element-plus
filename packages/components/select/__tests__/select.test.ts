@@ -4955,3 +4955,51 @@ test('resets navigation when its option is removed while opening', async () => {
   expect(select.value!.states.hoveringIndex).toBe(0)
   wrapper.unmount()
 })
+
+test.each(['hidden', 'removed', 'disabled', 'reordered'] as const)(
+  'does not select a stale option when it is %s while opening',
+  async (change) => {
+    const select = ref<InstanceType<typeof Select>>()
+    const value = ref('')
+    const options = ref([
+      { value: 'first', label: 'First', disabled: false },
+      { value: 'second', label: 'Fir Second', disabled: false },
+    ])
+    const wrapper = mount({
+      components: { ElSelect: Select, ElOption: Option },
+      setup() {
+        const onVisibleChange = (visible: boolean) => {
+          if (!visible) return
+          select.value!.navigateOptions('next')
+          if (change === 'hidden') options.value[0].label = 'Other'
+          if (change === 'removed') options.value.shift()
+          if (change === 'disabled') options.value[0].disabled = true
+          if (change === 'reordered') options.value.reverse()
+        }
+        return { select, value, options, onVisibleChange }
+      },
+      template: `
+        <el-select ref="select" v-model="value" filterable
+          @visible-change="onVisibleChange">
+          <el-option v-for="option in options" :key="option.value"
+            :value="option.value" :label="option.label"
+            :disabled="option.disabled" />
+        </el-select>
+      `,
+    })
+    try {
+      await nextTick()
+      const input = wrapper.find('input')
+      await input.setValue('fir')
+      await nextTick()
+      await input.trigger('keydown', { key: 'Enter' })
+      expect(value.value).toBe('')
+      expect(select.value!.states.hoveringIndex).toBe(-1)
+      await input.trigger('keydown', { key: 'ArrowDown' })
+      await input.trigger('keydown', { key: 'Enter' })
+      expect(value.value).toBe('second')
+    } finally {
+      wrapper.unmount()
+    }
+  }
+)

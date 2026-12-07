@@ -383,10 +383,15 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
       nextTick(checkDefaultFirstOption)
     } else {
       const hoveringIndex = states.hoveringIndex
+      const options = optionsArray.value
       nextTick(() => {
+        const option = optionsArray.value[states.hoveringIndex]
         if (
           states.hoveringIndex === hoveringIndex ||
-          !optionsArray.value[states.hoveringIndex]
+          !option ||
+          option !== options[states.hoveringIndex] ||
+          !option.visible ||
+          option.isDisabled
         ) {
           updateHoveringIndex()
         }
