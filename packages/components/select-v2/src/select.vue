@@ -68,6 +68,7 @@
                 v-for="item in showTagList"
                 :key="getValueKey(getValue(item))"
                 :class="nsSelect.e('selected-item')"
+                :style="tagStyle"
               >
                 <el-tag
                   :closable="!selectDisabled && !getDisabled(item)"
@@ -75,7 +76,6 @@
                   :type="tagType"
                   :effect="tagEffect"
                   disable-transitions
-                  :style="tagStyle"
                   @close="deleteTag($event, item)"
                 >
                   <span :class="nsSelect.e('tags-text')">
@@ -92,32 +92,49 @@
               </div>
 
               <el-tooltip
-                v-if="collapseTags && modelValue.length > maxCollapseTags"
+                v-if="
+                  collapseTags && states.cachedOptions.length > maxCollapseTags
+                "
                 ref="tagTooltipRef"
                 :disabled="dropdownMenuVisible || !collapseTagsTooltip"
-                :fallback-placements="['bottom', 'top', 'right', 'left']"
-                :effect="effect"
-                placement="bottom"
-                :popper-class="popperClass"
-                :popper-style="popperStyle"
-                :teleported="teleported"
-                :popper-options="popperOptions"
+                :fallback-placements="
+                  tagTooltip?.fallbackPlacements ?? [
+                    'bottom',
+                    'top',
+                    'right',
+                    'left',
+                  ]
+                "
+                :effect="tagTooltip?.effect ?? effect"
+                :placement="tagTooltip?.placement ?? 'bottom'"
+                :popper-class="tagTooltip?.popperClass ?? popperClass"
+                :popper-style="tagTooltip?.popperStyle ?? popperStyle"
+                :teleported="tagTooltip?.teleported ?? teleported"
+                :append-to="tagTooltip?.appendTo ?? appendTo"
+                :popper-options="tagTooltip?.popperOptions ?? popperOptions"
+                :transition="tagTooltip?.transition"
+                :show-after="tagTooltip?.showAfter"
+                :hide-after="tagTooltip?.hideAfter"
+                :auto-close="tagTooltip?.autoClose"
+                :offset="tagTooltip?.offset"
               >
                 <template #default>
                   <div
                     ref="collapseItemRef"
-                    :class="nsSelect.e('selected-item')"
+                    :class="[
+                      nsSelect.e('selected-item'),
+                      nsSelect.e('collapse-item'),
+                    ]"
                   >
                     <el-tag
                       :closable="false"
                       :size="collapseTagSize"
                       :type="tagType"
                       :effect="tagEffect"
-                      :style="collapseTagStyle"
                       disable-transitions
                     >
                       <span :class="nsSelect.e('tags-text')">
-                        + {{ modelValue.length - maxCollapseTags }}
+                        + {{ states.cachedOptions.length - maxCollapseTags }}
                       </span>
                     </el-tag>
                   </div>
@@ -158,13 +175,18 @@
               :class="[
                 nsSelect.e('selected-item'),
                 nsSelect.e('input-wrapper'),
-                nsSelect.is('hidden', !filterable || selectDisabled),
+                nsSelect.is(
+                  'hidden',
+                  !filterable ||
+                    selectDisabled ||
+                    (multiple && !states.inputValue && !isFocused)
+                ),
               ]"
             >
               <input
                 :id="inputId"
                 ref="inputRef"
-                v-model="states.inputValue"
+                :value="states.inputValue"
                 :style="inputStyle"
                 :autocomplete="autocomplete"
                 :tabindex="tabindex"
@@ -180,13 +202,14 @@
                 :aria-activedescendant="
                   states.hoveringIndex >= 0
                     ? `${contentId}-${states.hoveringIndex}`
-                    : ''
+                    : undefined
                 "
                 :readonly="!filterable"
                 spellcheck="false"
                 type="text"
                 :name="name"
                 @input="onInput"
+                @change.stop
                 @compositionstart="handleCompositionStart"
                 @compositionupdate="handleCompositionUpdate"
                 @compositionend="handleCompositionEnd"
@@ -269,6 +292,7 @@
           :hovering-index="states.hoveringIndex"
           :scrollbar-always-on="scrollbarAlwaysOn"
           :aria-label="ariaLabel"
+          @end-reached="onEndReached"
         >
           <template v-if="$slots.header" #header>
             <div :class="nsSelect.be('dropdown', 'header')" @click.stop>

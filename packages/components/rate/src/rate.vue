@@ -11,8 +11,9 @@
     :aria-valuetext="text || undefined"
     aria-valuemin="0"
     :aria-valuemax="max"
-    tabindex="0"
     :style="rateStyles"
+    :tabindex="rateDisabled ? undefined : 0"
+    :aria-disabled="rateDisabled"
     @keydown="handleKey"
   >
     <span
@@ -206,8 +207,7 @@ const decimalStyle = computed(() => {
 const componentMap = computed(() => {
   let icons = isArray(props.icons) ? [...props.icons] : { ...props.icons }
   icons = markRaw(icons) as
-    | Array<string | Component>
-    | Record<number, string | Component>
+    Array<string | Component> | Record<number, string | Component>
   return isArray(icons)
     ? {
         [props.lowThreshold]: icons[0],

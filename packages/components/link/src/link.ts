@@ -1,6 +1,7 @@
 import { buildProps, iconPropType } from '@element-plus/utils'
 
-import type { Component, ExtractPublicPropTypes, PropType } from 'vue'
+import type { ExtractPublicPropTypes, PropType } from 'vue'
+import type { IconPropType } from '@element-plus/utils'
 import type Link from './link.vue'
 
 export interface LinkProps {
@@ -25,16 +26,12 @@ export interface LinkProps {
    * @description same as native hyperlink's `target`
    */
   target?:
-    | '_blank'
-    | '_parent'
-    | '_self'
-    | '_top'
-    | (string & NonNullable<unknown>)
+    '_blank' | '_parent' | '_self' | '_top' | (string & NonNullable<unknown>)
 
   /**
    * @description icon component
    */
-  icon?: string | Component
+  icon?: IconPropType
 }
 
 /**
@@ -92,6 +89,6 @@ export type LinkEmits = typeof linkEmits
 
 export type LinkInstance = InstanceType<typeof Link> & unknown
 export interface LinkConfigContext {
-  type?: string
-  underline?: string | boolean
+  type?: LinkProps['type']
+  underline?: LinkProps['underline']
 }

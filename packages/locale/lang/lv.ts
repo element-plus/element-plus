@@ -28,6 +28,7 @@ export default {
       dateTablePrompt:
         'Use the arrow keys and enter to select the day of the month', // to be translated
       monthTablePrompt: 'Use the arrow keys and enter to select the month', // to be translated
+      quarterTablePrompt: 'Use the arrow keys and enter to select the quarter', // to be translated
       yearTablePrompt: 'Use the arrow keys and enter to select the year', // to be translated
       selectedDate: 'Selected date', // to be translated
       selectDate: 'Izvēlēties datumu',
@@ -85,6 +86,9 @@ export default {
         nov: 'Nov',
         dec: 'Dec',
       },
+    },
+    input: {
+      characters: '{count} / {max} rakstzīmes',
     },
     inputNumber: {
       decrease: 'decrease number', // to be translated
@@ -193,6 +197,10 @@ export default {
       leftArrow: 'Carousel arrow left', // to be translated
       rightArrow: 'Carousel arrow right', // to be translated
       indicator: 'Carousel switch to index {index}', // to be translated
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

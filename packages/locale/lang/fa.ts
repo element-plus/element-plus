@@ -29,6 +29,8 @@ export default {
         'از کلیدهای جهت‌دار و اینتر برای انتخاب روز ماه استفاده کنید',
       monthTablePrompt:
         'از کلیدهای جهت‌دار و اینتر برای انتخاب ماه استفاده کنید',
+      quarterTablePrompt:
+        'از کلیدهای جهت‌دار و اینتر برای انتخاب سه‌ماهه استفاده کنید',
       yearTablePrompt:
         'از کلیدهای جهت‌دار و اینتر برای انتخاب سال استفاده کنید',
       selectedDate: 'تاریخ انتخاب‌شده',
@@ -87,6 +89,9 @@ export default {
         nov: 'نوامبر',
         dec: 'دسامبر',
       },
+    },
+    input: {
+      characters: '{count} / {max} کاراکتر',
     },
     inputNumber: {
       decrease: 'کاهش عدد',
@@ -195,6 +200,10 @@ export default {
       leftArrow: 'پیکان به جهت چپ',
       rightArrow: 'پیکان چرخان به جهت راست',
       indicator: 'سوئیچ چرخان به شاخص {index}',
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

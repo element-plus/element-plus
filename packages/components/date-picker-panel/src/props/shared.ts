@@ -14,6 +14,8 @@ const selectionModes = [
   'month',
   'months',
   'week',
+  'quarter',
+  'quarters',
   'range',
 ]
 
@@ -97,6 +99,7 @@ export const panelRangeSharedProps = buildProps({
   parsedValue: {
     type: definePropType<DayOrDays>(Array),
   },
+  singlePanel: Boolean,
 } as const)
 
 export const selectionModeWithDefault = (

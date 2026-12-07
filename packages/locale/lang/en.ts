@@ -28,6 +28,7 @@ export default {
       dateTablePrompt:
         'Use the arrow keys and enter to select the day of the month',
       monthTablePrompt: 'Use the arrow keys and enter to select the month',
+      quarterTablePrompt: 'Use the arrow keys and enter to select the quarter',
       yearTablePrompt: 'Use the arrow keys and enter to select the year',
       selectedDate: 'Selected date',
       selectDate: 'Select date',
@@ -85,6 +86,9 @@ export default {
         nov: 'Nov',
         dec: 'Dec',
       },
+    },
+    input: {
+      characters: '{count} / {max} characters',
     },
     inputNumber: {
       decrease: 'decrease number',
@@ -193,6 +197,10 @@ export default {
       leftArrow: 'Carousel arrow left',
       rightArrow: 'Carousel arrow right',
       indicator: 'Carousel switch to index {index}',
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input',
+      defaultLabel: 'Please enter OTP character {index}',
     },
   },
 }

@@ -2,8 +2,10 @@
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
@@ -20,6 +22,12 @@
     "jsx": "preserve",
     "jsxImportSource": "vue"
   },
-  "include": ["**/*", ".vitepress/**/*", "../typings/global.d.ts"],
+  "include": [
+    "**/*",
+    ".vitepress/**/*",
+    "../typings/global.d.ts",
+    "../typings/env.d.ts",
+    "../typings/style.d.ts"
+  ],
   "exclude": ["node_modules"]
 }

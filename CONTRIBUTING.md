@@ -16,13 +16,13 @@ Next section is for those who wants to help develop Element Plus.
 
 You should have:
 
-Node.js >= 20
+Node.js >= 22.13.0
 
-pnpm >= 10.18
+pnpm >= 11
 
 Git > 2.20
 
-Some of our compiled code relies on features introduced in Node.js >= 20, so you will need to install that version or a newer one.
+Some of our compiled code relies on features introduced in Node.js >= 22.13.0, so you will need to install that version or a newer one.
 
 ## Clone the Repository
 
@@ -96,6 +96,15 @@ After completing your coding tasks, please note:
 5. In the description section, you can add more information about your changes, to help the reviewers for better
    understanding the context here.
 
+## Documentation Formatting Guidelines
+
+When updating documentation API tables, keep descriptions consistent:
+
+1. Keep attribute and prop names lowercase.
+2. Start API descriptions with an uppercase letter.
+3. Preserve code terms wrapped in backticks, such as `slot`, `Tooltip`, and `Popover`.
+4. Avoid broad reformatting changes unrelated to the current documentation update.
+
 ## Commit Template
 
 We have prepared a commit message template for you to refer to, you can also follow the instructions of the CLI tool to generate
@@ -114,5 +123,16 @@ We have a [commit template](https://element-plus.org/en-US/guide/commit-examples
 
 NOTE:
 **PRs with unformatted commit messages WILL NOT BE ACCEPTED.**
+
+## AI Policy
+
+<!-- Adapted from https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md#ai-policy and https://github.com/nuxt/nuxt/blob/main/CONTRIBUTING.md#ai-assisted-contributions -->
+
+We welcome the thoughtful use of AI tools when contributing to Element Plus, but ask all contributors to follow [two core principles](https://roe.dev/blog/using-ai-in-open-source):
+
+1. **Never let an LLM speak for you** - all comments, issues, and PR descriptions should be written in your own words, reflecting your own understanding.
+2. **Never let an LLM think for you** - only submit contributions you fully understand and can explain.
+
+If these principles are not followed, we may close the issue or pull request directly. Issues and PRs flagged as likely to be created by a bot, LLM, or agent may also be closed automatically. If you believe this is a mistake, please leave a comment so the maintainers can review it.
 
 That's all, thanks for your contribution! 🤩

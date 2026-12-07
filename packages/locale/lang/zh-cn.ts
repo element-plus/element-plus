@@ -25,6 +25,7 @@ export default {
       confirm: '确定',
       dateTablePrompt: '使用方向键与 Enter 键可选择日期',
       monthTablePrompt: '使用方向键与 Enter 键可选择月份',
+      quarterTablePrompt: '使用方向键与 Enter 键可选择季度',
       yearTablePrompt: '使用方向键与 Enter 键可选择年份',
       selectedDate: '已选日期',
       selectDate: '选择日期',
@@ -82,6 +83,9 @@ export default {
         nov: '十一月',
         dec: '十二月',
       },
+    },
+    input: {
+      characters: '{count} / {max} 个字符',
     },
     inputNumber: {
       decrease: '减少数值',
@@ -190,6 +194,10 @@ export default {
       leftArrow: '上一张幻灯片',
       rightArrow: '下一张幻灯片',
       indicator: '幻灯片切换至索引 {index}',
+    },
+    inputOTP: {
+      groupLabel: '一次性密码输入框',
+      defaultLabel: '请输入第 {index} 位 OTP 字符',
     },
   },
 }

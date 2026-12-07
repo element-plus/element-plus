@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.org/package/element-plus">
-    <img src="https://img.shields.io/npm/v/element-plus.svg" />
+  <a href="https://npmx.dev/package/element-plus">
+    <img src="https://npmx.dev/api/registry/badge/version/element-plus" />
   </a>
   <a href="https://github.com/element-plus/element-plus">
     <img src="https://img.shields.io/badge/node-%20%3E%3D%2020-47c219" />
@@ -50,7 +50,7 @@ You can also try out Element Plus with its built-in component playground.
 
 #### Try it with our built-in playground
 
-[Playground](https://element-plus.run/)
+[Playground](https://run.element-plus.org/)
 
 #### Try it with CodeSandbox
 
@@ -86,8 +86,8 @@ You can also try out Element Plus with its built-in component playground.
   <tbody>
     <tr>
       <td align="center" valign="middle">
-        <a href="https://el.frsimple.com" target="_blank">
-          <img width="130px" src="https://github.com/user-attachments/assets/27ec522b-5de2-4c61-88b9-be47ff3ccc69">
+        <a href="https://unaimytext.com" target="_blank">
+          <img width="130px" src="https://github.com/user-attachments/assets/a683ff79-12ec-40d7-acf1-233fad4b00f1">
         </a>
       </td>
       <td align="center" valign="middle">

@@ -27,6 +27,7 @@ export default {
       dateTablePrompt:
         'استخدم مفاتيح الاسهم و اضغط انتر لاختيار اليوم المراد من الشهر',
       monthTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار الشهر',
+      quarterTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار الربع',
       yearTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار السنة',
       selectedDate: 'Selected date', // to be translated
       selectDate: 'إختر التاريخ',
@@ -84,6 +85,9 @@ export default {
         nov: 'تشرين الثاني',
         dec: 'كانون الاول',
       },
+    },
+    input: {
+      characters: '{count} / {max} حرف',
     },
     inputNumber: {
       decrease: 'طرح رقم',
@@ -192,6 +196,10 @@ export default {
       leftArrow: 'Carousel arrow left', // to be translated
       rightArrow: 'Carousel arrow right', // to be translated
       indicator: 'Carousel switch to index {index}', // to be translated
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

@@ -1,6 +1,7 @@
 import { buildProps, definePropType } from '@element-plus/utils'
 
 import type { ExtractPublicPropTypes, StyleValue } from 'vue'
+import type { ClassValue } from '@element-plus/utils'
 
 export interface BadgeProps {
   /**
@@ -42,7 +43,7 @@ export interface BadgeProps {
   /**
    * @description custom class name of badge
    */
-  badgeClass?: string
+  badgeClass?: ClassValue
 }
 
 /**
@@ -94,20 +95,22 @@ export const badgeProps = buildProps({
    * @description CSS style of badge
    */
   badgeStyle: {
-    type: definePropType<StyleValue>([String, Object, Array]),
+    type: definePropType<StyleValue>([String, Object, Array, Boolean]),
+    default: undefined,
   },
   /**
    * @description set offset of the badge
    */
   offset: {
     type: definePropType<[number, number]>(Array),
-    default: [0, 0],
+    default: () => [0, 0],
   },
   /**
    * @description custom class name of badge
    */
   badgeClass: {
-    type: String,
+    type: definePropType<ClassValue>([String, Array, Object, Boolean]),
+    default: undefined,
   },
 } as const)
 

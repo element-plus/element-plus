@@ -11,6 +11,7 @@ import {
 import { findLastIndex, get, isEqual } from 'lodash-unified'
 import { useDebounceFn, useResizeObserver } from '@vueuse/core'
 import {
+  NOOP,
   ValidateComponentsMap,
   debugWarn,
   escapeStringRegexp,
@@ -21,6 +22,7 @@ import {
   isNumber,
   isObject,
   isUndefined,
+  rAF,
 } from '@element-plus/utils'
 import {
   useComposition,
@@ -47,6 +49,7 @@ import { useProps } from './useProps'
 import type { Option, OptionType, SelectStates } from './select.types'
 import type { SelectV2Props } from './token'
 import type { SelectV2EmitFn } from './defaults'
+import type { ScrollbarDirection } from '@element-plus/components/scrollbar'
 import type { TooltipInstance } from '@element-plus/components/tooltip'
 import type { SelectDropdownInstance } from './select-dropdown'
 
@@ -70,7 +73,6 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
     createdOptions: [],
     hoveringIndex: -1,
     inputHovering: false,
-    selectionWidth: 0,
     collapseItemWidth: 0,
     previousQuery: null,
     previousValue: undefined,
@@ -124,7 +126,7 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
       expanded.value = false
       states.menuVisibleOnFocus = false
       if (props.validateEvent) {
-        elFormItem?.validate?.('blur').catch((err) => debugWarn(err))
+        elFormItem?.validate?.('blur').catch(NOOP)
       }
     },
   })
@@ -330,19 +332,16 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
   // computed style
   const tagStyle = computed(() => {
     const gapWidth = getGapWidth()
-    const inputSlotWidth = props.filterable ? gapWidth + MINIMUM_INPUT_WIDTH : 0
-    const maxWidth =
+    const inputSlotWidth =
+      props.filterable && !selectDisabled.value
+        ? gapWidth + MINIMUM_INPUT_WIDTH
+        : 0
+    const collapseSlotWidth =
       collapseItemRef.value && props.maxCollapseTags === 1
-        ? states.selectionWidth -
-          states.collapseItemWidth -
-          gapWidth -
-          inputSlotWidth
-        : states.selectionWidth - inputSlotWidth
-    return { maxWidth: `${maxWidth}px` }
-  })
-
-  const collapseTagStyle = computed(() => {
-    return { maxWidth: `${states.selectionWidth}px` }
+        ? states.collapseItemWidth + gapWidth
+        : 0
+    const reservedWidth = inputSlotWidth + collapseSlotWidth
+    return { maxWidth: `calc(100% - ${reservedWidth}px)` }
   })
 
   const shouldShowPlaceholder = computed(() => {
@@ -397,7 +396,9 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
         (props.loading ||
           !isRemoteSearchEmpty.value ||
           (props.remote && !!slots.empty)) &&
-        (!debouncing.value || !isEmpty(states.previousQuery))
+        (!debouncing.value ||
+          !isEmpty(states.previousQuery) ||
+          hasOptions.value)
       )
     },
     set(val: boolean) {
@@ -563,10 +564,8 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
     calculatePopperSize()
   }
 
-  const resetSelectionWidth = () => {
-    states.selectionWidth = Number.parseFloat(
-      window.getComputedStyle(selectionRef.value!).width
-    )
+  const onEndReached = (direction: ScrollbarDirection) => {
+    emit('end-reached', direction)
   }
 
   const resetCollapseItemWidth = () => {
@@ -608,7 +607,7 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
       if (option.created) {
         handleQueryChange('')
       }
-      if (props.filterable && !props.reserveKeyword) {
+      if (props.filterable && (option.created || !props.reserveKeyword)) {
         states.inputValue = ''
       }
     } else {
@@ -924,7 +923,7 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
         initStates(true)
       }
       if (!isEqual(val, oldVal) && props.validateEvent) {
-        elFormItem?.validate?.('change').catch((err) => debugWarn(err))
+        elFormItem?.validate?.('change').catch(NOOP)
       }
     },
     {
@@ -987,8 +986,7 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
   onMounted(() => {
     initStates()
   })
-  useResizeObserver(selectRef, handleResize)
-  useResizeObserver(selectionRef, resetSelectionWidth)
+  useResizeObserver(selectRef, () => rAF(handleResize))
   useResizeObserver(wrapperRef, updateTooltip)
   useResizeObserver(tagMenuRef, updateTagTooltip)
   useResizeObserver(collapseItemRef, resetCollapseItemWidth)
@@ -1023,7 +1021,6 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
     iconComponent,
     iconReverse,
     tagStyle,
-    collapseTagStyle,
     popperSize,
     dropdownMenuVisible,
     hasModelValue,
@@ -1073,7 +1070,6 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
     blur,
     handleMenuEnter,
     handleResize,
-    resetSelectionWidth,
     updateTooltip,
     updateTagTooltip,
     updateOptions,
@@ -1082,6 +1078,7 @@ const useSelect = (props: SelectV2Props, emit: SelectV2EmitFn) => {
     onInput,
     onKeyboardNavigate,
     onKeyboardSelect,
+    onEndReached,
     onSelect,
     onHover: onHoverOption,
     handleCompositionStart,

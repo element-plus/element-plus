@@ -66,9 +66,11 @@ export const countdownProps = buildProps({
    * @description Styles countdown values
    */
   valueStyle: {
-    type: definePropType<StyleValue>([String, Object, Array]),
+    type: definePropType<StyleValue>([String, Object, Array, Boolean]),
+    default: undefined,
   },
 } as const)
+
 /**
  * @deprecated Removed after 3.0.0, Use `CountdownProps` instead.
  */

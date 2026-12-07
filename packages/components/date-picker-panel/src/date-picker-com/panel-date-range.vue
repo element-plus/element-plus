@@ -8,6 +8,7 @@
       {
         'has-sidebar': $slots.sidebar || hasShortcuts,
         'has-time': showTime,
+        'single-panel': singlePanel,
       },
     ]"
   >
@@ -109,7 +110,13 @@
             </span>
           </span>
         </div>
-        <div :class="[ppNs.e('content'), drpNs.e('content')]" class="is-left">
+        <div
+          :class="[
+            ppNs.e('content'),
+            drpNs.e('content'),
+            drpNs.is('left', !singlePanel),
+          ]"
+        >
           <div :class="drpNs.e('header')">
             <button
               type="button"
@@ -141,7 +148,7 @@
               </slot>
             </button>
             <button
-              v-if="unlinkPanels"
+              v-if="unlinkPanels || singlePanel"
               type="button"
               :disabled="!enableYearArrow || dateRangeDisabled"
               :class="[
@@ -159,7 +166,7 @@
               </slot>
             </button>
             <button
-              v-if="unlinkPanels && leftCurrentView === 'date'"
+              v-if="(unlinkPanels && leftCurrentView === 'date') || singlePanel"
               type="button"
               :disabled="!enableMonthArrow || dateRangeDisabled"
               :class="[
@@ -242,13 +249,20 @@
             @pick="handleLeftMonthPick"
           />
         </div>
-        <div :class="[ppNs.e('content'), drpNs.e('content')]" class="is-right">
+        <div
+          v-if="!singlePanel"
+          :class="[ppNs.e('content'), drpNs.e('content')]"
+          class="is-right"
+        >
           <div :class="drpNs.e('header')">
             <button
               v-if="unlinkPanels"
               type="button"
               :disabled="!enableYearArrow || dateRangeDisabled"
-              :class="ppNs.e('icon-btn')"
+              :class="[
+                ppNs.e('icon-btn'),
+                ppNs.is('disabled', !enableYearArrow || dateRangeDisabled),
+              ]"
               :aria-label="t(`el.datepicker.prevYear`)"
               class="d-arrow-left"
               @click="rightPrevYear"
@@ -263,7 +277,10 @@
               v-if="unlinkPanels && rightCurrentView === 'date'"
               type="button"
               :disabled="!enableMonthArrow || dateRangeDisabled"
-              :class="ppNs.e('icon-btn')"
+              :class="[
+                ppNs.e('icon-btn'),
+                ppNs.is('disabled', !enableMonthArrow || dateRangeDisabled),
+              ]"
               :aria-label="t(`el.datepicker.prevMonth`)"
               class="arrow-left"
               @click="rightPrevMonth"
@@ -428,7 +445,6 @@ import {
   isValidRange,
 } from '../utils'
 import { usePanelDateRange } from '../composables/use-panel-date-range'
-import { ROOT_PICKER_IS_DEFAULT_FORMAT_INJECTION_KEY } from '../constants'
 import YearTable from './basic-year-table.vue'
 import MonthTable from './basic-month-table.vue'
 import DateTable from './basic-date-table.vue'
@@ -455,11 +471,8 @@ const emit = defineEmits([
 const unit = 'month'
 // FIXME: fix the type for ep picker
 const pickerBase = inject(PICKER_BASE_INJECTION_KEY) as any
-const isDefaultFormat = inject(
-  ROOT_PICKER_IS_DEFAULT_FORMAT_INJECTION_KEY,
-  undefined
-) as any
-const { disabledDate, cellClassName, defaultTime, clearable } = pickerBase.props
+const { cellClassName, defaultTime, clearable } = pickerBase.props
+const disabledDate = toRef(pickerBase.props, 'disabledDate')
 const format: Ref<string | undefined> = toRef(pickerBase.props, 'format')
 const shortcuts = toRef(pickerBase.props, 'shortcuts')
 const defaultValue = toRef(pickerBase.props, 'defaultValue')
@@ -576,8 +589,9 @@ const dateFormat = computed(() => {
 const isValidValue = (date: [Dayjs, Dayjs]) => {
   return (
     isValidRange(date) &&
-    (disabledDate
-      ? !disabledDate(date[0].toDate()) && !disabledDate(date[1].toDate())
+    (disabledDate.value
+      ? !disabledDate.value(date[0].toDate()) &&
+        !disabledDate.value(date[1].toDate())
       : true)
   )
 }
@@ -662,19 +676,21 @@ const enableMonthArrow = computed(() => {
   const nextMonth = (leftMonth.value + 1) % 12
   const yearOffset = leftMonth.value + 1 >= 12 ? 1 : 0
   return (
-    props.unlinkPanels &&
-    new Date(leftYear.value + yearOffset, nextMonth) <
-      new Date(rightYear.value, rightMonth.value)
+    props.singlePanel ||
+    (props.unlinkPanels &&
+      new Date(leftYear.value + yearOffset, nextMonth) <
+        new Date(rightYear.value, rightMonth.value))
   )
 })
 
 const enableYearArrow = computed(() => {
   return (
-    props.unlinkPanels &&
-    rightYear.value * 12 +
-      rightMonth.value -
-      (leftYear.value * 12 + leftMonth.value + 1) >=
-      12
+    props.singlePanel ||
+    (props.unlinkPanels &&
+      rightYear.value * 12 +
+        rightMonth.value -
+        (leftYear.value * 12 + leftMonth.value + 1) >=
+        12)
   )
 })
 
@@ -744,11 +760,22 @@ const handleMaxTimeClose = () => {
   maxTimePickerVisible.value = false
 }
 
+const findValidDateToward = (from: Dayjs, toward: Dayjs): Dayjs => {
+  if (!disabledDate.value || !disabledDate.value(from.toDate())) return from
+  const forward = from.isBefore(toward)
+  let cursor = from
+  while (forward ? cursor.isBefore(toward) : cursor.isAfter(toward)) {
+    cursor = forward ? cursor.add(1, 'day') : cursor.subtract(1, 'day')
+    if (!disabledDate.value(cursor.toDate())) return cursor
+  }
+  return from
+}
+
 const handleDateInput = (value: string | null, type: ChangeType) => {
   dateUserInput.value[type] = value
   const parsedValueD = dayjs(value, dateFormat.value).locale(lang.value)
   if (parsedValueD.isValid()) {
-    if (disabledDate && disabledDate(parsedValueD.toDate())) {
+    if (disabledDate.value && disabledDate.value(parsedValueD.toDate())) {
       return
     }
     if (type === 'min') {
@@ -757,12 +784,13 @@ const handleDateInput = (value: string | null, type: ChangeType) => {
         .year(parsedValueD.year())
         .month(parsedValueD.month())
         .date(parsedValueD.date())
-      if (
-        !props.unlinkPanels &&
-        (!maxDate.value || maxDate.value.isBefore(minDate.value))
-      ) {
-        rightDate.value = parsedValueD.add(1, 'month')
-        maxDate.value = minDate.value.add(1, 'month')
+      if (!props.unlinkPanels && !maxDate.value) {
+        const adjustedMax = findValidDateToward(
+          minDate.value.add(1, 'month'),
+          minDate.value
+        )
+        rightDate.value = adjustedMax
+        maxDate.value = adjustedMax
       }
     } else {
       rightDate.value = parsedValueD
@@ -770,12 +798,13 @@ const handleDateInput = (value: string | null, type: ChangeType) => {
         .year(parsedValueD.year())
         .month(parsedValueD.month())
         .date(parsedValueD.date())
-      if (
-        !props.unlinkPanels &&
-        (!minDate.value || minDate.value.isAfter(maxDate.value))
-      ) {
-        leftDate.value = parsedValueD.subtract(1, 'month')
-        minDate.value = maxDate.value.subtract(1, 'month')
+      if (!props.unlinkPanels && !minDate.value) {
+        const adjustedMin = findValidDateToward(
+          maxDate.value.subtract(1, 'month'),
+          maxDate.value
+        )
+        leftDate.value = adjustedMin
+        minDate.value = adjustedMin
       }
     }
     sortDates(minDate.value, maxDate.value)
@@ -785,6 +814,37 @@ const handleDateInput = (value: string | null, type: ChangeType) => {
 
 const handleDateChange = (_: unknown, type: ChangeType) => {
   dateUserInput.value[type] = null
+  if (type === 'min') {
+    if (
+      !props.unlinkPanels &&
+      maxDate.value &&
+      minDate.value &&
+      maxDate.value.isBefore(minDate.value)
+    ) {
+      const adjustedMax = findValidDateToward(
+        minDate.value.add(1, 'month'),
+        minDate.value
+      )
+      rightDate.value = adjustedMax
+      maxDate.value = adjustedMax
+    }
+  } else {
+    if (
+      !props.unlinkPanels &&
+      minDate.value &&
+      maxDate.value &&
+      minDate.value.isAfter(maxDate.value)
+    ) {
+      const adjustedMin = findValidDateToward(
+        maxDate.value.subtract(1, 'month'),
+        maxDate.value
+      )
+      leftDate.value = adjustedMin
+      minDate.value = adjustedMin
+    }
+  }
+  sortDates(minDate.value, maxDate.value)
+  handleRangeConfirm(true)
 }
 
 const handleTimeInput = (value: string | null, type: ChangeType) => {
@@ -898,12 +958,7 @@ const handleClear = () => {
 }
 
 const parseUserInput = (value: Dayjs | Dayjs[]) => {
-  return correctlyParseUserInput(
-    value,
-    format.value || '',
-    lang.value,
-    isDefaultFormat
-  )
+  return correctlyParseUserInput(value, format.value || '', lang.value)
 }
 function sortDates(minDate: Dayjs | undefined, maxDate: Dayjs | undefined) {
   if (props.unlinkPanels && maxDate) {

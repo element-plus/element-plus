@@ -10,21 +10,26 @@ on:
     branches:
       - dev
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     if: ${{ github.repository == 'element-plus/element-plus' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 20
-          cache: 'pnpm'
+          node-version: 24
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install
@@ -46,12 +51,16 @@ jobs:
 
       - name: Publish for PR
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          NPM_CONFIG_WORKSPACE_DIR: ${{ github.workspace }}
         run: |
           cd dist/element-plus
           pnpx pkg-pr-new publish --pnpm --packageManager=pnpm,npm,yarn
 
       - name: Publish for Commit Push
         if: ${{ github.event_name == 'push' }}
+        env:
+          NPM_CONFIG_WORKSPACE_DIR: ${{ github.workspace }}
         run: |
           cd dist/element-plus
           pnpx pkg-pr-new publish --pnpm --comment=off --packageManager=pnpm,npm,yarn

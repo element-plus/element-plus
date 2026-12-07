@@ -27,7 +27,7 @@
       <slot />
       <transition-group :name="`${ns.namespace.value}-zoom-in-top`">
         <slot v-if="shouldShowError" name="error" :error="validateMessage">
-          <div :class="validateClasses">
+          <div :class="validateClasses" role="alert">
             {{ validateMessage }}
           </div>
         </slot>
@@ -51,7 +51,6 @@ import {
   watch,
 } from 'vue'
 import AsyncValidator from 'async-validator'
-import { clone } from 'lodash-unified'
 import { refDebounced } from '@vueuse/core'
 import {
   addUnit,
@@ -63,9 +62,9 @@ import {
 } from '@element-plus/utils'
 import { useId, useNamespace } from '@element-plus/hooks'
 import { useFormSize } from './hooks'
-import { formItemProps } from './form-item'
 import FormLabelWrap from './form-label-wrap'
 import { formContextKey, formItemContextKey } from './constants'
+import { cloneDeep } from 'lodash-unified'
 
 import type { CSSProperties } from 'vue'
 import type { RuleItem } from 'async-validator'
@@ -75,12 +74,17 @@ import type {
   FormItemRule,
   FormValidateFailure,
 } from './types'
-import type { FormItemValidateState } from './form-item'
+import type { FormItemProps, FormItemValidateState } from './form-item'
 
 defineOptions({
   name: 'ElFormItem',
 })
-const props = defineProps(formItemProps)
+const props = withDefaults(defineProps<FormItemProps>(), {
+  labelPosition: '',
+  showMessage: true,
+  required: undefined,
+  inlineMessage: undefined,
+})
 const slots = useSlots()
 
 const formContext = inject(formContextKey, undefined)
@@ -344,7 +348,7 @@ const resetField: FormItemContext['resetField'] = async () => {
   // prevent validation from being triggered
   isResettingField = true
 
-  computedValue.value = clone(initialValue)
+  computedValue.value = cloneDeep(initialValue)
 
   await nextTick()
   clearValidate()
@@ -363,8 +367,10 @@ const removeInputId: FormItemContext['removeInputId'] = (id: string) => {
 }
 
 const setInitialValue: FormItemContext['setInitialValue'] = (value: any) => {
-  initialValue = clone(value)
+  initialValue = cloneDeep(value)
 }
+
+const getInitialValue: FormItemContext['getInitialValue'] = () => initialValue
 
 watch(
   () => props.error,
@@ -398,14 +404,24 @@ const context: FormItemContext = reactive({
   validate,
   propString,
   setInitialValue,
+  getInitialValue,
 })
 
 provide(formItemContextKey, context)
 
+watch(propString, (newPropString, oldPropString) => {
+  if (!formContext || !oldPropString) return
+  formContext.removeField(context, oldPropString)
+  if (newPropString) {
+    setInitialValue(fieldValue.value)
+    formContext.addField(context)
+  }
+})
+
 onMounted(() => {
   if (props.prop) {
+    setInitialValue(fieldValue.value)
     formContext?.addField(context)
-    initialValue = clone(fieldValue.value)
   }
 })
 

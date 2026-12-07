@@ -29,6 +29,8 @@ export default {
         'Gunakan kekunci anak panah dan masukkan untuk memilih hari dalam bulan tersebut',
       monthTablePrompt:
         'Gunakan kekunci anak panah dan masukkan untuk memilih bulan',
+      quarterTablePrompt:
+        'Gunakan kekunci anak panah dan masukkan untuk memilih suku',
       yearTablePrompt:
         'Gunakan kekunci anak panah dan masukkan untuk memilih tahun',
       selectedDate: 'Tarikh yang dipilih',
@@ -87,6 +89,9 @@ export default {
         nov: 'Nov',
         dec: 'Dis',
       },
+    },
+    input: {
+      characters: '{count} / {max} aksara',
     },
     inputNumber: {
       decrease: 'mengurangkan',
@@ -197,6 +202,10 @@ export default {
       leftArrow: 'Anak panah karusel ke kiri',
       rightArrow: 'Anak panah karusel ke kanan',
       indicator: 'Tukar karusel kepada indeks {index}',
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

@@ -25,12 +25,10 @@ export default {
       cancel: 'ပယ်ဖျက်',
       clear: 'ရှင်းမယ်',
       confirm: 'အိုကေ',
-      dateTablePrompt:
-        'arrow keys နှင့် enter ကိုအသုံးပြုပြီး နေ့ရက် ကိုရွေးချယ်ပါ',
-      monthTablePrompt:
-        'arrow keys နှင့် enter ကိုအသုံးပြုပြီး လ ကိုရွေးချယ်ပါ',
-      yearTablePrompt:
-        'arrow keys နှင့် enter ကိုအသုံးပြုပြီး နှစ် ကိုရွေးချယ်ပါ',
+      dateTablePrompt: 'arrow keys နှင့် enter ကိုအသုံးပြုပြီး နေ့ရက် ကိုရွေးချယ်ပါ',
+      monthTablePrompt: 'arrow keys နှင့် enter ကိုအသုံးပြုပြီး လ ကိုရွေးချယ်ပါ',
+      quarterTablePrompt: 'arrow keys နှင့် enter ကိုအသုံးပြုပြီး သုံးလပတ် ကိုရွေးချယ်ပါ',
+      yearTablePrompt: 'arrow keys နှင့် enter ကိုအသုံးပြုပြီး နှစ် ကိုရွေးချယ်ပါ',
       selectedDate: 'ရွေးချယ်ထားသော ရက်စွဲ',
       selectDate: 'ရက်စွဲကို ရွေးချယ်ပါ',
       selectTime: 'အချိန်ကို ရွေးချယ်ပါ',
@@ -87,6 +85,9 @@ export default {
         nov: 'နို',
         dec: 'ဒီ',
       },
+    },
+    input: {
+      characters: '{count} / {max} စာလုံး',
     },
     inputNumber: {
       decrease: 'အရေအတွက်လျှော့ချ',
@@ -195,6 +196,10 @@ export default {
       leftArrow: 'ကာရူဆယ် မြား ဘယ်ဘက်',
       rightArrow: 'ကာရူဆယ် မြား ညာဘက်',
       indicator: 'ကာရူဆယ် အညွှန်း {index} သို့ ပြောင်းရန်',
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

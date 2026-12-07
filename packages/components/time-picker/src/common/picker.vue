@@ -55,6 +55,7 @@
           isDatesPicker ||
           isMonthsPicker ||
           isYearsPicker ||
+          isQuartersPicker ||
           type === 'week'
         "
         :aria-label="ariaLabel"
@@ -85,7 +86,7 @@
           <el-icon
             v-if="showClearBtn && clearIcon"
             :class="`${nsInput.e('icon')} clear-icon`"
-            @mousedown.prevent="NOOP"
+            @mousedown.prevent="onClearIconMousedown"
             @click="onClear"
           >
             <component :is="clearIcon" />
@@ -144,7 +145,7 @@
           <el-icon
             v-if="clearIcon"
             :class="clearIconKls"
-            @mousedown.prevent="NOOP"
+            @mousedown.prevent="onClearIconMousedown"
             @click="onClear"
           >
             <component :is="clearIcon" />
@@ -167,6 +168,7 @@
         :show-confirm="showConfirm"
         :show-footer="showFooter"
         :show-week-number="showWeekNumber"
+        :single-panel="singlePanel"
         @pick="onPick"
         @select-range="setSelectionRange"
         @set-picker-option="onSetPickerOption"
@@ -262,6 +264,7 @@ const refPopper = ref<TooltipInstance>()
 const inputRef = ref<InputInstance>()
 const valueOnOpen = ref<TimePickerDefaultProps['modelValue'] | null>(null)
 let hasJustTabExitedInput = false
+let isClearIconMousedown = false
 
 const pickerDisabled = useFormDisabled()
 
@@ -287,6 +290,11 @@ const { isFocused, handleFocus, handleBlur } = useFocusController(inputRef, {
   },
   afterFocus() {
     if (!props.automaticDropdown) return
+    // Clicking the clear icon focuses the input, which must not open the panel (#24826)
+    if (isClearIconMousedown) {
+      isClearIconMousedown = false
+      return
+    }
     pickerVisible.value = true
   },
   beforeBlur(event) {
@@ -295,11 +303,17 @@ const { isFocused, handleFocus, handleBlur } = useFocusController(inputRef, {
     )
   },
   afterBlur() {
-    handleChange()
+    if (isTimePicker.value && !props.saveOnBlur) {
+      if (!valueIsEmpty.value) {
+        pickerOptions.value.handleCancel?.()
+      }
+    } else {
+      handleChange()
+    }
     pickerVisible.value = false
     hasJustTabExitedInput = false
-    props.validateEvent &&
-      formItem?.validate('blur').catch((err) => debugWarn(err))
+    isClearIconMousedown = false
+    props.validateEvent && formItem?.validate('blur').catch(NOOP)
   },
 })
 
@@ -341,12 +355,20 @@ const emitChange = (
   isClear?: boolean
 ) => {
   // determine user real change only
-  if (isClear || !valueEquals(val, valueOnOpen.value)) {
+  if (
+    isClear ||
+    !(
+      valueEquals(val, valueOnOpen.value) ||
+      // the parent may normalize the cleared value to another empty
+      // representation, e.g. `null` to '' (#24826)
+      (emptyValues.isEmptyValue(val) &&
+        emptyValues.isEmptyValue(valueOnOpen.value))
+    )
+  ) {
     emit(CHANGE_EVENT, val)
     // Set the value of valueOnOpen when clearing to avoid triggering change events multiple times.
     isClear && (valueOnOpen.value = val)
-    props.validateEvent &&
-      formItem?.validate('change').catch((err) => debugWarn(err))
+    props.validateEvent && formItem?.validate('change').catch(NOOP)
   }
 }
 const emitKeydown = (e: KeyboardEvent) => {
@@ -401,16 +423,20 @@ const displayValue = computed<UserInput>(() => {
   const formattedValue = formatToString(parsedValue.value)
   if (isArray(userInput.value)) {
     return [
-      userInput.value[0] || (formattedValue && formattedValue[0]) || '',
-      userInput.value[1] || (formattedValue && formattedValue[1]) || '',
+      userInput.value[0] ?? (formattedValue && formattedValue[0]) ?? '',
+      userInput.value[1] ?? (formattedValue && formattedValue[1]) ?? '',
     ]
   } else if (userInput.value !== null) {
     return userInput.value
   }
+  if (isTimePicker.value && valueIsEmpty.value && !props.saveOnBlur) return ''
   if (!isTimePicker.value && valueIsEmpty.value) return ''
   if (!pickerVisible.value && valueIsEmpty.value) return ''
   if (formattedValue) {
-    return isDatesPicker.value || isMonthsPicker.value || isYearsPicker.value
+    return isDatesPicker.value ||
+      isMonthsPicker.value ||
+      isYearsPicker.value ||
+      isQuartersPicker.value
       ? (formattedValue as Array<string>).join(', ')
       : formattedValue
   }
@@ -427,6 +453,8 @@ const isMonthsPicker = computed(() => props.type === 'months')
 
 const isYearsPicker = computed(() => props.type === 'years')
 
+const isQuartersPicker = computed(() => props.type === 'quarters')
+
 const triggerIcon = computed(
   () => props.prefixIcon || (isTimeLikePicker.value ? Clock : Calendar)
 )
@@ -440,8 +468,13 @@ const showClearBtn = computed(
     (hovering.value || isFocused.value)
 )
 
+const onClearIconMousedown = () => {
+  isClearIconMousedown = true
+}
+
 const onClear = (event?: MouseEvent) => {
   if (props.readonly || pickerDisabled.value) return
+  isClearIconMousedown = false
   if (showClearBtn.value) {
     event?.stopPropagation()
     // When the handleClear Function was provided, emit null will be executed inside it
@@ -475,6 +508,7 @@ const onMouseEnter = () => {
 }
 const onMouseLeave = () => {
   hovering.value = false
+  isClearIconMousedown = false
 }
 
 const onTouchStartInput = (event: TouchEvent) => {
@@ -518,7 +552,12 @@ onBeforeUnmount(() => {
 })
 
 const handleChange = () => {
-  if (userInput.value) {
+  if (isTimePicker.value && !props.saveOnBlur) return
+
+  const isRangeEmpty =
+    isArray(userInput.value) && userInput.value.every((v) => v === '')
+
+  if (userInput.value && !isRangeEmpty) {
     const value = parseUserInputToDayjs(displayValue.value)
     if (value) {
       if (isValidValue(value)) {
@@ -527,7 +566,7 @@ const handleChange = () => {
       userInput.value = null
     }
   }
-  if (userInput.value === '') {
+  if (userInput.value === '' || isRangeEmpty) {
     emitInput(emptyValues.valueOnClear.value)
     emitChange(emptyValues.valueOnClear.value, true)
     userInput.value = null
@@ -595,6 +634,15 @@ const handleKeydownInput = async (event: Event | KeyboardEvent) => {
     ) {
       handleChange()
       pickerVisible.value = false
+    } else {
+      if (
+        !isValidValue(parseUserInputToDayjs(displayValue.value) as DayOrDays)
+      ) {
+        debugWarn(
+          'Picker',
+          `Invalid user input: ${displayValue.value}. Please check the format of the input.`
+        )
+      }
     }
     event.preventDefault()
     event.stopPropagation()

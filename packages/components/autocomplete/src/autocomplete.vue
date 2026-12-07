@@ -6,6 +6,8 @@
     :fallback-placements="['bottom-start', 'top-start']"
     :popper-class="[ns.e('popper'), popperClass!]"
     :popper-style="popperStyle"
+    :popper-options="popperOptions"
+    :show-arrow="showArrow"
     :teleported="teleported"
     :append-to="appendTo"
     :gpu-acceleration="false"
@@ -33,6 +35,14 @@
         v-bind="mergeProps(passInputProps, $attrs)"
         :model-value="modelValue"
         :disabled="disabled"
+        container-role="textbox"
+        aria-autocomplete="list"
+        :aria-controls="listboxId"
+        :aria-activedescendant="
+          highlightedIndex === -1
+            ? undefined
+            : `${listboxId}-item-${highlightedIndex}`
+        "
         @input="handleInput"
         @change="handleChange"
         @focus="handleFocus"
@@ -57,7 +67,6 @@
     </div>
     <template #content>
       <div
-        ref="regionRef"
         :class="[ns.b('suggestion'), ns.is('loading', suggestionLoading)]"
         :style="{
           [fitInputWidth ? 'width' : 'minWidth']: dropdownWidth,
@@ -74,6 +83,7 @@
         </div>
         <el-scrollbar
           :id="listboxId"
+          ref="scrollbarRef"
           tag="ul"
           :wrap-class="ns.be('suggestion', 'wrap')"
           :view-class="ns.be('suggestion', 'list')"
@@ -90,6 +100,9 @@
             <li
               v-for="(item, index) in suggestions"
               :id="`${listboxId}-item-${index}`"
+              :ref="
+                (el) => (suggestionRefs[index] = el as HTMLLIElement | null)
+              "
               :key="index"
               :class="{ highlighted: highlightedIndex === index }"
               role="option"
@@ -112,12 +125,15 @@
   </el-tooltip>
 </template>
 
-<script lang="ts" setup>
+<script
+  lang="ts"
+  setup
+  generic="T extends AutocompleteDataItem = AutocompleteDataItem"
+>
 import {
   computed,
   mergeProps,
   onBeforeUnmount,
-  onMounted,
   ref,
   useAttrs as useRawAttrs,
 } from 'vue'
@@ -132,20 +148,22 @@ import {
   INPUT_EVENT,
   UPDATE_MODEL_EVENT,
 } from '@element-plus/constants'
-import ElInput, {
-  inputProps,
-  inputPropsDefaults,
-} from '@element-plus/components/input'
+import ElInput, { inputPropsDefaults } from '@element-plus/components/input'
 import ElScrollbar from '@element-plus/components/scrollbar'
 import ElTooltip from '@element-plus/components/tooltip'
 import ElIcon from '@element-plus/components/icon'
 import { useFormDisabled } from '@element-plus/components/form'
 import { autocompleteEmits } from './autocomplete'
 
-import type { AutocompleteData, AutocompleteProps } from './autocomplete'
-import type { StyleValue } from 'vue'
+import type {
+  AutocompleteData,
+  AutocompleteDataItem,
+  AutocompleteProps,
+} from './autocomplete'
+import type { Ref, StyleValue } from 'vue'
 import type { TooltipInstance } from '@element-plus/components/tooltip'
 import type { InputInstance } from '@element-plus/components/input'
+import type { ScrollbarInstance } from '@element-plus/components/scrollbar'
 
 const COMPONENT_NAME = 'ElAutocomplete'
 defineOptions({
@@ -153,7 +171,7 @@ defineOptions({
   inheritAttrs: false,
 })
 
-const props = withDefaults(defineProps<AutocompleteProps>(), {
+const props = withDefaults(defineProps<AutocompleteProps<T>>(), {
   ...inputPropsDefaults,
   valueKey: 'value',
   modelValue: '',
@@ -163,23 +181,30 @@ const props = withDefaults(defineProps<AutocompleteProps>(), {
   triggerOnFocus: true,
   loopNavigation: true,
   teleported: true,
+  showArrow: true,
+  popperClass: undefined,
+  popperStyle: undefined,
+  popperOptions: () => ({}),
 })
 const emit = defineEmits(autocompleteEmits)
-
-const passInputProps = computed(() => pick(props, Object.keys(inputProps)))
+const passInputProps = computed(() => {
+  const inputProps = ElInput.props ?? []
+  const keys = isArray(inputProps) ? inputProps : Object.keys(inputProps)
+  return pick(props, keys)
+})
 
 const rawAttrs = useRawAttrs()
 const disabled = useFormDisabled()
 const ns = useNamespace('autocomplete')
 
 const inputRef = ref<InputInstance>()
-const regionRef = ref<HTMLElement>()
+const scrollbarRef = ref<ScrollbarInstance>()
+const suggestionRefs = ref<(HTMLLIElement | null)[]>([])
 const popperRef = ref<TooltipInstance>()
 const listboxRef = ref<HTMLElement>()
 
-let readonly = false
 let ignoreFocusEvent = false
-const suggestions = ref<AutocompleteData>([])
+const suggestions = ref([]) as Ref<AutocompleteData<T>>
 const highlightedIndex = ref(-1)
 const dropdownWidth = ref('')
 const activated = ref(false)
@@ -218,7 +243,7 @@ const onHide = () => {
 const getData = async (queryString: string) => {
   if (suggestionDisabled.value) return
 
-  const cb = (suggestionList: AutocompleteData) => {
+  const cb = (suggestionList: AutocompleteData<T>) => {
     loading.value = false
     if (suggestionDisabled.value) return
 
@@ -239,8 +264,7 @@ const getData = async (queryString: string) => {
   }
 }
 
-const debounce = computed(() => props.debounce)
-const debouncedGetData = useDebounceFn(getData, debounce)
+const debouncedGetData = useDebounceFn(getData, () => props.debounce)
 
 const handleInput = (value: string) => {
   const valuePresented = !!value
@@ -279,7 +303,9 @@ const handleFocus = (evt: FocusEvent) => {
     activated.value = true
     emit('focus', evt)
     const queryString = props.modelValue ?? ''
-    if (props.triggerOnFocus && !readonly) {
+    if (props.triggerOnFocus && !props.readonly) {
+      suggestions.value = []
+      highlightedIndex.value = -1
       debouncedGetData(String(queryString))
     }
   } else {
@@ -348,7 +374,7 @@ const blur = () => {
   inputRef.value?.blur()
 }
 
-const handleSelect = async (item: any) => {
+const handleSelect = async (item: T) => {
   emit(INPUT_EVENT, item[props.valueKey])
   emit(UPDATE_MODEL_EVENT, item[props.valueKey])
   emit('select', item)
@@ -370,8 +396,8 @@ const highlight = (index: number) => {
   if (index >= suggestions.value.length) {
     index = props.loopNavigation ? 0 : suggestions.value.length - 1
   }
-  const [suggestion, suggestionList] = getSuggestionContext()
-  const highlightItem = suggestionList[index]
+  const suggestion = scrollbarRef.value!.wrapRef!
+  const highlightItem = suggestionRefs.value[index]!
   const scrollTop = suggestion.scrollTop
   const { offsetTop, scrollHeight } = highlightItem
 
@@ -382,25 +408,19 @@ const highlight = (index: number) => {
     suggestion.scrollTop = offsetTop
   }
   highlightedIndex.value = index
-  inputRef.value?.ref?.setAttribute(
-    'aria-activedescendant',
-    `${listboxId.value}-item-${highlightedIndex.value}`
-  )
-}
-const getSuggestionContext = () => {
-  const suggestion = regionRef.value!.querySelector(
-    `.${ns.be('suggestion', 'wrap')}`
-  )!
-  const suggestionList = suggestion.querySelectorAll<HTMLElement>(
-    `.${ns.be('suggestion', 'list')} li`
-  )
-  return [suggestion, suggestionList] as const
 }
 
-const stopHandle = onClickOutside(listboxRef, () => {
+const stopHandle = onClickOutside(listboxRef, (event: FocusEvent) => {
   // Prevent closing if focus is inside popper content
   if (popperRef.value?.isFocusInsideContent()) return
-  suggestionVisible.value && close()
+  const hadIgnoredFocus = ignoreFocusEvent
+  ignoreFocusEvent = false
+  if (!suggestionVisible.value) return
+  if (hadIgnoredFocus) {
+    handleBlur(new FocusEvent('blur', event))
+  } else {
+    close()
+  }
 })
 
 const handleKeydown = (e: KeyboardEvent | Event) => {
@@ -448,22 +468,6 @@ const handleKeydown = (e: KeyboardEvent | Event) => {
 
 onBeforeUnmount(() => {
   stopHandle?.()
-})
-
-onMounted(() => {
-  const inputElement = inputRef.value?.ref
-  if (!inputElement) return
-  ;[
-    { key: 'role', value: 'textbox' },
-    { key: 'aria-autocomplete', value: 'list' },
-    { key: 'aria-controls', value: listboxId.value },
-    {
-      key: 'aria-activedescendant',
-      value: `${listboxId.value}-item-${highlightedIndex.value}`,
-    },
-  ].forEach(({ key, value }) => inputElement.setAttribute(key, value))
-  // get readonly attr
-  readonly = inputElement.hasAttribute('readonly')
 })
 
 defineExpose({

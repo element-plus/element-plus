@@ -6,18 +6,13 @@ import type Watermark from './watermark.vue'
 export interface WatermarkFontType {
   color?: string
   fontSize?: number | string
-  fontWeight?: 'normal' | 'light' | 'weight' | number
+  fontWeight?: 'normal' | 'bold' | 'lighter' | 'bolder' | number
   fontStyle?: 'none' | 'normal' | 'italic' | 'oblique'
   fontFamily?: string
   fontGap?: number
   textAlign?: 'start' | 'end' | 'left' | 'right' | 'center'
   textBaseline?:
-    | 'top'
-    | 'hanging'
-    | 'middle'
-    | 'alphabetic'
-    | 'ideographic'
-    | 'bottom'
+    'top' | 'hanging' | 'middle' | 'alphabetic' | 'ideographic' | 'bottom'
 }
 
 export interface WatermarkProps {

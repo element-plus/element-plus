@@ -11,8 +11,8 @@ import {
 import { clamp, findLastIndex, get, isEqual, isNil } from 'lodash-unified'
 import { useDebounceFn, useResizeObserver } from '@vueuse/core'
 import {
+  NOOP,
   ValidateComponentsMap,
-  debugWarn,
   ensureArray,
   getEventCode,
   isArray,
@@ -49,7 +49,10 @@ import {
 
 import type { Component } from 'vue'
 import type { TooltipInstance } from '@element-plus/components/tooltip'
-import type { ScrollbarInstance } from '@element-plus/components/scrollbar'
+import type {
+  ScrollbarDirection,
+  ScrollbarInstance,
+} from '@element-plus/components/scrollbar'
 import type { SelectEmits, SelectProps } from './select'
 import type {
   OptionBasic,
@@ -71,7 +74,6 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
     cachedOptions: new Map(),
     optionValues: [], // sorted value of options
     selected: [],
-    selectionWidth: 0,
     collapseItemWidth: 0,
     selectedLabel: '',
     hoveringIndex: -1,
@@ -133,7 +135,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
       expanded.value = false
       states.menuVisibleOnFocus = false
       if (props.validateEvent) {
-        formItem?.validate?.('blur').catch((err) => debugWarn(err))
+        formItem?.validate?.('blur').catch(NOOP)
       }
     },
   })
@@ -253,7 +255,9 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
         (props.loading ||
           !isRemoteSearchEmpty.value ||
           (props.remote && !!slots.empty)) &&
-        (!debouncing.value || !isEmpty(states.previousQuery))
+        (!debouncing.value ||
+          !isEmpty(states.previousQuery) ||
+          states.options.size > 0)
       )
     },
     set(val: boolean) {
@@ -282,7 +286,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
   // We use a Vue custom event binding to only register the event on non-iOS devices
   // ref.: https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/HandlingEvents/HandlingEvents.html
   // Github Issue: https://github.com/vuejs/vue/issues/9859
-  const mouseEnterEventName = computed(() => (isIOS ? null : 'mouseenter'))
+  const mouseEnterEventName = isIOS ? null : 'mouseenter'
 
   watch(
     () => props.modelValue,
@@ -295,7 +299,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
       }
       setSelected()
       if (!isEqual(val, oldVal) && props.validateEvent) {
-        formItem?.validate('change').catch((err) => debugWarn(err))
+        formItem?.validate('change').catch(NOOP)
       }
     },
     {
@@ -429,9 +433,10 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
   const getOption = (value: OptionValue) => {
     let option
     const isObjectValue = isPlainObject(value)
+    const cachedOptions = cachedOptionsArray.value
 
-    for (let i = states.cachedOptions.size - 1; i >= 0; i--) {
-      const cachedOption = cachedOptionsArray.value[i]
+    for (let i = cachedOptions.length - 1; i >= 0; i--) {
+      const cachedOption = cachedOptions[i]
       const isEqualValue = isObjectValue
         ? get(cachedOption.value, props.valueKey) === get(value, props.valueKey)
         : cachedOption.value === value
@@ -450,7 +455,17 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
       }
     }
     if (option) return option
-    const label = isObjectValue ? value.label : (value ?? '')
+
+    const existingSelected = states.selected.find((item) =>
+      isObjectValue
+        ? get(item.value, props.valueKey) === get(value, props.valueKey)
+        : item.value === value
+    )
+    const label = isObjectValue
+      ? value.label
+      : existingSelected
+        ? existingSelected.currentLabel
+        : (value ?? '')
     const newOption = {
       index: -1,
       value,
@@ -469,12 +484,6 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
     } else {
       states.hoveringIndex = -1
     }
-  }
-
-  const resetSelectionWidth = () => {
-    states.selectionWidth = Number.parseFloat(
-      window.getComputedStyle(selectionRef.value!).width
-    )
   }
 
   const resetCollapseItemWidth = () => {
@@ -570,6 +579,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
   }
 
   const handleOptionSelect = (option: OptionPublicInstance) => {
+    if (selectDisabled.value) return
     if (props.multiple) {
       const value = ensureArray(props.modelValue ?? []).slice()
       const optionIndex = getValueIndex(value, option)
@@ -586,7 +596,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
       if (option.created) {
         handleQueryChange('')
       }
-      if (props.filterable && !props.reserveKeyword) {
+      if (props.filterable && (option.created || !props.reserveKeyword)) {
         states.inputValue = ''
       }
     } else {
@@ -613,9 +623,7 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
 
   const scrollToOption = (
     option:
-      | OptionPublicInstance
-      | OptionPublicInstance[]
-      | SelectStates['selected']
+      OptionPublicInstance | OptionPublicInstance[] | SelectStates['selected']
   ) => {
     const targetOption = isArray(option) ? option[option.length - 1] : option
     let target = null
@@ -881,26 +889,26 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
   // computed style
   const tagStyle = computed(() => {
     const gapWidth = getGapWidth()
-    const inputSlotWidth = props.filterable ? gapWidth + MINIMUM_INPUT_WIDTH : 0
-    const maxWidth =
+    const inputSlotWidth =
+      props.filterable && !selectDisabled.value
+        ? gapWidth + MINIMUM_INPUT_WIDTH
+        : 0
+    const collapseSlotWidth =
       collapseItemRef.value && props.maxCollapseTags === 1
-        ? states.selectionWidth -
-          states.collapseItemWidth -
-          gapWidth -
-          inputSlotWidth
-        : states.selectionWidth - inputSlotWidth
-    return { maxWidth: `${maxWidth}px` }
-  })
-
-  const collapseTagStyle = computed(() => {
-    return { maxWidth: `${states.selectionWidth}px` }
+        ? states.collapseItemWidth + gapWidth
+        : 0
+    const reservedWidth = inputSlotWidth + collapseSlotWidth
+    return { maxWidth: `calc(100% - ${reservedWidth}px)` }
   })
 
   const popupScroll = (data: { scrollTop: number; scrollLeft: number }) => {
     emit('popup-scroll', data)
   }
 
-  useResizeObserver(selectionRef, resetSelectionWidth)
+  const endReached = (direction: ScrollbarDirection) => {
+    emit('end-reached', direction)
+  }
+
   useResizeObserver(wrapperRef, updateTooltip)
   useResizeObserver(tagMenuRef, updateTagTooltip)
   useResizeObserver(collapseItemRef, resetCollapseItemWidth)
@@ -982,10 +990,10 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
     collapseTagList,
     popupScroll,
     getOption,
+    endReached,
 
     // computed style
     tagStyle,
-    collapseTagStyle,
 
     // DOM ref
     popperRef,

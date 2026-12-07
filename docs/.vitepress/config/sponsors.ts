@@ -18,12 +18,11 @@ export const rightBigLogoSponsors: Sponsor[] = []
 
 export const rightLogoSmallSponsors: Sponsor[] = [
   {
-    name: 'frsimple',
-    img: '/images/frsimple.png',
-    imgL: '/images/frsimple-l.png',
-    url: 'https://el.frsimple.com',
-    slogan: 'A simple and efficient front-end framework',
-    slogan_cn: '信创开发平台',
+    name: 'UnAIMyText',
+    img: '/images/unaimytext.png',
+    imgL: '/images/unaimytext-l.png',
+    url: 'https://unaimytext.com',
+    slogan: 'Humanize AI Text',
   },
   {
     name: 'bit',

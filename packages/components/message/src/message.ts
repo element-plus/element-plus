@@ -6,15 +6,15 @@ import {
   mutable,
 } from '@element-plus/utils'
 
-import type { AppContext, Component, ExtractPublicPropTypes, VNode } from 'vue'
-import type { Mutable } from '@element-plus/utils'
+import type { AppContext, ExtractPublicPropTypes, VNode } from 'vue'
+import type { ClassValue, IconPropType, Mutable } from '@element-plus/utils'
 import type MessageConstructor from './message.vue'
 
 export interface MessageProps {
   /**
    * @description custom class name for Message
    */
-  customClass?: string
+  customClass?: ClassValue
   /**
    * @description whether `message` is treated as HTML string
    */
@@ -26,7 +26,7 @@ export interface MessageProps {
   /**
    * @description custom icon component, overrides `type`
    */
-  icon?: string | Component
+  icon?: IconPropType
   /**
    * @description message dom id
    */
@@ -134,7 +134,7 @@ export const messageProps = buildProps({
    * @description custom class name for Message
    */
   customClass: {
-    type: String,
+    type: definePropType<ClassValue>([String, Array, Object, Boolean]),
     default: messageDefaults.customClass,
   },
   /**
@@ -242,6 +242,7 @@ export const messageProps = buildProps({
     default: messageDefaults.repeatNum,
   },
 } as const)
+
 /**
  * @deprecated Removed after 3.0.0, Use `MessageProps` instead.
  */
@@ -270,8 +271,7 @@ export type MessageParamsNormalized = Omit<MessageProps, 'id'> & {
 }
 export type MessageOptionsWithType = Omit<MessageOptions, 'type'>
 export type MessageParamsWithType =
-  | MessageOptionsWithType
-  | MessageOptions['message']
+  MessageOptionsWithType | MessageOptions['message']
 
 export interface MessageHandler {
   /**

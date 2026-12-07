@@ -28,6 +28,8 @@ export default {
       dateTablePrompt:
         'کلیلی ئاراستەکان بەکاربهێنەر بۆ هەڵبژاردنی ڕۆژی مانگەکە',
       monthTablePrompt: 'کلیلی ئاراستەکان بەکاربهێنەر بۆ هەڵبژاردنی مانگ',
+      quarterTablePrompt:
+        'کلیلی ئاراستەکان بەکاربهێنەر بۆ هەڵبژاردنی چارەکی ساڵ',
       yearTablePrompt: 'کلیلی ئاراستەکان بەکاربهێنەر بۆ هەڵبژاردنی ساڵ',
       selectedDate: 'بەرواری هەڵبژێردراو',
       selectDate: 'هەڵبژاردنی بەروار',
@@ -85,6 +87,9 @@ export default {
         nov: 'سەرماوەز',
         dec: 'بەفرانبار',
       },
+    },
+    input: {
+      characters: '{count} / {max} پیت',
     },
     inputNumber: {
       decrease: 'کەمکردنەوەی ژمارە',
@@ -193,6 +198,10 @@ export default {
       leftArrow: 'Carousel arrow left', // to be translated
       rightArrow: 'Carousel arrow right', // to be translated
       indicator: 'Carousel switch to index {index}', // to be translated
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

@@ -28,6 +28,7 @@ export default {
       dateTablePrompt:
         'Use the arrow keys and enter to select the day of the month', // to be translated
       monthTablePrompt: 'Use the arrow keys and enter to select the month', // to be translated
+      quarterTablePrompt: 'Use the arrow keys and enter to select the quarter', // to be translated
       yearTablePrompt: 'Use the arrow keys and enter to select the year', // to be translated
       selectedDate: 'Selected date', // to be translated
       selectDate: 'Datum wählen',
@@ -87,6 +88,9 @@ export default {
       },
       day: 'Tag',
       month: 'Monat',
+    },
+    input: {
+      characters: '{count} / {max} Zeichen',
     },
     inputNumber: {
       decrease: 'decrease number', // to be translated
@@ -195,6 +199,10 @@ export default {
       leftArrow: 'Karussell-Pfeil links',
       rightArrow: 'Karussell-Pfeil rechts',
       indicator: 'Karussell zu Index {index} wechseln',
+    },
+    inputOTP: {
+      groupLabel: 'OTP Input', // to be translated
+      defaultLabel: 'Please enter OTP character {index}', // to be translated
     },
   },
 }

@@ -318,6 +318,34 @@ describe('Dialog.vue', () => {
       expect(dialog.vm.visible).toBe(true)
       expect(onClick).toHaveBeenCalled()
     })
+
+    test('should bring the clicked penetrable dialog to front', async () => {
+      const wrapper = mount(() => (
+        <>
+          <Dialog modelValue={true} modal={false} modalPenetrable={true}>
+            first dialog
+          </Dialog>
+          <Dialog modelValue={true} modal={false} modalPenetrable={true}>
+            second dialog
+          </Dialog>
+        </>
+      ))
+      await nextTick()
+      await rAF()
+      await nextTick()
+
+      const overlays = wrapper.findAll('.el-modal-dialog')
+      const dialogs = wrapper.findAll('.el-dialog')
+      expect(overlays).toHaveLength(2)
+      expect(dialogs).toHaveLength(2)
+
+      const getZIndex = (index: number) =>
+        Number((overlays[index].element as HTMLElement).style.zIndex)
+      expect(getZIndex(1)).toBeGreaterThan(getZIndex(0))
+      await dialogs[0].trigger('mousedown')
+      await nextTick()
+      expect(getZIndex(0)).toBeGreaterThan(getZIndex(1))
+    })
   })
 
   describe('life cycles', () => {
@@ -508,6 +536,31 @@ describe('Dialog.vue', () => {
       expect(dialog.attributes()['aria-describedby']).toBe(
         dialogBody.attributes().id
       )
+    })
+
+    test('missing title without a header slot should not reference a missing label', async () => {
+      const wrapper = mount(<Dialog modelValue={true}>{AXIOM}</Dialog>)
+      await nextTick()
+      const dialog = wrapper.find('[role="dialog"]')
+      expect(dialog.attributes()['aria-label']).toBeFalsy()
+      expect(dialog.attributes()['aria-labelledby']).toBeFalsy()
+    })
+
+    test('a title slot should not reference a missing label', async () => {
+      const wrapper = mount(
+        <Dialog
+          modelValue={true}
+          v-slots={{
+            header: () => <h5 />,
+            title: () => <span>Title</span>,
+          }}
+        >
+          {AXIOM}
+        </Dialog>
+      )
+      await nextTick()
+      const dialog = wrapper.find('[role="dialog"]')
+      expect(dialog.attributes()['aria-labelledby']).toBeFalsy()
     })
   })
 

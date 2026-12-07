@@ -1,5 +1,5 @@
 <template>
-  <el-teleport to="body" :disabled="!teleported">
+  <teleport to="body" :disabled="!teleported">
     <transition name="viewer-fade" appear>
       <div
         ref="wrapper"
@@ -95,19 +95,32 @@
               :key="currentImg"
               :src="currentImg"
               :style="imgStyle"
-              :class="ns.e('img')"
+              :class="[
+                ns.e('img'),
+                ns.is('loading', loading && !!$slots['viewer-placeholder']),
+              ]"
               :crossorigin="crossorigin"
               @load="handleImgLoad"
               @error="handleImgError"
               @mousedown="handleMouseDown"
               @touchstart="handleTouchStart"
             />
+            <div
+              v-if="loading && $slots['viewer-placeholder']"
+              :class="ns.e('placeholder')"
+            >
+              <slot
+                name="viewer-placeholder"
+                :active-index="activeIndex"
+                :src="currentImg"
+              />
+            </div>
           </div>
           <slot />
         </el-focus-trap>
       </div>
     </transition>
-  </el-teleport>
+  </teleport>
 </template>
 
 <script lang="ts" setup>
@@ -132,7 +145,6 @@ import {
 import { EVENT_CODE } from '@element-plus/constants'
 import { getEventCode, keysOf } from '@element-plus/utils'
 import ElFocusTrap from '@element-plus/components/focus-trap'
-import ElTeleport from '@element-plus/components/teleport'
 import ElIcon from '@element-plus/components/icon'
 import {
   ArrowLeft,
