@@ -1521,6 +1521,7 @@ $form: map.merge(
   (
     'label-font-size': getCssVar('font-size-base'),
     'inline-content-width': 220px,
+    'error-text-color': #dc2626,
   ),
   $form
 );

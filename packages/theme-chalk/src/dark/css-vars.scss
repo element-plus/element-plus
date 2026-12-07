@@ -33,6 +33,10 @@
     @include set-component-css-var('button', $button);
   }
 
+  @include b(form) {
+    @include set-component-css-var('form', $form);
+  }
+
   @include b(card) {
     @include set-component-css-var('card', $card);
     @include set-css-var-value(

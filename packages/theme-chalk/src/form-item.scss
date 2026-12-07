@@ -159,7 +159,7 @@ $form-item-label-top-margin-bottom: map.merge(
   }
 
   @include e(error) {
-    color: getCssVar('color-danger');
+    color: getCssVar('form', 'error-text-color');
     font-size: 12px;
     line-height: 1;
     padding-top: #{map.get($form-item-error-padding-top, 'default')};

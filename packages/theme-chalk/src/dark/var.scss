@@ -193,6 +193,16 @@ $button: map.merge(
   $button
 );
 
+// Form
+// css3 var in packages/theme-chalk/src/form.scss
+$form: () !default;
+$form: map.merge(
+  (
+    'error-text-color': #f56c6c,
+  ),
+  $form
+);
+
 // card
 $card: () !default;
 $card: map.merge(
