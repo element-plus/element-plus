@@ -73,17 +73,17 @@ qr-code/colors
 
 ### Attributes
 
-| Name                 | Description                                                                     | Type                                                     | Default                 |
-| -------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------- |
-| value ^(required)    | Text or URL to encode                                                           | ^[string]                                                | —                       |
-| size                 | Width and height in pixels, including the white margin                          | ^[number]                                                | `160`                   |
-| icon ^(2.14.10)      | URL of the image displayed in the center                                        | ^[string]                                                | —                       |
-| icon-size ^(2.14.10) | Width and height of the center image in pixels                                  | ^[number]                                                | `40`                    |
-| color ^(2.14.10)     | Foreground CSS color of the QR code                                             | ^[string]                                                | `#000`                  |
-| bg-color ^(2.14.10)  | Background CSS color of the QR code                                             | ^[string]                                                | `#fff`                  |
-| error-level          | Error correction level, from lowest (`L`) to highest (`H`)                      | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'`                        | `'M'`                   |
-| status               | Display state controlled by the application. `loading` and `scanned` ^(2.14.10) | ^[enum]`'active' \| 'expired' \| 'loading' \| 'scanned'` | `'active'`              |
-| aria-label ^(a11y)   | Accessible name for the QR code image                                           | ^[string]                                                | Localized QR code label |
+| Name               | Description                                                | Type                                                     | Default                 |
+| ------------------ | ---------------------------------------------------------- | -------------------------------------------------------- | ----------------------- |
+| value ^(required)  | Text or URL to encode                                      | ^[string]                                                | —                       |
+| size               | Width and height in pixels, including the white margin     | ^[number]                                                | `160`                   |
+| icon               | URL of the image displayed in the center                   | ^[string]                                                | —                       |
+| icon-size          | Width and height of the center image in pixels             | ^[number]                                                | `40`                    |
+| color              | Foreground CSS color of the QR code                        | ^[string]                                                | `#000`                  |
+| bg-color           | Background CSS color of the QR code                        | ^[string]                                                | `#fff`                  |
+| error-level        | Error correction level, from lowest (`L`) to highest (`H`) | ^[enum]`'L' \| 'M' \| 'Q' \| 'H'`                        | `'M'`                   |
+| status             | Display state controlled by the application                | ^[enum]`'active' \| 'expired' \| 'loading' \| 'scanned'` | `'active'`              |
+| aria-label ^(a11y) | Accessible name for the QR code image                      | ^[string]                                                | Localized QR code label |
 
 ### Events
 
