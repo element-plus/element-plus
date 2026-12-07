@@ -39,19 +39,15 @@
       shape-rendering="crispEdges"
     >
       <rect width="100%" height="100%" :fill="bgColor" />
-      <path :d="qrCode.path" :fill="color" />
+      <path :d="modulePaths.foreground" :fill="color" />
       <g
         v-if="isMounted && iconLayout"
         :visibility="iconLoaded ? undefined : 'hidden'"
         aria-hidden="true"
       >
-        <rect
-          :x="iconLayout.start"
-          :y="iconLayout.start"
-          :width="iconLayout.backgroundSize"
-          :height="iconLayout.backgroundSize"
-          :fill="bgColor"
-        />
+        <clipPath v-if="modulePaths.iconClip !== undefined" :id="clipId">
+          <path :d="modulePaths.iconClip" />
+        </clipPath>
         <image
           :key="icon"
           :href="icon"
@@ -59,18 +55,11 @@
           :y="iconLayout.offset"
           :width="iconLayout.size"
           :height="iconLayout.size"
+          :clip-path="
+            modulePaths.iconClip !== undefined ? `url(#${clipId})` : undefined
+          "
           @load="updateIconLoaded"
           @error="updateIconLoaded"
-        />
-        <path
-          v-if="iconLayout.lightPath"
-          :d="iconLayout.lightPath"
-          :fill="bgColor"
-        />
-        <path
-          v-if="iconLayout.darkPath"
-          :d="iconLayout.darkPath"
-          :fill="color"
         />
       </g>
     </svg>
@@ -83,7 +72,7 @@ import { useMounted } from '@vueuse/core'
 import { QrCodeDataType, encode } from 'uqr'
 import { ElButton } from '@element-plus/components/button'
 import { ElIcon } from '@element-plus/components/icon'
-import { useLocale, useNamespace } from '@element-plus/hooks'
+import { useId, useLocale, useNamespace } from '@element-plus/hooks'
 import { CircleCheckFilled, Loading } from '@element-plus/icons-vue'
 import English from '@element-plus/locale/lang/en'
 import { debugWarn } from '@element-plus/utils'
@@ -98,6 +87,7 @@ const emit = defineEmits(qrCodeEmits)
 
 const ns = useNamespace('qr-code')
 const { t } = useLocale()
+const clipId = useId()
 const quietZone = 4
 
 const translate = (key: keyof typeof English.el.qrcode) => {
@@ -110,19 +100,10 @@ const qrCode = computed(() => {
   if (!props.value) return undefined
 
   try {
-    const { data, size, types } = encode(props.value, {
+    return encode(props.value, {
       ecc: props.errorLevel,
       border: quietZone,
     })
-    const modules: string[] = []
-
-    data.forEach((row, y) => {
-      row.forEach((dark, x) => {
-        if (dark) modules.push(`M${x} ${y}h1v1h-1z`)
-      })
-    })
-
-    return { size, data, types, path: modules.join('') }
   } catch {
     debugWarn('ElQrCode', 'The value could not be encoded as a QR code.')
     return undefined
@@ -142,7 +123,7 @@ const updateIconLoaded = (event: Event) => {
 const iconLayout = computed(() => {
   if (!props.icon || !qrCode.value) return undefined
 
-  const { data, size, types } = qrCode.value
+  const { size } = qrCode.value
   const maxIconRatio = { L: 0.15, M: 0.2, Q: 0.25, H: 0.3 }[props.errorLevel]
   const backingLimit = Math.floor((size - quietZone * 2) * maxIconRatio)
   // The QR matrix has an odd width, so a centered, module-aligned backing must too.
@@ -156,27 +137,39 @@ const iconLayout = computed(() => {
 
   const offset = (size - iconSize) / 2
   const start = Math.floor(offset)
-  const end = size - start
-  const lightModules: string[] = []
-  const darkModules: string[] = []
+  return { size: iconSize, offset, start, end: size - start }
+})
 
-  // Keep positioning, timing and alignment patterns visible over the icon.
-  for (let y = start; y < end; y++) {
-    for (let x = start; x < end; x++) {
-      if (types[y][x] !== QrCodeDataType.Data) {
-        const modules = data[y][x] ? darkModules : lightModules
-        modules.push(`M${x} ${y}h1v1h-1z`)
+const modulePaths = computed(() => {
+  const qr = qrCode.value
+  const icon = iconLoaded.value ? iconLayout.value : undefined
+  const foreground: string[] = []
+  const iconCells: string[] = []
+  let overlapsPattern = false
+
+  qr?.data.forEach((row, y) => {
+    row.forEach((dark, x) => {
+      if (
+        icon &&
+        x >= icon.start &&
+        x < icon.end &&
+        y >= icon.start &&
+        y < icon.end
+      ) {
+        if (qr.types[y][x] === QrCodeDataType.Data) {
+          iconCells.push(`M${x} ${y}h1v1h-1z`)
+          return
+        }
+        // Clip the icon around function patterns so their light and dark cells stay intact.
+        overlapsPattern = true
       }
-    }
-  }
+      if (dark) foreground.push(`M${x} ${y}h1v1h-1z`)
+    })
+  })
 
   return {
-    size: iconSize,
-    offset,
-    start,
-    backgroundSize: end - start,
-    lightPath: lightModules.join(''),
-    darkPath: darkModules.join(''),
+    foreground: foreground.join(''),
+    iconClip: overlapsPattern ? iconCells.join('') : undefined,
   }
 })
 

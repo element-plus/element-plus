@@ -107,7 +107,7 @@ describe('QRCode', () => {
   })
 
   it.each([url, 'Hello'])(
-    'limits the whole-module icon backing at 48px for %s',
+    'clears only the modules covered by the size-limited icon at 48px for %s',
     async (value) => {
       const wrapper = mount(ElQrCode, {
         props: { value, size: 48, icon: '/icon.png' },
@@ -117,67 +117,86 @@ describe('QRCode', () => {
       const svg = wrapper.get('svg[role="img"]')
       const modules = Number(svg.attributes('viewBox')?.split(' ')[2])
       const image = svg.get('image')
-      await image.trigger('load')
-
-      const backing = svg.get('g > rect')
-      const backingWidth = Number(backing.attributes('width'))
-      const backingStart = Number(backing.attributes('x'))
-
-      expect(svg.get('g').attributes('visibility')).toBeUndefined()
+      const backingStart = Math.floor(Number(image.attributes('x')))
+      const backingEnd = Math.ceil(
+        Number(image.attributes('x')) + Number(image.attributes('width'))
+      )
+      const backingWidth = backingEnd - backingStart
       expect(backingWidth).toBeGreaterThan(0)
       expect(backingWidth).toBeLessThanOrEqual((modules - 8) * 0.2)
       expect(backingWidth % 2).toBe(1)
       expect(backingStart + backingWidth / 2).toBe(modules / 2)
-      expect(Number(image.attributes('width'))).toBeLessThanOrEqual(
-        backingWidth
-      )
+
+      const foreground = wrapper.get('svg > path')
+      const fullPath = foreground.attributes('d')!
+      let expectedPath = fullPath
+      for (let y = backingStart; y < backingEnd; y++) {
+        for (let x = backingStart; x < backingEnd; x++) {
+          expectedPath = expectedPath.replace(`M${x} ${y}h1v1h-1z`, '')
+        }
+      }
+      await image.trigger('load')
+      expect(expectedPath).not.toBe(fullPath)
+      expect(foreground.attributes('d')).toBe(expectedPath)
     }
   )
 
   it('keeps the central alignment pattern visible over a loaded icon', async () => {
     // This payload produces a version 8 QR code at level H.
     const value = `https://example.com/${'a'.repeat(56)}`
+    const bgColor = 'rgba(255, 160, 0, 0.4)'
     const wrapper = mount(ElQrCode, {
-      props: { value, size: 228, errorLevel: 'H', icon: '/icon.png' },
+      props: { value, size: 228, errorLevel: 'H', icon: '/icon.png', bgColor },
     })
     await wrapper.vm.$nextTick()
 
     const svg = wrapper.get('svg[role="img"]')
     expect(svg.attributes('viewBox')).toBe('0 0 57 57')
     const overlay = svg.get('g')
-    await overlay.get('image').trigger('load')
+    const image = overlay.get('image')
+    await image.trigger('load')
     expect(overlay.attributes('visibility')).toBeUndefined()
 
-    const dark = overlay.get('image ~ path[fill="#000"]').attributes('d')!
-    const light = overlay.get('image ~ path[fill="#fff"]').attributes('d')!
+    const background = svg.findAll(`[fill="${bgColor}"]`)
+    expect(background).toHaveLength(1)
+    expect(background[0].element).toBe(wrapper.get('svg > rect').element)
+    const clip = svg.get('clipPath')
+    expect(image.attributes('clip-path')).toBe(`url(#${clip.attributes('id')})`)
+    const iconCells = clip.get('path').attributes('d')!
+    expect(iconCells).toContain('M25 25h1v1h-1z')
+    const dark = wrapper.get('svg > path').attributes('d')!
     const pattern = ['11111', '10001', '10101', '10001', '11111']
     // With the quiet zone included, the central 5×5 pattern starts at (26, 26).
     pattern.forEach((row, y) => {
       Array.from(row).forEach((bit, x) => {
         const cell = `M${26 + x} ${26 + y}h1v1h-1z`
         expect(dark.includes(cell)).toBe(bit === '1')
-        expect(light.includes(cell)).toBe(bit === '0')
+        expect(iconCells).not.toContain(cell)
       })
     })
   })
 
   it('preserves the QR modules while an icon loads or fails', async () => {
     const wrapper = mount(ElQrCode, {
-      props: { value: url, icon: '/icon.png' },
+      props: { value: url },
     })
-    await wrapper.vm.$nextTick()
-    const originalPath = wrapper.get('svg > path').attributes('d')
+    const foreground = wrapper.get('svg > path')
+    const originalPath = foreground.attributes('d')
+    await wrapper.setProps({ icon: '/icon.png' })
     const overlay = wrapper.get('svg > g')
     expect(overlay.attributes('visibility')).toBe('hidden')
+    expect(foreground.attributes('d')).toBe(originalPath)
 
     await overlay.get('image').trigger('load')
     expect(overlay.attributes('visibility')).toBeUndefined()
+    expect(foreground.attributes('d')).not.toBe(originalPath)
 
     await wrapper.setProps({ icon: '/missing.png' })
     expect(overlay.attributes('visibility')).toBe('hidden')
+    expect(foreground.attributes('d')).toBe(originalPath)
     await overlay.get('image').trigger('error')
     expect(overlay.attributes('visibility')).toBe('hidden')
-    expect(wrapper.get('svg > path').attributes('d')).toBe(originalPath)
+    expect(foreground.attributes('d')).toBe(originalPath)
   })
 
   it('emits a refresh request and waits for the parent to reactivate it', async () => {
