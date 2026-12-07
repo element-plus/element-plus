@@ -1,7 +1,7 @@
 import { createSSRApp, h, resolveComponent } from 'vue'
 import { renderToString } from '@vue/server-renderer'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { ElConfigProvider } from '@element-plus/components/config-provider'
 import Chinese from '@element-plus/locale/lang/zh-cn'
 import ElementPlus, { ElQrCode } from '../../../element-plus/index'
@@ -218,6 +218,60 @@ describe('QRCode', () => {
     await wrapper.setProps({ status: 'active', value: `${url}?code=fresh` })
     expect(wrapper.find('button').exists()).toBe(false)
     expect(wrapper.get('svg path').attributes('d')).toBeTruthy()
+  })
+
+  describe('refresh focus', () => {
+    function mountExpiredCode() {
+      const host = document.body.appendChild(document.createElement('div'))
+      const outside = host.appendChild(document.createElement('button'))
+      const wrapper = mount(ElQrCode, {
+        attachTo: host,
+        props: { value: url, status: 'expired' },
+      })
+      onTestFinished(() => {
+        wrapper.unmount()
+        host.remove()
+      })
+      return { wrapper, refresh: wrapper.get('button'), outside }
+    }
+
+    it.each(['loading', 'active'] as const)(
+      'moves focus from Refresh to the QR code when it becomes %s',
+      async (status) => {
+        const { wrapper, refresh } = mountExpiredCode()
+        refresh.element.focus()
+        await refresh.trigger('click')
+        expect(document.activeElement).toBe(refresh.element)
+
+        await wrapper.setProps({ status })
+        expect(document.activeElement).toBe(wrapper.element)
+        expect(wrapper.element.tabIndex).toBe(-1)
+      }
+    )
+
+    it('preserves focus moved outside while waiting for a refresh', async () => {
+      const { wrapper, refresh, outside } = mountExpiredCode()
+      refresh.element.focus()
+      await refresh.trigger('click')
+      outside.focus()
+      await wrapper.setProps({ status: 'active' })
+      expect(document.activeElement).toBe(outside)
+    })
+
+    it('preserves outside focus when Refresh is clicked programmatically', async () => {
+      const { wrapper, refresh, outside } = mountExpiredCode()
+      outside.focus()
+      await refresh.trigger('click')
+      await wrapper.setProps({ status: 'active' })
+      expect(document.activeElement).toBe(outside)
+    })
+
+    it('leaves focus alone when the status changes without a refresh', async () => {
+      const { wrapper, refresh } = mountExpiredCode()
+      refresh.element.focus()
+      await wrapper.setProps({ status: 'loading' })
+      expect(document.activeElement).not.toBe(wrapper.element)
+    })
   })
 
   it('keeps the live region mounted across status changes', async () => {

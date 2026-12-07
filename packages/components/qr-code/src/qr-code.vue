@@ -1,5 +1,12 @@
 <template>
-  <div :class="ns.b()" :style="{ width: `${size}px`, height: `${size}px` }">
+  <div
+    ref="rootRef"
+    :class="ns.b()"
+    :style="{ width: `${size}px`, height: `${size}px` }"
+    role="group"
+    :aria-label="label"
+    tabindex="-1"
+  >
     <div :class="[ns.e('status'), ns.is('active', status === 'active')]">
       <el-icon
         v-if="status === 'loading'"
@@ -25,7 +32,7 @@
         link
         type="primary"
         size="small"
-        @click="emit('refresh')"
+        @click="handleRefresh"
       >
         {{ translate('refresh') }}
       </el-button>
@@ -34,7 +41,7 @@
       v-if="status === 'active' && qrCode"
       :class="ns.e('image')"
       :viewBox="`0 0 ${qrCode.size} ${qrCode.size}`"
-      :aria-label="ariaLabel || translate('label')"
+      :aria-label="label"
       role="img"
       shape-rendering="crispEdges"
     >
@@ -95,6 +102,27 @@ const translate = (key: keyof typeof English.el.qrcode) => {
   const message = t(path)
   return message === path ? English.el.qrcode[key] : message
 }
+
+const label = computed(() => props.ariaLabel || translate('label'))
+const rootRef = ref<HTMLElement>()
+let refreshTrigger: HTMLButtonElement | undefined
+
+const handleRefresh = (event: MouseEvent) => {
+  const button = event.currentTarget as HTMLButtonElement
+  refreshTrigger = button.matches(':focus') ? button : undefined
+  emit('refresh')
+}
+
+watch(
+  () => props.status,
+  () => {
+    // Transfer focus before Vue removes the button, if the user is still on it.
+    if (refreshTrigger?.matches(':focus')) {
+      rootRef.value?.focus({ preventScroll: true })
+    }
+    refreshTrigger = undefined
+  }
+)
 
 const qrCode = computed(() => {
   if (!props.value) return undefined
