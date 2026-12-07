@@ -21,6 +21,6 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-const color = ref<string | null>('#17365d')
-const bgColor = ref<string | null>('#fff4d8')
+const color = ref<string | null>('#409eff')
+const bgColor = ref<string | null>('#ffffff')
 </script>
