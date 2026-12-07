@@ -88,7 +88,7 @@
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "jsdom": "16.4.0",
-    "lint-staged": "17.6.3",
+    "lint-staged": "17.7.0",
     "prettier": "catalog:",
     "puppeteer": "^25.9.0",
     "resize-observer-polyfill": "^1.5.1",
