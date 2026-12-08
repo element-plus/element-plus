@@ -43,7 +43,7 @@ speed-dial/custom
 | actions               | Actions to display, in order from the trigger (required). An empty array disables the trigger | ^[array]`SpeedDialAction[]`                  | —       |
 | aria-label ^(a11y)    | Accessible name for the trigger and menu (required)                                           | ^[string]                                    | —       |
 | model-value / v-model | Whether the menu is expanded                                                                  | ^[boolean]                                   | false   |
-| trigger ^(2.14.10)    | Pointer interaction that opens the menu                                                       | ^[enum]`'hover' \| 'click'`                  | hover   |
+| trigger               | Pointer interaction that opens the menu                                                       | ^[enum]`'hover' \| 'click'`                  | hover   |
 | direction             | Direction in which the actions expand                                                         | ^[enum]`'up' \| 'down' \| 'left' \| 'right'` | up      |
 | disabled              | Whether to disable the trigger                                                                | ^[boolean]                                   | false   |
 
