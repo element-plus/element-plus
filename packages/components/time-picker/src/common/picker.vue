@@ -499,6 +499,9 @@ const onClear = (event?: MouseEvent) => {
     if (pickerOptions.value.handleClear && isPanelMounted.value) {
       pickerOptions.value.handleClear()
     } else {
+      // The panel used to reset `userInput` through `pick`; without it the text
+      // of a rejected edit would stay in the input after clearing.
+      userInput.value = null
       emitInput(emptyValues.valueOnClear.value)
     }
     emitChange(emptyValues.valueOnClear.value, true)

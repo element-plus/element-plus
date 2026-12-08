@@ -842,6 +842,39 @@ describe('DatePicker', () => {
       expect((wrapper.vm as any).value).toBeNull()
     })
 
+    it('drops the text of a rejected edit when clearing a destroyed panel', async () => {
+      process.env.RUN_TEST_WITH_PERSISTENT = 'true'
+      const wrapper = _mount(
+        `<el-date-picker
+          type="daterange"
+          :automatic-dropdown="false"
+          :persistent="false"
+          v-model="value"
+        />`,
+        () => ({ value: ['2022-01-01', '2022-12-31'] })
+      )
+      await nextTick()
+
+      // Typing rejected text leaves it in the input (`userInput`), the model keeps
+      // its previous value.
+      const [startInput] = wrapper.findAll('input')
+      ;(startInput.element as HTMLInputElement).value = 'not a date'
+      await startInput.trigger('input')
+      await nextTick()
+      await startInput.trigger('change')
+      await nextTick()
+      expect((startInput.element as HTMLInputElement).value).toBe('not a date')
+
+      await wrapper.find('.el-date-editor').trigger('mouseenter')
+      const clearIcon = wrapper.find('.el-range__close-icon')
+      await clearIcon.trigger('mousedown')
+      await clearIcon.trigger('click')
+      await nextTick()
+
+      expect((wrapper.vm as any).value).toBeNull()
+      expect((startInput.element as HTMLInputElement).value).toBe('')
+    })
+
     it('commits a typed range value before the panel is ever opened', async () => {
       process.env.RUN_TEST_WITH_PERSISTENT = 'true'
       const wrapper = _mount(
