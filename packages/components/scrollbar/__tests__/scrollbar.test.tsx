@@ -391,4 +391,96 @@ describe('ScrollBar', () => {
     offsetWidthRestore()
     scrollWidthRestore()
   })
+
+  describe.each(['ltr', 'rtl'] as const)('horizontal drag in %s', (dir) => {
+    const isRtl = dir === 'rtl'
+    // bar: 0px-200px, thumb: 80px, content: 500px, so the thumb moves
+    // 120px for 300px of scroll
+    const mountHorizontal = () => {
+      // jsdom does not inherit `direction`; set it on the wrap, where thumb.vue reads it
+      const wrapper = mount(
+        () => (
+          <Scrollbar
+            style="height: 100px; width: 204px;"
+            wrapStyle={`direction: ${dir};`}
+            always
+          >
+            <div style="height: 100px; width: 500px;"></div>
+          </Scrollbar>
+        ),
+        { attachTo: document.body }
+      )
+      const wrap = wrapper.find('.el-scrollbar__wrap').element as HTMLElement
+      const bar = wrapper.find('.el-scrollbar__bar.is-horizontal')
+        .element as HTMLElement
+      const thumb = bar.firstElementChild as HTMLElement
+      const scrollLeft = vi.fn()
+      Object.defineProperty(wrap, 'scrollLeft', {
+        configurable: true,
+        get: () => 0,
+        set: scrollLeft,
+      })
+      const rect = (left: number, width: number) =>
+        ({
+          left,
+          right: left + width,
+          top: 0,
+          bottom: 6,
+          width,
+          height: 6,
+          x: left,
+          y: 0,
+        }) as DOMRect
+      const restores = [
+        defineGetter(wrap, 'offsetWidth', 204),
+        defineGetter(wrap, 'scrollWidth', 500),
+        defineGetter(bar, 'offsetWidth', 200),
+        defineGetter(thumb, 'offsetWidth', 80),
+      ]
+      bar.getBoundingClientRect = () => rect(0, 200)
+      // at scrollLeft 0 the thumb sits at the start edge
+      thumb.getBoundingClientRect = () => rect(isRtl ? 120 : 0, 80)
+      return {
+        wrapper,
+        bar,
+        thumb,
+        scrollLeft,
+        restore: () => {
+          restores.forEach((restore) => restore())
+          wrapper.unmount()
+        },
+      }
+    }
+
+    test('dragging the thumb scrolls toward the end', async () => {
+      const { thumb, scrollLeft, restore } = mountHorizontal()
+      await nextTick()
+      // grab the middle of the thumb, then move it 100px toward the end
+      const start = isRtl ? 160 : 40
+      thumb.dispatchEvent(
+        new MouseEvent('mousedown', { clientX: start, bubbles: true })
+      )
+      document.dispatchEvent(
+        new MouseEvent('mousemove', {
+          clientX: isRtl ? start - 100 : start + 100,
+        })
+      )
+      document.dispatchEvent(new MouseEvent('mouseup'))
+      expect(scrollLeft).toHaveBeenLastCalledWith(isRtl ? -250 : 250)
+      restore()
+    })
+
+    test('clicking the track scrolls toward the clicked point', async () => {
+      const { bar, scrollLeft, restore } = mountHorizontal()
+      await nextTick()
+      bar.dispatchEvent(
+        new MouseEvent('mousedown', {
+          clientX: isRtl ? 20 : 180,
+          bubbles: true,
+        })
+      )
+      expect(scrollLeft).toHaveBeenLastCalledWith(isRtl ? -350 : 350)
+      restore()
+    })
+  })
 })

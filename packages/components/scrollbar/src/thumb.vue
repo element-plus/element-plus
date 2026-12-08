@@ -21,7 +21,7 @@
 import { computed, inject, onBeforeUnmount, ref, toRef } from 'vue'
 import { platform } from '@floating-ui/dom'
 import { useEventListener } from '@vueuse/core'
-import { isClient, throwError } from '@element-plus/utils'
+import { getStyle, isClient, throwError } from '@element-plus/utils'
 import { useNamespace } from '@element-plus/hooks'
 import { scrollbarContextKey } from './constants'
 import { BAR_MAP, renderThumbStyle } from './util'
@@ -45,6 +45,7 @@ const visible = ref(false)
 
 let cursorDown = false
 let cursorLeave = false
+let isRtl = false
 let baseScrollHeight = 0
 let baseScrollWidth = 0
 let originalOnSelectStart:
@@ -73,6 +74,22 @@ const offsetRatio = computed(
     thumb.value![bar.value.offset]
 )
 
+// In RTL the horizontal scroll starts at the right edge and scrollLeft goes
+// from 0 down to a negative value
+const getIsRtl = () =>
+  !props.vertical &&
+  !!scrollbar.wrapElement &&
+  getStyle(scrollbar.wrapElement, 'direction') === 'rtl'
+
+// distance from the edge where scrolling starts to `client`
+// `isRtl` is set by startDrag / clickTrackHandler before use
+const getOffsetFromStart = (rect: DOMRect, client: number) =>
+  isRtl ? rect.right - client : client - rect[bar.value.direction]
+
+const setScroll = (value: number) => {
+  scrollbar.wrapElement![bar.value.scroll] = isRtl ? -value : value
+}
+
 const getScale = () => {
   const { x, y } = platform.getScale(instance.value!) as Coords
   return props.vertical ? y : x
@@ -90,31 +107,36 @@ const clickThumbHandler = (e: MouseEvent) => {
   if (!el) return
   thumbState.value[bar.value.axis] =
     el[bar.value.offset] -
-    (e[bar.value.client] - el.getBoundingClientRect()[bar.value.direction]) /
+    getOffsetFromStart(el.getBoundingClientRect(), e[bar.value.client]) /
       getScale()
 }
 
 const clickTrackHandler = (e: MouseEvent) => {
   if (!thumb.value || !instance.value || !scrollbar.wrapElement) return
 
+  isRtl = getIsRtl()
   const offset =
     Math.abs(
-      (e.target as HTMLElement).getBoundingClientRect()[bar.value.direction] -
+      getOffsetFromStart(
+        (e.target as HTMLElement).getBoundingClientRect(),
         e[bar.value.client]
+      )
     ) / getScale()
   const thumbHalf = thumb.value[bar.value.offset] / 2
   const thumbPositionPercentage =
     ((offset - thumbHalf) * 100 * offsetRatio.value) /
     instance.value[bar.value.offset]
 
-  scrollbar.wrapElement[bar.value.scroll] =
+  setScroll(
     (thumbPositionPercentage * scrollbar.wrapElement[bar.value.scrollSize]) /
-    100
+      100
+  )
 }
 
 const startDrag = (e: MouseEvent) => {
   e.stopImmediatePropagation()
   cursorDown = true
+  isRtl = getIsRtl()
   baseScrollHeight = scrollbar.wrapElement!.scrollHeight
   baseScrollWidth = scrollbar.wrapElement!.scrollWidth
   document.addEventListener('mousemove', mouseMoveDocumentHandler)
@@ -131,20 +153,19 @@ const mouseMoveDocumentHandler = (e: MouseEvent) => {
   if (!prevPage) return
 
   const offset =
-    (e[bar.value.client] -
-      instance.value.getBoundingClientRect()[bar.value.direction]) /
-    getScale()
+    getOffsetFromStart(
+      instance.value.getBoundingClientRect(),
+      e[bar.value.client]
+    ) / getScale()
   const thumbClickPosition = thumb.value[bar.value.offset] - prevPage
   const thumbPositionPercentage =
     ((offset - thumbClickPosition) * 100 * offsetRatio.value) /
     instance.value[bar.value.offset]
 
   if (bar.value.scroll === 'scrollLeft') {
-    scrollbar.wrapElement![bar.value.scroll] =
-      (thumbPositionPercentage * baseScrollWidth) / 100
+    setScroll((thumbPositionPercentage * baseScrollWidth) / 100)
   } else {
-    scrollbar.wrapElement![bar.value.scroll] =
-      (thumbPositionPercentage * baseScrollHeight) / 100
+    setScroll((thumbPositionPercentage * baseScrollHeight) / 100)
   }
 }
 
