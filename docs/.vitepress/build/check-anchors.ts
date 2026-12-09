@@ -13,9 +13,12 @@ const files = await glob('*/**/*.md', {
 })
 
 const fenceRE = /^ {0,3}(`{3,}|~{3,})/
+const closingFenceRE = /^ {0,3}(`{3,}|~{3,})\s*$/
 const headingRE = /^#{1,6}\s+(.*?)\s*$/
 const explicitRE = /\{#([^}\s]+)\}\s*$/
-const linkRE = /\]\(([^)\s]*#[^)\s]+)\)/g
+const inlineCodeRE = /`+[^`]*?`+/g
+const linkRE =
+  /\]\(\s*(<[^>]*#[^>]*>|[^\s)]*#[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g
 
 interface DocHeadings {
   explicit: Set<string>
@@ -34,9 +37,11 @@ for (const file of files) {
   for (const [index, line] of lines.entries()) {
     const fenceMatch = line.match(fenceRE)
     if (fence) {
+      const closing = line.match(closingFenceRE)
       if (
-        fenceMatch?.[1][0] === fence[0] &&
-        fenceMatch[1].length >= fence.length
+        closing &&
+        closing[1][0] === fence[0] &&
+        closing[1].length >= fence.length
       ) {
         fence = null
       }
@@ -65,8 +70,8 @@ for (const file of files) {
       }
     }
 
-    for (const match of line.matchAll(linkRE)) {
-      links.push({ file, href: match[1] })
+    for (const match of line.replace(inlineCodeRE, '').matchAll(linkRE)) {
+      links.push({ file, href: match[1].replace(/^<(.*)>$/, '$1') })
     }
   }
 }
