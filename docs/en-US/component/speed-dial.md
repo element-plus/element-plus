@@ -32,7 +32,7 @@ speed-dial/custom
 - Press Enter or Space on the trigger to toggle the menu.
 - Press the arrow key that matches the expansion direction to focus the first enabled action. Use the arrows along that axis to move between enabled actions.
 - Inside the menu, Home and End focus the first and last enabled actions. Enter or Space selects the focused action.
-- Escape closes the menu. If focus is inside the speed dial, it returns to the trigger. If hover opened the menu while another control had focus, that control keeps focus.
+- When focus is inside the speed dial, Escape requests that the menu close and returns focus to the trigger. When focus is outside, only `trigger="hover"` responds to Escape. It requests closure and leaves focus on the current control.
 - Tab leaves the menu and closes it.
 
 ## API
