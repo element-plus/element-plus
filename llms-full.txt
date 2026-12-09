@@ -1786,16 +1786,24 @@ Display area is 40px \* 40px.
 
 
 
+## Scroll Container
+
+Set `target` to a CSS selector or an `HTMLElement` to listen to the scroll event of a specific container instead of the whole document.
+
+Passing an element, for example from a template ref, is recommended. A CSS selector is only resolved again when `target` changes, so it will not follow the matched element if that element is replaced.
+
+
+
 ## API
 
 ### Attributes
 
-| Name              | Description                                                          | Type      | Default |
-| ----------------- | -------------------------------------------------------------------- | --------- | ------- |
-| target            | the target to trigger scroll.                                        | ^[string] | —       |
-| visibility-height | the button will not show until the scroll height reaches this value. | ^[number] | 200     |
-| right             | right distance.                                                      | ^[number] | 40      |
-| bottom            | bottom distance.                                                     | ^[number] | 40      |
+| Name              | Description                                                                                  | Type                            | Default |
+| ----------------- | -------------------------------------------------------------------------------------------- | ------------------------------- | ------- |
+| target            | the target to trigger scroll. It can be a CSS selector or an HTMLElement (since ^(2.14.10)). | ^[CSSSelector] / ^[HTMLElement] | —       |
+| visibility-height | the button will not show until the scroll height reaches this value.                         | ^[number]                       | 200     |
+| right             | right distance.                                                                              | ^[number]                       | 40      |
+| bottom            | bottom distance.                                                                             | ^[number]                       | 40      |
 
 ### Events
 
@@ -1840,6 +1848,34 @@ Display area is 40px \* 40px.
     </div>
   </el-backtop>
 </template>
+
+```
+
+### target-element.vue
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const scrollRef = ref<HTMLElement>()
+</script>
+
+<template>
+  <div ref="scrollRef" class="scroll-container">
+    <p v-for="item in 30" :key="item">
+      Scroll the container to see the button.
+    </p>
+  </div>
+  <el-backtop :target="scrollRef" :right="20" :bottom="20" />
+</template>
+
+<style scoped>
+.scroll-container {
+  height: 200px;
+  overflow: auto;
+  padding: 0 16px;
+  border: 1px solid var(--el-border-color);
+}
+</style>
 
 ```
 
@@ -44589,6 +44625,14 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 
 > If you want an example, you can refer to [element-plus-vite-starter](https://github.com/element-plus/element-plus-vite-starter).
 
+## Shadow DOM
+
+The [Shadow DOM stylesheet](./theming.md#shadow-dom) includes dark mode. Toggle the `dark` class on the host element, the element that owns the shadow root.
+
+For dark mode overrides, add a stylesheet after it inside the shadow root and use `:host(.dark)`.
+
+With the regular stylesheet in the shadow root, components can inherit dark variables from page ancestors. Use the Shadow DOM stylesheet and the host's `dark` class to apply component-specific dark styles inside the shadow root.
+
 ## Custom variables
 
 ### By CSS
@@ -45828,7 +45872,56 @@ For performance reasons, it is more recommended to custom css variables under a 
 }
 ```
 
-If you want to control css var by script, try this:
+#### RGB channel variables ^(2.14.10)
+
+In both light and dark themes, Element Plus generates companion RGB channel
+variables for the base theme colors and shades `light-3`, `light-5`, `light-7`,
+`light-8`, `light-9`, and `dark-2`. Use them with `rgba()` to build translucent
+colors that follow the theme:
+
+```css
+/* Default light theme example:
+   --el-color-primary-light-9-rgb: 236, 245, 255 */
+
+.custom-class {
+  /* 10% translucent primary */
+  background-color: rgba(var(--el-color-primary-rgb), 0.1);
+  /* translucent primary-light-9 */
+  border-color: rgba(var(--el-color-primary-light-9-rgb), 0.5);
+}
+```
+
+Sass color overrides also update their companion `-rgb` variables. If you set a
+shade to a CSS expression such as `var(--brand-shade)`, supply its RGB channels
+as a comma-separated list in the companion variable. Set it in the same theme
+scope and load it after the compiled theme stylesheet. For the page's dark theme,
+use `html.dark`. The compiled dark theme clears the light theme's RGB channels
+for that shade.
+
+
+
+#### Use additional shades on demand
+
+In addition to the shades in the default stylesheet, the Sass `$colors` map
+includes `light-1`, `light-2`, `light-4`, and `light-6`. Read the shade you
+need at build time. This example makes `var(--app-accent)` use the primary
+`light-4` shade from the active theme.
+
+```scss
+@use 'sass:map';
+@use 'element-plus/theme-chalk/src/common/var.scss' as light;
+@use 'element-plus/theme-chalk/src/dark/var.scss' as dark;
+
+:root {
+  --app-accent: #{map.get(light.$colors, 'primary', 'light-4')};
+}
+
+html.dark {
+  --app-accent: #{map.get(dark.$colors, 'primary', 'light-4')};
+}
+```
+
+#### Update CSS variables from JavaScript
 
 ```ts
 // document.documentElement is global
@@ -45844,6 +45937,29 @@ el.style['--el-color-primary'] = 'red'
 
 If you want a more elegant way, check this out.
 [useCssVar | VueUse](https://vueuse.org/core/usecssvar/)
+
+## Shadow DOM ^(2.14.10)
+
+Load `element-plus/theme-chalk/shadow/index.css` inside a shadow root to give it an independent theme. This stylesheet includes the component styles and both color schemes.
+
+With Vite, import the stylesheet as a string with `?inline` and add it to the shadow root.
+
+```ts
+import theme from 'element-plus/theme-chalk/shadow/index.css?inline'
+
+const host = document.createElement('div')
+const shadowRoot = host.attachShadow({ mode: 'open' })
+const style = document.createElement('style')
+style.textContent = theme
+shadowRoot.append(style)
+document.body.append(host)
+```
+
+Add custom styles after the theme stylesheet and use `:host` to override its variables. See [Dark Mode](./dark-mode.md#shadow-dom) for dark mode overrides.
+
+For popups such as Tooltip and Select, set `:teleported="false"` or pass an `HTMLElement` inside the shadow root to `append-to` so the popup uses the same theme.
+
+To inherit theme variables from the surrounding page, load the regular `element-plus/dist/index.css` inside the shadow root and keep the page's theme styles in the document.
 
 ---
 Title: Built-in Transition
