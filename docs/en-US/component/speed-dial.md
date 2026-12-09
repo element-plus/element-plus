@@ -32,20 +32,21 @@ speed-dial/custom
 - Press Enter or Space on the trigger to toggle the menu.
 - Press the arrow key that matches the expansion direction to focus the first enabled action. Use the arrows along that axis to move between enabled actions.
 - Inside the menu, Home and End focus the first and last enabled actions. Enter or Space selects the focused action.
-- Escape closes the menu and returns focus to the trigger. Tab leaves the menu and closes it.
+- Escape closes the menu. If focus is inside the speed dial, it returns to the trigger. If hover opened the menu while another control had focus, that control keeps focus.
+- Tab leaves the menu and closes it.
 
 ## API
 
 ### Attributes
 
-| Name                  | Description                                                                                   | Type                                         | Default |
-| --------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------- | ------- |
-| actions               | Actions to display, in order from the trigger (required). An empty array disables the trigger | ^[array]`SpeedDialAction[]`                  | —       |
-| aria-label ^(a11y)    | Accessible name for the trigger and menu (required)                                           | ^[string]                                    | —       |
-| model-value / v-model | Whether the menu is expanded                                                                  | ^[boolean]                                   | false   |
-| trigger               | Pointer interaction that opens the menu                                                       | ^[enum]`'hover' \| 'click'`                  | hover   |
-| direction             | Direction in which the actions expand                                                         | ^[enum]`'up' \| 'down' \| 'left' \| 'right'` | up      |
-| disabled              | Whether to disable the trigger                                                                | ^[boolean]                                   | false   |
+| Name                  | Description                                                                                            | Type                                         | Default   |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------- | --------- |
+| actions               | Actions to display, in order from the trigger (required). An empty array disables the trigger          | ^[array]`SpeedDialAction[]`                  | —         |
+| aria-label ^(a11y)    | Accessible name for the trigger and menu (required)                                                    | ^[string]                                    | —         |
+| model-value / v-model | Omit to let the dial manage its state (initially closed). Pass a boolean to control it from the parent | ^[boolean]                                   | undefined |
+| trigger               | Pointer interaction that opens the menu                                                                | ^[enum]`'hover' \| 'click'`                  | hover     |
+| direction             | Direction in which the actions expand                                                                  | ^[enum]`'up' \| 'down' \| 'left' \| 'right'` | up        |
+| disabled              | Inherits the form's disabled state when omitted. Set to `false` to enable the dial in a disabled form  | ^[boolean]                                   | undefined |
 
 ### Action fields
 
@@ -58,10 +59,10 @@ speed-dial/custom
 
 ### Events
 
-| Name              | Description                           | Type                                           |
-| ----------------- | ------------------------------------- | ---------------------------------------------- |
-| select            | Emitted when an action is selected    | ^[Function]`(value: string \| number) => void` |
-| update:modelValue | Emitted when the menu opens or closes | ^[Function]`(expanded: boolean) => void`       |
+| Name              | Description                                                                                                      | Type                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| select            | Emitted when an action is selected                                                                               | ^[Function]`(value: string \| number) => void` |
+| update:modelValue | Requests that the menu open or close. In controlled mode, the menu changes when the parent updates `model-value` | ^[Function]`(expanded: boolean) => void`       |
 
 ### Slots
 
