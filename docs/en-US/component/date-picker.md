@@ -87,7 +87,7 @@ date-picker/default-value
 
 :::
 
-## Date Formats
+## Date Formats{#date-formats}
 
 Use `format` to control displayed text's format in the input box. Use `value-format` to control binding value's format.
 

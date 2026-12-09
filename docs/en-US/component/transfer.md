@@ -120,7 +120,7 @@ transfer/virtual-scroll
 | ----- | -------------- | --------- |
 | query | filter keyword | ^[string] |
 
-## Type Declarations
+## Type Declarations{#type-declarations}
 
 <details>
   <summary>Show declarations</summary>

@@ -135,7 +135,7 @@ Drawer provides an API called `destroy-on-close`, which is a flag variable that 
 
 :::
 
-### resizable ^(2.14.8)
+### resizable ^(2.14.8){#resizable}
 
 Configuration options for resizing the drawer.
 

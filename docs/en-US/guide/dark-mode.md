@@ -33,7 +33,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 
 > If you want an example, you can refer to [element-plus-vite-starter](https://github.com/element-plus/element-plus-vite-starter).
 
-## Shadow DOM
+## Shadow DOM{#shadow-dom}
 
 The [Shadow DOM stylesheet](./theming.md#shadow-dom) includes dark mode. Toggle the `dark` class on the host element, the element that owns the shadow root.
 

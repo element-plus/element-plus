@@ -190,7 +190,7 @@ form/accessibility
 | for                     | Same as for in native label.                                                                                                                                           | ^[string]                                           | —       |
 | validate-status         | Validation state of formItem.                                                                                                                                          | ^[enum]`'' \| 'error' \| 'validating' \| 'success'` | —       |
 
-#### FormItemRule
+#### FormItemRule{#formitemrule}
 
 | Name    | Description                     | Type                        | Default |
 | ------- | ------------------------------- | --------------------------- | ------- |
