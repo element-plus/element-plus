@@ -188,6 +188,33 @@ describe('Tree.vue', () => {
     )
   })
 
+  test('show-line', () => {
+    const { wrapper } = getTreeVm('show-line default-expand-all node-key="id"')
+    const getConnector = (key: number) =>
+      wrapper.get(
+        `[data-key="${key}"] > .el-tree-node__content > .el-tree-node__connector`
+      )
+    const getAncestorLines = (key: number) =>
+      wrapper
+        .get(`[data-key="${key}"] > .el-tree-node__content`)
+        .findAll('.el-tree-node__indent-unit')
+        .map((unit) => unit.classes('is-line'))
+
+    expect(wrapper.get('.el-tree').classes()).toContain('el-tree--show-line')
+    expect(wrapper.findAll('.el-tree-node__connector')).toHaveLength(
+      ALL_NODE_COUNT
+    )
+    expect(getConnector(1).classes('is-first')).toBe(true)
+    expect(getConnector(2).classes('is-first')).toBe(false)
+    expect(getConnector(2).classes('is-last')).toBe(false)
+    expect(getConnector(3).classes('is-last')).toBe(true)
+    expect(getConnector(21).classes('is-leaf')).toBe(true)
+    expect(getConnector(21).classes('is-last')).toBe(false)
+    expect(getConnector(22).classes('is-last')).toBe(true)
+    expect(getAncestorLines(111)).toEqual([true, false])
+    expect(getAncestorLines(31)).toEqual([false])
+  })
+
   test('click node', async () => {
     const { wrapper, vm } = getTreeVm(
       `:props="defaultProps" @node-click="handleNodeClick"`,
