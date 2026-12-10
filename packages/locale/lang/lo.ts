@@ -191,6 +191,13 @@ export default {
       confirmButtonText: 'ຕົກລົງ',
       cancelButtonText: 'ຍົກເລີກ',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'ລູກສອນເບື້ອງຊ້າຍຂອງ Carousel',
       rightArrow: 'ລູກສອນເບື້ອງຂວາຂອງ Carousel',

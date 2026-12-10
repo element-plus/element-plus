@@ -194,6 +194,13 @@ export default {
       confirmButtonText: 'Sim',
       cancelButtonText: 'Não',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Seta esquerda do carrossel',
       rightArrow: 'Seta direita do carrossel',

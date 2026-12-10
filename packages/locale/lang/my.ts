@@ -192,6 +192,13 @@ export default {
       confirmButtonText: 'ဟုတ်ကဲ့',
       cancelButtonText: 'မလုပ်တော့ဘူး',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'ကာရူဆယ် မြား ဘယ်ဘက်',
       rightArrow: 'ကာရူဆယ် မြား ညာဘက်',

@@ -42,6 +42,7 @@ import OvImage from './ov-image.vue'
 import OvInfiniteScroll from './ov-infinite-scroll.vue'
 import OvPagination from './ov-pagination.vue'
 import OvProgress from './ov-progress.vue'
+import OvQrCode from './ov-qr-code.vue'
 import OvResult from './ov-result.vue'
 import OvSkeleton from './ov-skeleton.vue'
 import OvTable from './ov-table.vue'
@@ -126,6 +127,7 @@ export default {
   'infinite-scroll': OvInfiniteScroll,
   pagination: OvPagination,
   progress: OvProgress,
+  'qr-code': OvQrCode,
   result: OvResult,
   skeleton: OvSkeleton,
   table: OvTable,

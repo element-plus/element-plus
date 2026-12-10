@@ -196,6 +196,13 @@ export default {
       confirmButtonText: 'Sí',
       cancelButtonText: 'No',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Fletxa esquerra del carrusel',
       rightArrow: 'Fletxa dreta del carrusel',

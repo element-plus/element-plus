@@ -196,6 +196,13 @@ export default {
       confirmButtonText: 'Da',
       cancelButtonText: 'Nu',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Săgeata din stânga a caruselului',
       rightArrow: 'Săgeata din dreapta a caruselului',

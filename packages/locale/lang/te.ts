@@ -191,6 +191,13 @@ export default {
       confirmButtonText: 'అవును',
       cancelButtonText: 'కాదు',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'క్యారసెల్ ఎడమ బాణం',
       rightArrow: 'క్యారసెల్ కుడి బాణం',
