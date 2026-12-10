@@ -334,7 +334,7 @@ cascader/fit-input-width
 | getCheckedNodes   | get an array of currently selected node,(leafOnly) whether only return the leaf checked nodes, default is `false` | ^[Function]`(leafOnly: boolean) => CascaderNode[] \| undefined` |
 | clearCheckedNodes | clear checked nodes                                                                                               | ^[Function]`() => void`                                         |
 
-## CascaderProps
+## CascaderProps{#cascaderprops}
 
 | Attribute                  | Description                                                                                                                     | Type                                                                    | Default  |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------- |

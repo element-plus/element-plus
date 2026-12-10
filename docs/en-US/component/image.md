@@ -167,7 +167,7 @@ image/custom-progress
 | switch           | trigger when switching images.                                                                    | ^[Function]`(index: number) => void` |
 | rotate ^(2.3.13) | trigger when rotating images.                                                                     | ^[Function]`(deg: number) => void`   |
 
-### Image Viewer Slots
+### Image Viewer Slots{#image-viewer-slots}
 
 | Name                         | Description                                                            | Type                                                                                                                                                                                                                |
 | ---------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
