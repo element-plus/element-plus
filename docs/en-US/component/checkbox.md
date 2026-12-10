@@ -168,9 +168,9 @@ checkbox/with-border
 
 ### CheckboxGroup Events
 
-| Name   | Description                             | Type                                               |
-| ------ | --------------------------------------- | -------------------------------------------------- |
-| change | triggers when the binding value changes | ^[Function]`(value: string[] \| number[]) => void` |
+| Name   | Description                             | Type                                                           |
+| ------ | --------------------------------------- | -------------------------------------------------------------- |
+| change | triggers when the binding value changes | ^[Function]`(value: string[] \| number[] \| object[]) => void` |
 
 ### CheckboxGroup Slots
 

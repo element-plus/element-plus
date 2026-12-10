@@ -7,8 +7,7 @@ import type { ComponentSize } from '@element-plus/constants'
 import type { AriaProps } from '@element-plus/hooks'
 import type Checkbox from './checkbox.vue'
 
-export type CheckboxValueType<T = unknown> =
-  string | number | boolean | Record<string, T>
+export type CheckboxValueType = string | number | boolean
 
 export interface CheckboxProps extends Pick<
   AriaProps,

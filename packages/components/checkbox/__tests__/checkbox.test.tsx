@@ -1,4 +1,4 @@
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, reactive, ref, shallowRef } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, test } from 'vitest'
 import { ElForm, ElFormItem } from '@element-plus/components/form'
@@ -7,6 +7,7 @@ import CheckboxButton from '../src/checkbox-button.vue'
 import CheckboxGroup from '../src/checkbox-group.vue'
 
 import type { CheckboxValueType } from '../src/checkbox'
+import type { CheckboxGroupValueType } from '../src/checkbox-group'
 
 describe('Checkbox', () => {
   test('create', async () => {
@@ -305,8 +306,8 @@ describe('Checkbox', () => {
 
   test('checkbox group change', async () => {
     const checkList = ref([])
-    const data = ref<CheckboxValueType[]>([])
-    const onChange = (val: CheckboxValueType[]) => (data.value = val)
+    const data = ref<CheckboxGroupValueType>([])
+    const onChange = (val: CheckboxGroupValueType) => (data.value = val)
     const wrapper = mount({
       setup() {
         return () => (
@@ -510,7 +511,11 @@ describe('Checkbox', () => {
   })
 
   test('value is object', async () => {
-    const checklist = ref([])
+    interface Item {
+      a?: number
+      b?: number
+    }
+    const checklist = shallowRef<Item[]>([])
     const wrapper = mount(() => (
       <CheckboxGroup v-model={checklist.value}>
         <Checkbox value={{ a: 1 }}>all</Checkbox>
@@ -625,8 +630,8 @@ describe('check-button', () => {
 
   test('button group change', async () => {
     const checkList = ref([])
-    const data = ref<CheckboxValueType[]>([])
-    const onChange = (val: CheckboxValueType[]) => (data.value = val)
+    const data = ref<CheckboxGroupValueType>([])
+    const onChange = (val: CheckboxGroupValueType) => (data.value = val)
     const wrapper = mount({
       setup() {
         return () => (
