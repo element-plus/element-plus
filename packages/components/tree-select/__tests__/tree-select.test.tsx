@@ -559,6 +559,28 @@ describe('TreeSelect.vue', () => {
     expect(tree.findAll('.is-expanded[data-key="11"]').length).toBe(1)
   })
 
+  test('expand selected node`s parent when parent value is 0', async () => {
+    const { tree } = createComponent({
+      props: {
+        modelValue: 1,
+        data: [
+          {
+            value: 0,
+            label: 'root',
+            children: [
+              {
+                value: 1,
+                label: 'child',
+              },
+            ],
+          },
+        ],
+      },
+    })
+
+    expect(tree.findAll('.is-expanded[data-key="0"]').length).toBe(1)
+  })
+
   test('expand-on-click-node', async () => {
     const { wrapper, tree } = createComponent({
       props: {

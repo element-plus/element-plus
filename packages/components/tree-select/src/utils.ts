@@ -56,7 +56,7 @@ export function treeFind<T extends TreeNodeData, R>(
           resultCallback,
           data
         )
-        if (find) return find
+        if (find !== undefined) return find
       }
     }
   }
