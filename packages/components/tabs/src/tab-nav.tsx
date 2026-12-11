@@ -3,6 +3,7 @@ import {
   defineComponent,
   inject,
   nextTick,
+  onBeforeUpdate,
   onMounted,
   onUpdated,
   ref,
@@ -21,14 +22,25 @@ import {
   definePropType,
   getEventCode,
   isGreaterThan,
+  isUndefined,
   mutable,
   rAF,
   throwError,
 } from '@element-plus/utils'
 import { EVENT_CODE } from '@element-plus/constants'
+import {
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
+} from '@element-plus/components/dropdown'
 import { ElIcon } from '@element-plus/components/icon'
-import { ArrowLeft, ArrowRight, Close } from '@element-plus/icons-vue'
-import { useNamespace } from '@element-plus/hooks'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Close,
+  MoreFilled,
+} from '@element-plus/icons-vue'
+import { useLocale, useNamespace } from '@element-plus/hooks'
 import useWheel from '@element-plus/components/virtual-list/src/hooks/use-wheel'
 import { clamp } from 'lodash-unified'
 import TabBar from './tab-bar.vue'
@@ -40,8 +52,10 @@ import type {
   ComponentPublicInstance,
   ExtractPropTypes,
   ExtractPublicPropTypes,
+  VNode,
 } from 'vue'
 import type { TabBarInstance } from './tab-bar'
+import type { DropdownInstance } from '@element-plus/components/dropdown'
 import type { TabPaneName, TabsPaneContext } from './constants'
 import type { Scrollable } from './composables/use-tab-nav-touch'
 
@@ -80,6 +94,28 @@ export type TabNavProps = ExtractPropTypes<typeof tabNavProps>
 export type TabNavPropsPublic = ExtractPublicPropTypes<typeof tabNavProps>
 export type TabNavEmits = typeof tabNavEmits
 
+const getOverflowedTabs = (
+  tabs: { uid: number; width: number }[],
+  activeIndex: number,
+  availableWidth: number,
+  borderWidth: number
+) => {
+  // Reserve space for the active tab before fitting the leading tabs.
+  const kept = tabs[Math.max(activeIndex, 0)]
+  let usedWidth = borderWidth + (kept?.width ?? 0)
+  let hasHiddenTab = false
+  const overflowed = new Set<number>()
+
+  for (const tab of tabs) {
+    if (tab === kept) continue
+    usedWidth += tab.width
+    hasHiddenTab ||= isGreaterThan(usedWidth, availableWidth)
+    if (hasHiddenTab) overflowed.add(tab.uid)
+  }
+
+  return overflowed
+}
+
 const COMPONENT_NAME = 'ElTabNav'
 const TabNav = defineComponent({
   name: COMPONENT_NAME,
@@ -90,12 +126,17 @@ const TabNav = defineComponent({
     if (!rootTabs) throwError(COMPONENT_NAME, `<el-tabs><tab-nav /></el-tabs>`)
 
     const ns = useNamespace('tabs')
+    const { t } = useLocale()
     const visibility = useDocumentVisibility()
     const focused = useWindowFocus()
 
     const navScroll$ = ref<HTMLDivElement>()
     const nav$ = ref<HTMLDivElement>()
     const el$ = ref<HTMLDivElement>()
+    const moreWrap$ = ref<HTMLDivElement>()
+    const more$ = ref<HTMLButtonElement>()
+    const dropdown$ = ref<DropdownInstance>()
+    let restoreMoreOnHide = false
     const tabRefsMap = ref<{ [key: TabPaneName]: HTMLDivElement }>({})
 
     const tabBarRef = ref<TabBarInstance>()
@@ -109,6 +150,13 @@ const TabNav = defineComponent({
 
     const isHorizontal = computed(() =>
       ['top', 'bottom'].includes(rootTabs.props.tabPosition)
+    )
+    const useOverflowDropdown = computed(
+      () => isHorizontal.value && rootTabs.props.overflowMode === 'dropdown'
+    )
+    const overflowedTabs = shallowRef<Set<number>>(new Set())
+    const hasOverflow = computed(
+      () => useOverflowDropdown.value && overflowedTabs.value.size > 0
     )
 
     const sizeName = computed(() => (isHorizontal.value ? 'width' : 'height'))
@@ -211,7 +259,15 @@ const TabNav = defineComponent({
 
     const scrollToActiveTab = async () => {
       const nav = nav$.value
-      if (!scrollable.value || !el$.value || !navScroll$.value || !nav) return
+      if (
+        useOverflowDropdown.value ||
+        !scrollable.value ||
+        !el$.value ||
+        !navScroll$.value ||
+        !nav
+      ) {
+        return
+      }
 
       await nextTick()
 
@@ -254,7 +310,124 @@ const TabNav = defineComponent({
       navOffset.value = Math.min(newOffset, maxOffset)
     }
 
+    const getOverflowMenuFocus = () => {
+      const activeElement = document.activeElement
+      if (!activeElement) return
+      if (activeElement === more$.value) return activeElement
+
+      const menuId = more$.value?.getAttribute('aria-controls')
+      if (menuId && activeElement.closest('[role=menu]')?.id === menuId) {
+        return activeElement
+      }
+    }
+
+    const restoreOverflowFocus = async (previous: Element) => {
+      await nextTick()
+      const { activeElement, body } = document
+      if (activeElement !== previous && activeElement !== body) return
+
+      const more = more$.value
+      if (!more) {
+        tabRefsMap.value[props.currentName]?.focus({ preventScroll: true })
+        scrollToActiveTab()
+      } else if (!previous.isConnected) {
+        if (more.getAttribute('aria-expanded') === 'true') {
+          restoreMoreOnHide = true
+          dropdown$.value?.handleClose()
+        } else {
+          more.focus({ preventScroll: true })
+        }
+      }
+    }
+
+    const handleOverflowVisibilityChange = async (visible: boolean) => {
+      const restoreFocus = !visible && restoreMoreOnHide
+      restoreMoreOnHide = false
+      if (!restoreFocus) return
+
+      // Let the dropdown release its focus trap before restoring focus.
+      await nextTick()
+      if (document.activeElement === document.body) {
+        more$.value?.focus({ preventScroll: true })
+      }
+    }
+
+    const applyOverflowedTabs = (next: Set<number>) => {
+      const focusedElement = document.activeElement
+      const overflowFocus = getOverflowMenuFocus()
+      const focusedTab = props.panes.find((pane) => {
+        const name = pane.paneName
+        return !isUndefined(name) && tabRefsMap.value[name] === focusedElement
+      })
+      overflowedTabs.value = next
+
+      if (overflowFocus) {
+        restoreOverflowFocus(overflowFocus)
+      } else if (focusedTab && next.has(focusedTab.uid)) {
+        nextTick(() => more$.value?.focus({ preventScroll: true }))
+      }
+    }
+
+    const updateOverflowedTabs = () => {
+      const nav = nav$.value
+      const wrapper = el$.value
+      const more = moreWrap$.value
+      if (!nav || !wrapper || !more) return
+
+      const availableWidth = wrapper.getBoundingClientRect().width
+      const navStyle = window.getComputedStyle(nav)
+      const borderWidth =
+        (Number.parseFloat(navStyle.borderLeftWidth) || 0) +
+        (Number.parseFloat(navStyle.borderRightWidth) || 0)
+      const tabElements = nav.querySelectorAll<HTMLElement>(
+        ':scope > [role=tab]'
+      )
+      const tabs = props.panes.map((pane, index) => {
+        const tab = tabElements[index]
+        if (!tab) return { uid: pane.uid, width: 0 }
+
+        const style = window.getComputedStyle(tab)
+        const label = tab.firstElementChild
+        // An oversized active label is clipped in the bar but still needs
+        // its natural width for deciding whether the other tabs fit.
+        const clippedWidth = label ? label.scrollWidth - label.clientWidth : 0
+        const width =
+          tab.getBoundingClientRect().width +
+          clippedWidth +
+          (Number.parseFloat(style.marginLeft) || 0) +
+          (Number.parseFloat(style.marginRight) || 0)
+        return { uid: pane.uid, width }
+      })
+      const totalWidth = tabs.reduce(
+        (width, tab) => width + tab.width,
+        borderWidth
+      )
+      const next = isGreaterThan(totalWidth, availableWidth)
+        ? getOverflowedTabs(
+            tabs,
+            props.panes.findIndex((pane) => pane.active),
+            availableWidth - more.getBoundingClientRect().width,
+            borderWidth
+          )
+        : new Set<number>()
+      const current = overflowedTabs.value
+      if (
+        next.size !== current.size ||
+        [...next].some((uid) => !current.has(uid))
+      ) {
+        applyOverflowedTabs(next)
+      }
+    }
+
     const update = () => {
+      if (useOverflowDropdown.value) {
+        scrollable.value = false
+        navOffset.value = 0
+        updateOverflowedTabs()
+        return
+      }
+
+      if (overflowedTabs.value.size) overflowedTabs.value = new Set()
       if (!nav$.value || !navScroll$.value) return
 
       props.stretch && tabBarRef.value?.update()
@@ -302,8 +475,11 @@ const TabNav = defineComponent({
       const tabList = Array.from(
         (
           event.currentTarget as HTMLDivElement
-        ).querySelectorAll<HTMLDivElement>('[role=tab]:not(.is-disabled)')
+        ).querySelectorAll<HTMLDivElement>(
+          '[role=tab]:not(.is-disabled):not([aria-hidden=true])'
+        )
       )
+      if (!tabList.length) return
       const currentIndex = tabList.indexOf(event.target as HTMLDivElement)
       let nextIndex = currentIndex + step
 
@@ -355,8 +531,24 @@ const TabNav = defineComponent({
     useResizeObserver(el$, () => {
       rAF(update)
     })
+    useResizeObserver(
+      computed(() =>
+        useOverflowDropdown.value
+          ? [moreWrap$.value, ...Object.values(tabRefsMap.value)]
+          : []
+      ),
+      () => rAF(update)
+    )
 
-    onMounted(() => setTimeout(() => scrollToActiveTab(), 0))
+    onMounted(() => {
+      if (useOverflowDropdown.value) update()
+      else setTimeout(() => scrollToActiveTab(), 0)
+    })
+    onBeforeUpdate(() => {
+      if (useOverflowDropdown.value) return
+      const overflowFocus = getOverflowMenuFocus()
+      if (overflowFocus) restoreOverflowFocus(overflowFocus)
+    })
     onUpdated(() => update())
 
     expose({
@@ -369,37 +561,40 @@ const TabNav = defineComponent({
     })
 
     return () => {
-      const scrollBtn = scrollable.value
-        ? [
-            <span
-              class={[
-                ns.e('nav-prev'),
-                ns.is('disabled', !scrollable.value.prev),
-              ]}
-              onClick={scrollPrev}
-            >
-              <ElIcon>
-                <ArrowLeft />
-              </ElIcon>
-            </span>,
-            <span
-              class={[
-                ns.e('nav-next'),
-                ns.is('disabled', !scrollable.value.next),
-              ]}
-              onClick={scrollNext}
-            >
-              <ElIcon>
-                <ArrowRight />
-              </ElIcon>
-            </span>,
-          ]
-        : null
+      const scrollBtn =
+        scrollable.value && !useOverflowDropdown.value
+          ? [
+              <span
+                class={[
+                  ns.e('nav-prev'),
+                  ns.is('disabled', !scrollable.value.prev),
+                ]}
+                onClick={scrollPrev}
+              >
+                <ElIcon>
+                  <ArrowLeft />
+                </ElIcon>
+              </span>,
+              <span
+                class={[
+                  ns.e('nav-next'),
+                  ns.is('disabled', !scrollable.value.next),
+                ]}
+                onClick={scrollNext}
+              >
+                <ElIcon>
+                  <ArrowRight />
+                </ElIcon>
+              </span>,
+            ]
+          : null
 
+      const overflowItems: VNode[] = []
       const tabs = props.panes.map((pane, index) => {
         const uid = pane.uid
         const disabled = pane.props.disabled
         const tabName = pane.props.name ?? pane.index ?? `${index}`
+        const overflowed = hasOverflow.value && overflowedTabs.value.has(uid)
         const closable =
           !disabled &&
           (pane.isClosable || (pane.props.closable !== false && props.editable))
@@ -418,8 +613,22 @@ const TabNav = defineComponent({
         ) : null
 
         const tabLabelContent = pane.slots.label?.() || pane.props.label
+        if (overflowed) {
+          overflowItems.push(
+            <ElDropdownItem
+              key={uid}
+              disabled={disabled}
+              onClick={(ev: Event) => {
+                emit('tabClick', pane, tabName, ev)
+                more$.value?.focus({ preventScroll: true })
+              }}
+            >
+              {() => pane.slots.label?.() || pane.props.label}
+            </ElDropdownItem>
+          )
+        }
         const tabindex =
-          !disabled && pane.active
+          !disabled && !overflowed && pane.active
             ? (props.tabindex ?? rootTabs.props.tabindex)
             : -1
 
@@ -433,12 +642,15 @@ const TabNav = defineComponent({
               ns.is('disabled', disabled),
               ns.is('closable', closable),
               ns.is('focus', isFocus.value),
+              ns.is('overflowed', overflowed),
             ]}
             id={`tab-${tabName}`}
             key={`tab-${uid}`}
             aria-controls={`pane-${tabName}`}
             role="tab"
             aria-selected={pane.active}
+            aria-hidden={overflowed || undefined}
+            inert={overflowed || undefined}
             tabindex={tabindex}
             onFocus={() => setFocus()}
             onBlur={() => removeFocus()}
@@ -456,7 +668,12 @@ const TabNav = defineComponent({
               }
             }}
           >
-            {...[tabLabelContent, btnClose]}
+            {useOverflowDropdown.value ? (
+              <span class={ns.e('label')}>{tabLabelContent}</span>
+            ) : (
+              tabLabelContent
+            )}
+            {btnClose}
           </div>
         )
       })
@@ -470,7 +687,9 @@ const TabNav = defineComponent({
           ref={el$}
           class={[
             ns.e('nav-wrap'),
-            ns.is('scrollable', !!scrollable.value),
+            ns.is('scrollable', !!scrollBtn),
+            ns.is('dropdown', useOverflowDropdown.value),
+            ns.is('overflowing', hasOverflow.value),
             ns.is(rootTabs.props.tabPosition),
           ]}
         >
@@ -483,19 +702,26 @@ const TabNav = defineComponent({
                   ns.is(rootTabs.props.tabPosition),
                   ns.is(
                     'stretch',
-                    props.stretch &&
-                      ['top', 'bottom'].includes(rootTabs.props.tabPosition)
+                    props.stretch && isHorizontal.value && !hasOverflow.value
                   ),
                 ]}
                 ref={nav$}
                 style={navStyle.value}
                 role="tablist"
                 onKeydown={changeTab}
-                onWheel={handleWheel}
-                onTouchstart={handleTouchStart}
-                onTouchmove={handleTouchMove}
-                onTouchend={handleTouchEnd}
-                onTouchcancel={handleTouchEnd}
+                onWheel={useOverflowDropdown.value ? undefined : handleWheel}
+                onTouchstart={
+                  useOverflowDropdown.value ? undefined : handleTouchStart
+                }
+                onTouchmove={
+                  useOverflowDropdown.value ? undefined : handleTouchMove
+                }
+                onTouchend={
+                  useOverflowDropdown.value ? undefined : handleTouchEnd
+                }
+                onTouchcancel={
+                  useOverflowDropdown.value ? undefined : handleTouchEnd
+                }
               >
                 {...[
                   !props.type ? (
@@ -510,6 +736,41 @@ const TabNav = defineComponent({
               </div>
             ) : null}
           </div>
+          {useOverflowDropdown.value && (
+            <div ref={moreWrap$} class={ns.e('nav-more-wrap')}>
+              {hasOverflow.value && (
+                <ElDropdown
+                  ref={dropdown$}
+                  trigger="click"
+                  tabindex={props.tabindex ?? rootTabs.props.tabindex}
+                  onVisible-change={handleOverflowVisibilityChange}
+                  placement={
+                    rootTabs.props.tabPosition === 'top'
+                      ? 'bottom-end'
+                      : 'top-end'
+                  }
+                  persistent={false}
+                  v-slots={{
+                    default: () => (
+                      <button
+                        ref={more$}
+                        type="button"
+                        class={ns.e('nav-more')}
+                        aria-label={t('el.dropdown.toggleDropdown')}
+                      >
+                        <ElIcon>
+                          <MoreFilled />
+                        </ElIcon>
+                      </button>
+                    ),
+                    dropdown: () => (
+                      <ElDropdownMenu>{() => overflowItems}</ElDropdownMenu>
+                    ),
+                  }}
+                />
+              )}
+            </div>
+          )}
         </div>
       )
     }
