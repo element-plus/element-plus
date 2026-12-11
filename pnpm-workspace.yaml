@@ -11,21 +11,22 @@ allowBuilds:
   vue-demi: true
 
 catalog:
-  '@ctrl/tinycolor': ^4.2.0
+  '@ctrl/tinycolor': ^4.3.2
   '@element-plus/icons-vue': ^2.3.2
   '@floating-ui/dom': ^1.8.0
   '@popperjs/core': npm:@sxzz/popperjs-es@^2.11.8
-  '@vitejs/plugin-vue': ^6.0.8
-  '@vitejs/plugin-vue-jsx': ^5.1.6
+  '@vitejs/plugin-vue': ^6.0.11
+  '@vitejs/plugin-vue-jsx': ^5.1.7
   '@vue/server-renderer': 3.5.25
   '@vue/shared': 3.5.25
   '@vue/test-utils': 2.4.6
-  '@vueuse/core': 14.3.0
-  es-toolkit: ^1.49.0
+  '@vueuse/core': 15.0.0
+  es-toolkit: ^1.53.0
   normalize-wheel-es: ^1.2.0
+  prettier: ^3.10.2
   vue: 3.5.25
-  vue-component-type-helpers: ^3.3.7
-  tsx: ^4.23.0
+  vue-component-type-helpers: ^3.3.14
+  tsx: ^4.23.15
   typescript: ~6.0.3
   # vitest: ^2.0.5
 
@@ -48,7 +49,7 @@ shellEmulator: true
 strictPeerDependencies: false
 
 minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - 'element-plus'
   - '@element-plus/*'
-  - vite@8.1.4

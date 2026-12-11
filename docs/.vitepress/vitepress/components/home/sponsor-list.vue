@@ -46,6 +46,7 @@ const getSponsorSlogan = (sponsor: Sponsor) => {
       :key="i"
       :class="['sponsor flex px-4 rounded-md', sponsor.className]"
       :href="withBase(sponsor.url)"
+      :rel="sponsor.rel"
       target="_blank"
       @click="onItemClick(sponsor)"
     >

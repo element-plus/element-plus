@@ -6,7 +6,7 @@
       :model-value="modelValue"
       :disabled="disabled"
       :role="dropdownVisible ? 'combobox' : undefined"
-      :aria-activedescendant="dropdownVisible ? hoveringId || '' : undefined"
+      :aria-activedescendant="(dropdownVisible && hoveringId) || undefined"
       :aria-controls="dropdownVisible ? contentId : undefined"
       :aria-expanded="dropdownVisible || undefined"
       :aria-label="ariaLabel"
@@ -93,6 +93,8 @@ const props = withDefaults(defineProps<MentionProps<T>>(), {
   filterOption: () => filterOption,
   placement: 'bottom',
   offset: 0,
+  popperClass: undefined,
+  popperStyle: undefined,
   popperOptions: () => ({}),
   props: () => mentionDefaultProps,
 })
@@ -161,7 +163,9 @@ const dropdownVisible = computed(() => {
 })
 
 const hoveringId = computed(() => {
-  return `${contentId.value}-${dropdownRef.value?.hoveringIndex}`
+  const index = dropdownRef.value?.hoveringIndex
+  if (index === undefined || index < 0) return undefined
+  return `${contentId.value}-${index}`
 })
 
 const handleInputChange = (value: string) => {

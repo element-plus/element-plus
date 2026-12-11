@@ -26,6 +26,24 @@ const setDayjsWeekStart = (weekStart = 0) => {
   })
 }
 
+const types: DatePickerType[] = [
+  'year',
+  'years',
+  'month',
+  'months',
+  'date',
+  'dates',
+  'week',
+  'quarter',
+  'quarters',
+  'quarterrange',
+  'datetime',
+  'datetimerange',
+  'daterange',
+  'monthrange',
+  'yearrange',
+]
+
 describe('DatePickerPanel', () => {
   it('should have border', async () => {
     const wrapper = mount(() => <DatePickerPanel />)
@@ -33,21 +51,6 @@ describe('DatePickerPanel', () => {
   })
 
   describe('common disabled actions', async () => {
-    const types: DatePickerType[] = [
-      'year',
-      'years',
-      'month',
-      'months',
-      'date',
-      'dates',
-      'week',
-      'datetime',
-      'datetimerange',
-      'daterange',
-      'monthrange',
-      'yearrange',
-    ]
-
     const currentType = ref<DatePickerType>()
     const onUpdateModelValue = vi.fn()
     const onPanelChange = vi.fn()
@@ -108,6 +111,50 @@ describe('DatePickerPanel', () => {
         expect(modelValue.value).toBeUndefined()
         expect(onUpdateModelValue).not.toHaveBeenCalled()
         expect(onPanelChange).not.toHaveBeenCalled()
+      }
+    )
+  })
+
+  describe('disabledDate should be reactive', async () => {
+    it.each(types)(
+      ":type='%s' should react to disabledDate changes",
+      async (type) => {
+        const disabledDate = ref<(date: Date) => boolean>(() => false)
+        const _wrapper = mount(() => (
+          <DatePickerPanel type={type} disabledDate={disabledDate.value} />
+        ))
+
+        const wrapper = _wrapper.findComponent(DatePickerPanel)
+
+        expect(wrapper.findAll('td.disabled')).toHaveLength(0)
+
+        disabledDate.value = () => true
+        await nextTick()
+
+        expect(wrapper.findAll('td.disabled').length).toBeGreaterThan(0)
+      }
+    )
+  })
+
+  describe('shortcuts should be reactive', async () => {
+    it.each(types)(
+      ":type='%s' should react to shortcuts changes",
+      async (type) => {
+        const shortcuts = ref([{ text: 'Today', value: new Date() }])
+        const _wrapper = mount(() => (
+          <DatePickerPanel type={type} shortcuts={shortcuts.value} />
+        ))
+
+        const wrapper = _wrapper.findComponent(DatePickerPanel)
+
+        expect(wrapper.find('.el-picker-panel__shortcut').text()).toBe('Today')
+
+        shortcuts.value = [{ text: 'Yesterday', value: new Date() }]
+        await nextTick()
+
+        expect(wrapper.find('.el-picker-panel__shortcut').text()).toBe(
+          'Yesterday'
+        )
       }
     )
   })
@@ -253,6 +300,66 @@ describe('DatePickerPanel', () => {
         expect(valueResult2.year()).toBe(2017)
         expect(valueResult2.month()).toBe(1)
         expect(valueResult2.date()).toBe(2)
+      })
+
+      it('cancel in time panel should not throw when value is null', async () => {
+        const value = ref<Date | string | null>(null)
+        const wrapper = mount(() => (
+          <DatePickerPanel
+            v-model={value.value}
+            type="datetime"
+            defaultValue={new Date(2026, 10, 30)}
+          />
+        ))
+
+        const timePanel = wrapper.findComponent({ name: 'panel-time-pick' })
+        expect(timePanel.exists()).toBe(true)
+        expect(timePanel.props('visible')).toBe(false)
+
+        const timeInput = wrapper.find(
+          '.el-date-picker__time-header > span:nth-child(2) input'
+        )
+        await timeInput.trigger('focus')
+        await nextTick()
+        expect(timePanel.props('visible')).toBe(true)
+
+        await wrapper.find('.el-time-panel__btn.cancel').trigger('click')
+        await nextTick()
+
+        expect(value.value).toBe(null)
+        expect(timePanel.props('visible')).toBe(false)
+        expect(
+          wrapper.findComponent(DatePickerPanel).emitted('update:modelValue') ??
+            []
+        ).toHaveLength(0)
+      })
+
+      it('cancel in time panel should restore null after an intermediate pick', async () => {
+        const value = ref<Date | string | null>(null)
+        const wrapper = mount(() => (
+          <DatePickerPanel
+            v-model={value.value}
+            type="datetime"
+            defaultValue={new Date(2026, 10, 30)}
+          />
+        ))
+
+        const timeInput = wrapper.find(
+          '.el-date-picker__time-header > span:nth-child(2) input'
+        )
+        await timeInput.trigger('focus')
+        await nextTick()
+
+        // changing the spinner emits an intermediate value
+        const spinner = wrapper.find('.el-time-spinner ul li.is-active')
+        ;(spinner.element.nextSibling as HTMLElement).click()
+        await nextTick()
+        expect(value.value).not.toBe(null)
+
+        await wrapper.find('.el-time-panel__btn.cancel').trigger('click')
+        await nextTick()
+
+        expect(value.value).toBe(null)
       })
 
       it('now button: can not choose disabled date', async () => {

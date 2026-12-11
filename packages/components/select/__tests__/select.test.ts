@@ -334,6 +334,53 @@ describe('Select', () => {
     document.body.innerHTML = ''
   })
 
+  test('disables options when the select becomes disabled while open', async () => {
+    wrapper = _mount(
+      `
+      <el-select v-model="value" :disabled="disabled">
+        <el-option label="Apple" value="apple" />
+        <el-option label="Orange" value="orange" />
+      </el-select>
+    `,
+      () => ({ value: 'apple', disabled: false })
+    )
+    await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
+    await nextTick()
+    await wrapper.setData({ disabled: true })
+    await nextTick()
+    const orange = getOptions()[1]
+    expect(orange.getAttribute('aria-disabled')).toBe('true')
+    orange.click()
+    await nextTick()
+    expect(wrapper.vm.value).toBe('apple')
+    await wrapper.setData({ disabled: false })
+    orange.click()
+    await nextTick()
+    expect(wrapper.vm.value).toBe('orange')
+  })
+
+  test('disables options when the containing form becomes disabled', async () => {
+    wrapper = _mount(
+      `
+      <el-form :disabled="disabled">
+        <el-select v-model="value">
+          <el-option label="Apple" value="apple" />
+          <el-option label="Orange" value="orange" />
+        </el-select>
+      </el-form>
+    `,
+      () => ({ value: 'apple', disabled: false })
+    )
+    await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
+    await wrapper.setData({ disabled: true })
+    await nextTick()
+    const orange = getOptions()[1]
+    expect(orange.getAttribute('aria-disabled')).toBe('true')
+    orange.click()
+    await nextTick()
+    expect(wrapper.vm.value).toBe('apple')
+  })
+
   test('create', async () => {
     wrapper = _mount(`<el-select v-model="value"></el-select>`, () => ({
       value: '',
@@ -750,6 +797,64 @@ describe('Select', () => {
 
     expect(wrapper.find(`.${PLACEHOLDER_CLASS_NAME}`).text()).toBe('双皮奶')
   })
+
+  test.each(['index', 'item.id'])(
+    'replaces remote object options with %s keys',
+    async (key) => {
+      wrapper = _mount(
+        `
+        <el-select v-model="value" value-key="id" filterable remote>
+          <el-option
+            v-for="(item, index) in options"
+            :key="${key}"
+            :label="item.name"
+            :value="item"
+          />
+        </el-select>
+        `,
+        () => ({
+          options: [],
+          value: {},
+        })
+      )
+      await nextTick()
+
+      wrapper.vm.options = Array.from({ length: 100 }, (_, index) => ({
+        id: String(index + 1),
+        name: `Store ${index + 1}`,
+      }))
+      await nextTick()
+      await wrapper.find('input').setValue('201')
+      wrapper.vm.options = [{ id: '201', name: 'Store 201' }]
+      await nextTick()
+      await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
+      getOptions()[0].click()
+      await nextTick()
+
+      expect(wrapper.vm.value).toEqual({ id: '201', name: 'Store 201' })
+      expect(wrapper.find(`.${PLACEHOLDER_CLASS_NAME}`).text()).toBe(
+        'Store 201'
+      )
+
+      wrapper.vm.value = { ...wrapper.vm.value }
+      await nextTick()
+      expect(wrapper.find(`.${PLACEHOLDER_CLASS_NAME}`).text()).toBe(
+        'Store 201'
+      )
+
+      wrapper.vm.options = [{ id: '202', name: 'Store 202' }]
+      await nextTick()
+      await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
+      getOptions()[0].click()
+      await nextTick()
+
+      expect(wrapper.vm.value).toEqual({ id: '202', name: 'Store 202' })
+      expect(wrapper.find(`.${PLACEHOLDER_CLASS_NAME}`).text()).toBe(
+        'Store 202'
+      )
+      expect(wrapper.find('input').exists()).toBe(true)
+    }
+  )
 
   test('custom label', async () => {
     wrapper = _mount(
@@ -1500,8 +1605,6 @@ describe('Select', () => {
     )
     await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
     const options = getOptions()
-    const selectRef = wrapper.findComponent(Select)
-    selectRef.vm.states.selectionWidth = 200
     options[0].click()
     await nextTick()
     options[1].click()
@@ -1511,7 +1614,10 @@ describe('Select', () => {
     const tagWrappers = wrapper.findAll('.el-tag')
     for (const tagWrapper of tagWrappers) {
       const tagWrapperDom = tagWrapper.element
-      expect(tagWrapperDom.style.maxWidth).toBe('200px')
+      expect(tagWrapperDom.style.maxWidth).toBe('')
+      expect(tagWrapperDom.parentElement!.style.maxWidth).toBe(
+        'calc(100% - 0px)'
+      )
     }
   })
 
@@ -1554,18 +1660,22 @@ describe('Select', () => {
     await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
     const options = getOptions()
     const selectRef = wrapper.findComponent(Select)
-    selectRef.vm.states.selectionWidth = 200
     options[0].click()
     await nextTick()
     const tagWrappers = wrapper.findAll('.el-tag')
     const tagWrapperDom = tagWrappers[0].element
-    expect(tagWrapperDom.style.maxWidth).toBe('200px')
+    const tagItemDom = tagWrapperDom.parentElement!
+    expect(tagWrapperDom.style.maxWidth).toBe('')
+    expect(tagItemDom.style.maxWidth).toBe('calc(100% - 0px)')
     options[1].click()
     await nextTick()
     options[2].click()
     selectRef.vm.states.collapseItemWidth = 38
     await nextTick()
-    expect(tagWrapperDom.style.maxWidth).toBe('156px')
+    expect(tagItemDom.style.maxWidth).toBe('calc(100% - 44px)')
+    const collapseItem = wrapper.find('.el-select__collapse-item')
+    expect(collapseItem.exists()).toBe(true)
+    expect(collapseItem.find('.el-tag').element.style.maxWidth).toBe('')
   })
 
   test('multiple select with collapseTagsTooltip', async () => {
@@ -3349,7 +3459,7 @@ describe('Select', () => {
     expect(input.attributes('aria-controls')).toBe(list.attributes('id'))
     expect(input.attributes('aria-expanded')).toBe('false')
     expect(input.attributes('aria-haspopup')).toBe('listbox')
-    expect(input.attributes('aria-activedescendant')).toBe('')
+    expect(input.attributes('aria-activedescendant')).toBe(undefined)
 
     expect(list.attributes('id')).toBeTruthy()
     expect(list.attributes('role')).toBe('listbox')
@@ -4403,6 +4513,40 @@ describe('Select', () => {
   })
 
   describe('input-wrapper in multiple mode', () => {
+    test('should reserve input width only when input-wrapper is visible', async () => {
+      wrapper = getSelectVm({
+        multiple: true,
+        filterable: true,
+        collapseTags: true,
+      })
+      await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
+      const input = wrapper.find('input')
+      await input.trigger('focus')
+      const options = getOptions()
+      options[0].click()
+      await nextTick()
+      options[1].click()
+      await nextTick()
+      options[2].click()
+
+      const selectRef = wrapper.findComponent(Select)
+      selectRef.vm.states.collapseItemWidth = 38
+      await nextTick()
+
+      const inputWrapper = wrapper.find('.el-select__input-wrapper')
+      const tagItem = wrapper.find('.el-tag').element.parentElement!
+      expect(inputWrapper.classes()).not.toContain('is-hidden')
+      expect(tagItem.style.maxWidth).toBe('calc(100% - 61px)')
+
+      await input.trigger('blur')
+      expect(inputWrapper.classes()).toContain('is-hidden')
+      expect(tagItem.style.maxWidth).toBe('calc(100% - 61px)')
+
+      await input.trigger('focus')
+      expect(inputWrapper.classes()).not.toContain('is-hidden')
+      expect(tagItem.style.maxWidth).toBe('calc(100% - 61px)')
+    })
+
     test('should hide input-wrapper when empty and not focused', async () => {
       wrapper = getSelectVm({
         multiple: true,

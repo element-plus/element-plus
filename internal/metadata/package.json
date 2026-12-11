@@ -28,7 +28,7 @@
     "@element-plus/build-utils": "workspace:*",
     "consola": "^3.4.2",
     "es-toolkit": "catalog:",
-    "octokit": "^5.0.5",
+    "octokit": "^5.0.7",
     "tinyglobby": "^0.2.17",
     "tsx": "catalog:"
   }

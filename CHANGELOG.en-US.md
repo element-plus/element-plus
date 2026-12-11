@@ -1,6 +1,134 @@
 ## Changelog
 
 
+### 2.14.9
+
+_2026-11-27_
+
+#### Bug fixes
+
+- Components [table] clean up listeners on unmount (#25020 by @MindOfqc)
+- Docs migrate to DocSearch 5 (#25068 by @YunYouJun)
+- Components [table] scale caused tooltip calc error (#25049 by @btea)
+- Components [mention/select/v2] avoid empty aria-activedescendant (#25083 by @rzzf)
+- Locale [uz-uz] translate missing strings (#25093 by @XakimovNosirbek)
+- Components [slider] release window drag listeners on unmount (#25023 by @MindOfqc)
+- Components [select] use one cached option snapshot (#25022 by @omerfarukgurbuz)
+- Theme-chalk [popper] don't cascade fill-color-blank to content (#24541 by @lazerg)
+- Locale [ko] translate missing strings (#25109 by @wonjangcloud9)
+- Components [input] reserve password icon space like clearable (#25114 by @LostElkByte)
+- Locale improve Hebrew translations (#25110 by @ItayShalomDev)
+- Components [scrollbar] correct size calc under transform scaling (#21979 by @cjn021)
+
+#### Refactors
+
+- Components [autocomplete] improve code (#25138 by @rzzf)
+
+### 2.14.8
+
+_2026-11-06_
+
+#### Features
+
+- Components [image/image-viewer] add `viewer-placeholder` slot (#24910 by @ixyzorg)
+- Locale add Galician and complete ca, es, eu, pt, pt-br (#24957 by @jlancharro)
+- Components [scrollbar] add configurable scroll masks (#24952 by @YunYouJun)
+- Components [drawer] extend `resizable` (#23496 by @Joansitoh)
+- Docs add theme editor (#13530 by @YunYouJun)
+
+#### Bug fixes
+
+- Locale [ro] translate missing strings (#24951 by @vicuts)
+- Docs generate locales before builds and fix type errors (#24968 by @YunYouJun)
+- Theme-chalk [menu] prevent jitter with custom margins (#24972 by @wjkhhh)
+- Components [date-picker] keep `shortcuts` reactive in panels (#24994 by @APX403)
+- Locale [tr] translate missing strings (#25002 by @aozmekik)
+- Hooks [useFocusController] clear `isFocused` when the target gets disabled while focused (#24945 by @ump45nose)
+- Components [input-number] keep aria attributes in sync with props (#25024 by @MindOfqc)
+- Components [select] disable select options with parent (#25041 by @Xapollon430)
+- Components [dialog, drawer] only reference an existing title label (#25040 by @MindOfqc)
+- Components [table-column] update header slot on column replace (#25035 by @dhrupo)
+
+#### Refactors
+
+- Utils extract and rename CSS size helpers from splitter (#24997 by @rzzf)
+
+### 2.14.7
+
+_2026-09-30_
+
+#### Bug fixes
+
+- Build restore workspace context for package publishing (#24934 by @rzzf)
+- Components [time-picker] avoid triggering `change` twice when clearing (#24841 by @patienry)
+- Improvement(components): [image-viewer] add grab cursor to image viewer (#24903 by @ixyzorg)
+
+### 2.14.6
+
+_2026-09-18_
+
+#### Features
+
+- Components [text] add `isTruncated` expose (#24822 by @rzzf)
+
+#### Bug fixes
+
+- Components [table] defer multiple filters until confirm (#24749 by @william-xue)
+- Components [form] avoid warning for zero label width (#24820 by @wjp980108)
+- Components [select/v2] avoid circular tag width calculation (#24743 by @rzzf)
+- Components [upload] preserve dropped directory paths (#24838 by @rzzf)
+- Components prevent duplicate keyboard handling in dates picker (#24860 by @ixyzorg)
+- Components [loading] memory leak (#24865 by @btea)
+
+### 2.14.5
+
+_2026-08-21_
+
+#### Features
+
+- Components [date-picker] add quarter picker (#24490 by @LostElkByte)
+- Theme-chalk expose form item margin bottom variable (#24752 by @xueelf)
+
+#### Bug fixes
+
+- Components [form-item] add alert role to validation message (#24680 by @lazerg)
+- Components [input] expose word limit count to screen readers (#24679 by @lazerg)
+- Components [date-picker] keep `disabled-date` reactive in panels (#24708 by @lazerg)
+- Components [textarea] prevent autosize scroll reset in Firefox (#24724 by @rzzf)
+- Components [date-picker] remove keyboard navigation for `quarters` (#24726 by @keeplearning66)
+- Components [loading] loading spinner jiggling issue on chrome (#24737 by @jiangyi1985)
+- Components [tabs] ssr env setting the default value causes tab to flicker (#24742 by @btea)
+- Components [select] match input wrapper transition (#24709 by @lazerg)
+- Components [tree-v2] sync checked state after clearing keys (#24756 by @rzzf)
+
+### 2.14.4
+
+_2026-08-07_
+
+#### Features
+
+- Components [notification] add `progress` and `pauseOnHover` options (#24565 by @misakamayako)
+
+#### Bug fixes
+
+- Directives stop repeat-click after mouseup (#24573 by @qp666)
+- Components [input/select] prevent box-shadow noise (#24619 by @thlovey)
+- Components [autocomplete] clear stale suggestions on refocus (#24621 by @ixyzorg)
+- Components [popover] omit `gpuAcceleration` default value (#24636 by @btea)
+- Components [table] stop mutating parent's filtered-value (#24594 by @SpanManX)
+- Components [upload] stabilize file list reorder transitions (#24609 by @rzzf)
+- Components [space] clone spacer vnode (#24647 by @rzzf)
+- Components [date-picker] correct the input time format (#24574 by @xingyixiang)
+- Components [scrollbar] update component on transition and animation end (#24508 by @prd-y-nguyen)
+- Components [input] emit change event when toggling password visibility (#24342 by @guozi9999)
+- Components [table] avoid null theadRef access after header unmount (#24668 by @btea)
+- Components [loading] avoid innerHTML and children conflict (#24675 by @rzzf)
+
+#### Refactors
+
+- Components normalize `*-class` and `*-style` props (#24418 by @ZacharyBear)
+- Components [popover] replace attrs with props for better type inference (#24571 by @Jungzl)
+
 ### 2.14.3
 
 _2026-07-10_

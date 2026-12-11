@@ -60,12 +60,10 @@ $color-info: map.get($colors, 'info', 'base') !default;
   $colors: map.deep-merge(
     (
       $type: (
-        '#{$mode}-#{$number}': roundColor(
-            color.mix(
-              $mix-color,
-              map.get($colors, $type, 'base'),
-              math.percentage(math.div($number, 10))
-            )
+        '#{$mode}-#{$number}': getColorMixLevel(
+            map.get($colors, $type, 'base'),
+            $number,
+            $mix-color
           ),
       ),
     ),
@@ -190,7 +188,7 @@ $font-family: map.merge(
   (
     // default family
     '':
-      "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif"
+      "'Helvetica Neue', Helvetica, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', '微软雅黑', Arial, sans-serif",
   ),
   $font-family
 );
@@ -1349,6 +1347,7 @@ $date-editor: map.merge(
   (
     'width': 220px,
     'monthrange-width': 300px,
+    'quarterrange-width': 300px,
     'daterange-width': 350px,
     'datetimerange-width': 400px,
   ),
@@ -1375,6 +1374,14 @@ $scrollbar: map.merge(
     'bg-color': getCssVar('text-color-secondary'),
     'hover-opacity': 0.5,
     'hover-bg-color': getCssVar('text-color-secondary'),
+    'top-mask-height': 40px,
+    'top-mask-color': getCssVar('bg-color'),
+    'bottom-mask-height': 40px,
+    'bottom-mask-color': getCssVar('bg-color'),
+    'left-mask-width': 40px,
+    'left-mask-color': getCssVar('bg-color'),
+    'right-mask-width': 40px,
+    'right-mask-color': getCssVar('bg-color'),
   ),
   $scrollbar
 );

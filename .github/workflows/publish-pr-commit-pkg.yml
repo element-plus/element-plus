@@ -19,14 +19,14 @@ jobs:
     if: ${{ github.repository == 'element-plus/element-plus' }}
     steps:
       - name: Checkout code
-        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@0ebf47130e4866e96fce0953f49152a61190b271 # v6.0.9
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
@@ -51,12 +51,16 @@ jobs:
 
       - name: Publish for PR
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          NPM_CONFIG_WORKSPACE_DIR: ${{ github.workspace }}
         run: |
           cd dist/element-plus
           pnpx pkg-pr-new publish --pnpm --packageManager=pnpm,npm,yarn
 
       - name: Publish for Commit Push
         if: ${{ github.event_name == 'push' }}
+        env:
+          NPM_CONFIG_WORKSPACE_DIR: ${{ github.workspace }}
         run: |
           cd dist/element-plus
           pnpx pkg-pr-new publish --pnpm --comment=off --packageManager=pnpm,npm,yarn

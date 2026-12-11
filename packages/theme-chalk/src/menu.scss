@@ -1,4 +1,5 @@
 @use 'mixins/mixins' as *;
+@use 'mixins/theme';
 @use 'mixins/var' as *;
 @use 'common/var' as *;
 @use 'common/transition';
@@ -45,8 +46,8 @@
   }
 }
 
-:root {
-  // They are defined on :root so they can be inherited by sub-menu instead of overwritten
+@include theme.root {
+  // Define menu variables here so sub-menus inherit any overrides.
   @include set-component-css-var('menu', $menu);
 }
 
@@ -58,6 +59,18 @@
   padding-left: 0;
   background-color: getCssVar('menu-bg-color');
   box-sizing: border-box;
+
+  @include m(inline) {
+    display: flow-root;
+  }
+
+  @include m((inline, vertical)) {
+    // Prevent title margin collapse when submenu lists are shown or hidden.
+    > .#{$namespace}-sub-menu,
+    > .#{$namespace}-menu-item-group > ul > .#{$namespace}-sub-menu {
+      display: flow-root;
+    }
+  }
 
   @include m(vertical) {
     &:not(.#{$namespace}-menu--collapse):not(

@@ -1,6 +1,7 @@
 import { buildProps, definePropType, isNumber } from '@element-plus/utils'
 import { useAriaProps } from '@element-plus/hooks'
 
+import type { ClassValue } from '@element-plus/utils'
 import type { ExtractPublicPropTypes, StyleValue } from 'vue'
 import type Scrollbar from './scrollbar.vue'
 
@@ -33,12 +34,12 @@ export interface ScrollbarProps {
    * @description class of wrap
    * @default ''
    */
-  wrapClass?: string | string[]
+  wrapClass?: ClassValue
   /**
    * @description class of view
    * @default ''
    */
-  viewClass?: string | string[]
+  viewClass?: ClassValue
   /**
    * @description style of view
    * @default ''
@@ -57,6 +58,11 @@ export interface ScrollbarProps {
    * @description always show
    */
   always?: boolean
+  /**
+   * @description show gradient masks at all edges or at the specified edge while more content can be scrolled to
+   * @default false
+   */
+  mask?: boolean | ScrollbarDirection
   /**
    * @description minimum size of scrollbar
    * @default 20
@@ -125,14 +131,14 @@ export const scrollbarProps = buildProps({
    * @description class of wrap
    */
   wrapClass: {
-    type: [String, Array],
+    type: definePropType<ClassValue>([String, Array, Object, Boolean]),
     default: '',
   },
   /**
    * @description class of view
    */
   viewClass: {
-    type: [String, Array],
+    type: definePropType<ClassValue>([String, Array, Object, Boolean]),
     default: '',
   },
   /**
@@ -157,6 +163,14 @@ export const scrollbarProps = buildProps({
    * @description always show
    */
   always: Boolean,
+  /**
+   * @description show gradient masks at all edges or at the specified edge while more content can be scrolled to
+   */
+  mask: {
+    type: [Boolean, String],
+    values: [true, false, 'top', 'bottom', 'left', 'right'],
+    default: false,
+  },
   /**
    * @description minimum size of scrollbar
    */
