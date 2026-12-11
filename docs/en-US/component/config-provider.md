@@ -91,6 +91,16 @@ config-provider/table
 
 :::
 
+### Empty State ^(2.14.10)
+
+Configure the empty state of all tables with the `empty` render function. The local `#empty` slot and `empty-text` prop still take precedence.
+
+:::demo
+
+config-provider/table-empty
+
+:::
+
 ## Experimental features
 
 In this section, you can learn how to use Config Provider to provide experimental features. For now, we haven't added any experimental features, but in the feature roadmap, we will add some experimental features. You can use this config to manage the features you want or not.
@@ -114,7 +124,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | experimental-features   | features at experimental stage to be added, all features are default to be set to false                                                                                | ^[object]                                                                                                                                                                                                                                                      | —                                                                                      |
 | empty-values ^(2.7.0)   | global empty values of components                                                                                                                                      | ^[array]                                                                                                                                                                                                                                                       | —                                                                                      |
 | value-on-clear ^(2.7.0) | global clear return value                                                                                                                                              | ^[string] / ^[number] / ^[boolean] / ^[Function]                                                                                                                                                                                                               | —                                                                                      |
-| table ^(2.13.3)         | table related configuration, [see the following table](#table-attribute)                                                                                               | ^[object]`{showOverflowTooltip?: boolean \| object, tooltipEffect?: string, tooltipOptions?: object, tooltipFormatter?: Function}`                                                                                                                             | see the following table                                                                |
+| table ^(2.13.3)         | table related configuration, [see the following table](#table-attribute)                                                                                               | ^[object]`{showOverflowTooltip?: boolean \| object, tooltipEffect?: string, tooltipOptions?: object, tooltipFormatter?: Function, empty?: () => VNode}`                                                                                                        | see the following table                                                                |
 
 ### Button Attribute
 
@@ -169,6 +179,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | tooltip-effect        | the `effect` of the overflow tooltip                                                                                                                    | ^[enum]`'dark' \| 'light'`                                                                                                                                           | dark                                                                                                                    |
 | tooltip-options       | the options for the overflow tooltip, [see the following tooltip component](tooltip.html#attributes)                                                    | ^[object]`Pick<ElTooltipProps, 'effect' \| 'enterable' \| 'hideAfter' \| 'offset' \| 'placement' \| 'popperClass' \| 'popperOptions' \| 'showAfter' \| 'showArrow'>` | ^[object]`{ enterable: true, placement: 'top', showArrow: true, hideAfter: 200, popperOptions: { strategy: 'fixed' } }` |
 | tooltip-formatter     | customize tooltip content when using `show-overflow-tooltip`                                                                                            | ^[Function]`(data: { row: any, column: TableColumnCtx<T>, cellValue: any }) => VNode \| string`                                                                      | —                                                                                                                       |
+| empty ^(2.14.10)      | customize the empty state of all tables; the local `#empty` slot and `empty-text` prop take precedence                                                  | ^[Function]`() => VNode`                                                                                                                                             | —                                                                                                                       |
 
 ### Config Provider Slots
 
