@@ -1,3 +1,5 @@
+import { definePropType } from '@element-plus/utils'
+
 import type { ExtractPublicPropTypes } from 'vue'
 
 export interface BacktopProps {
@@ -6,9 +8,9 @@ export interface BacktopProps {
    */
   visibilityHeight?: number
   /**
-   * @description the target to trigger scroll.
+   * @description the target to trigger scroll. It can be a CSS selector or an HTMLElement.
    */
-  target?: string
+  target?: string | HTMLElement
   /**
    * @description right distance.
    */
@@ -31,10 +33,10 @@ export const backtopProps = {
     default: 200,
   },
   /**
-   * @description the target to trigger scroll.
+   * @description the target to trigger scroll. It can be a CSS selector or an HTMLElement.
    */
   target: {
-    type: String,
+    type: definePropType<string | HTMLElement>([String, Object]),
     default: '',
   },
   /**
