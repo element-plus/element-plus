@@ -53,3 +53,5 @@ minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
   - 'element-plus'
   - '@element-plus/*'
+  - eslint-scope@9.1.3
+  - eslint@10.17.0
