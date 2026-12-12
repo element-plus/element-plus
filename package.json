@@ -99,7 +99,7 @@
     "vitest": "^5.1.2",
     "vue": "catalog:",
     "vue-router": "^5.6.1",
-    "vue-tsc": "=3.4.1"
+    "vue-tsc": "=3.1.5"
   },
   "engines": {
     "node": ">= 22.13.0"
