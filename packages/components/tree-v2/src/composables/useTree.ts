@@ -24,6 +24,7 @@ import type {
   TreeKey,
   TreeNode,
   TreeNodeData,
+  TreeNodeProps,
   TreeProps,
 } from '../types'
 
@@ -90,6 +91,36 @@ export function useTree(
 
     return flattenNodes
   })
+
+  const lastVisibleNodeKeys = computed(() => {
+    const keys = new Map<TreeKey | undefined, TreeKey>()
+    if (props.showLine) {
+      for (const node of flattenTree.value) {
+        keys.set(node.parent?.key, node.key)
+      }
+    }
+    return keys
+  })
+
+  function getNodeLineProps(
+    node: TreeNode
+  ): Pick<TreeNodeProps, 'ancestorLines' | 'isFirst' | 'isLast'> {
+    if (!props.showLine) return {}
+
+    const lastKeys = lastVisibleNodeKeys.value
+    const ancestorLines: boolean[] = []
+    let parent = node.parent
+    while (parent) {
+      ancestorLines.push(lastKeys.get(parent.parent?.key) !== parent.key)
+      parent = parent.parent
+    }
+
+    return {
+      ancestorLines: ancestorLines.reverse(),
+      isFirst: node === flattenTree.value[0],
+      isLast: lastKeys.get(node.parent?.key) === node.key,
+    }
+  }
 
   const isNotEmpty = computed(() => {
     return flattenTree.value.length > 0
@@ -331,6 +362,7 @@ export function useTree(
   return {
     tree,
     flattenTree,
+    getNodeLineProps,
     isNotEmpty,
     listRef,
     getKey,
