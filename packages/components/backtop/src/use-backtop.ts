@@ -1,6 +1,6 @@
-import { onMounted, ref, shallowRef } from 'vue'
+import { onMounted, ref, shallowRef, watch } from 'vue'
 import { useEventListener, useThrottleFn } from '@vueuse/core'
-import { throwError } from '@element-plus/utils'
+import { getElement, throwError } from '@element-plus/utils'
 
 import type { SetupContext } from 'vue'
 import type { BacktopEmits, BacktopProps } from './backtop'
@@ -25,21 +25,37 @@ export const useBackTop = (
 
   const handleScrollThrottled = useThrottleFn(handleScroll, 300, true)
 
+  const updateTarget = () => {
+    if (!props.target) {
+      container.value = document
+      el.value = document.documentElement
+      return
+    }
+
+    const target = getElement(props.target)
+    if (!target) {
+      throwError(componentName, `target does not exist: ${props.target}`)
+    }
+    el.value = target
+    container.value = target
+  }
+
   useEventListener(container, 'scroll', handleScrollThrottled)
   onMounted(() => {
-    container.value = document
-    el.value = document.documentElement
-
-    if (props.target) {
-      el.value = document.querySelector<HTMLElement>(props.target) ?? undefined
-      if (!el.value) {
-        throwError(componentName, `target does not exist: ${props.target}`)
-      }
-      container.value = el.value
-    }
+    updateTarget()
     // Give visible an initial value, fix #13066
     handleScroll()
   })
+
+  // `target` may come from a template ref, which is only assigned after mount
+  watch(
+    () => props.target,
+    () => {
+      updateTarget()
+      handleScroll()
+    },
+    { flush: 'post' }
+  )
 
   return {
     visible,
