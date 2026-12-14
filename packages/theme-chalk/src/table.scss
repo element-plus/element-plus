@@ -660,6 +660,14 @@
     .#{$namespace}-table__body td.#{$namespace}-table__cell {
       transition: background-color 0.25s ease 1ms; // #23955
     }
+
+    // Give the transition a concrete starting color when a row appears
+    // under a stationary pointer in Chromium (#25231).
+    .#{$namespace}-table__body
+      :where(tr.#{$namespace}-table__row)
+      > td.#{$namespace}-table__cell {
+      background-color: inherit;
+    }
   }
 
   @include m(enable-row-hover) {
