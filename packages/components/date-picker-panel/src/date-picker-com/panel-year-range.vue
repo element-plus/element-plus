@@ -127,6 +127,7 @@ defineOptions({
 
 const props = defineProps(panelYearRangeProps)
 const emit = defineEmits(panelYearRangeEmits)
+const slots = useSlots()
 const step = 10
 const unit = 'year'
 
@@ -186,7 +187,7 @@ const panelKls = computed(() => [
   ppNs.is('border', props.border),
   ppNs.is('disabled', yearRangeDisabled.value),
   {
-    'has-sidebar': Boolean(useSlots().sidebar) || hasShortcuts.value,
+    'has-sidebar': Boolean(slots.sidebar) || hasShortcuts.value,
     'single-panel': props.singlePanel,
   },
 ])

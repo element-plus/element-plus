@@ -41,7 +41,14 @@ consola.debug(`DOC_ENV: ${process.env.DOC_ENV}`)
 
 const locales = {}
 languages.forEach((lang) => {
-  locales[`/${lang}`] = {
+  // NOTE: VitePress matches the locale by building the regex `^/${key}/`
+  // against the page path, so the key must not start with a slash.
+  // A key like `/zh-CN` never matches, which makes every page fall back to
+  // the root locale and renders `<html lang="en-US">` for all languages.
+  // That breaks i18n/SEO metadata and makes the Algolia DocSearch crawler
+  // tag all records as `language: en-US`, so searching on non-English docs
+  // returns no results (see #25190).
+  locales[lang] = {
     label: lang,
     lang,
   }

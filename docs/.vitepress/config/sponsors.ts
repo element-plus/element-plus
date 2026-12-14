@@ -10,6 +10,7 @@ export type Sponsor = {
   slogan_index?: string
   banner_img?: string
   className?: string
+  rel?: string
 }
 
 export const rightRichTextSponsors: Sponsor[] = []
@@ -23,6 +24,7 @@ export const rightLogoSmallSponsors: Sponsor[] = [
     imgL: '/images/unaimytext-l.png',
     url: 'https://unaimytext.com',
     slogan: 'Humanize AI Text',
+    rel: 'sponsored',
   },
   {
     name: 'bit',

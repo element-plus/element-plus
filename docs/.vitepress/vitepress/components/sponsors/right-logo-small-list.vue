@@ -29,6 +29,7 @@ const onItemClick = (item: Sponsor) => {
         :title="`${item.name_cn || item.name} - ${
           item.slogan_cn || item.slogan
         }`"
+        :rel="item.rel"
         target="_blank"
         @click="onItemClick(item)"
       >
