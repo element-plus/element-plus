@@ -7,7 +7,7 @@
 
 // rgba color above solid color
 @function mix-overlay-color($upper, $lower) {
-  $opacity: color.alpha($upper);
+  $opacity: color.channel($upper, "alpha");
 
   $red: color.channel($upper, 'red', $space: rgb) * $opacity +
     color.channel($lower, 'red', $space: rgb) * (1 - $opacity);
