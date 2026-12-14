@@ -1,6 +1,10 @@
 <template>
   <el-space direction="vertical" alignment="start">
-    <el-qr-code value="https://element-plus.org/" :status="status" />
+    <el-qr-code
+      value="https://element-plus.org/"
+      :status="status"
+      @refresh="status = 'active'"
+    />
     <el-radio-group v-model="status" aria-label="QR code status">
       <el-radio value="active">Active</el-radio>
       <el-radio value="loading">Loading</el-radio>
