@@ -3,7 +3,7 @@ title: QRCode
 lang: en-US
 ---
 
-# QRCode ^(2.14.10)
+# QRCode
 
 Generate a QR code from text or a URL.
 
