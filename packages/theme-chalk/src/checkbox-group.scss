@@ -4,4 +4,12 @@
 @include b(checkbox-group) {
   font-size: 0;
   line-height: 0;
+
+  &:has(> .#{$namespace}-checkbox-button) {
+    padding: 0 1px 1px 0;
+
+    > .#{$namespace}-checkbox-button {
+      margin: 0 -1px -1px 0;
+    }
+  }
 }
