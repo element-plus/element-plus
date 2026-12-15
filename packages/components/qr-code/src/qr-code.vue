@@ -129,16 +129,23 @@ import {
 } from '@element-plus/icons-vue'
 import English from '@element-plus/locale/lang/en'
 import { debugWarn } from '@element-plus/utils'
-import { qrCodeEmits, qrCodeProps } from './qr-code'
+import { qrCodeEmits } from './qr-code'
 
 import type { VNode } from 'vue'
-import type { QrCodeStatusSlotProps } from './qr-code'
+import type { QrCodeProps, QrCodeStatusSlotProps } from './qr-code'
 
 defineOptions({
   name: 'ElQrCode',
 })
 
-const props = defineProps(qrCodeProps)
+const props = withDefaults(defineProps<QrCodeProps>(), {
+  size: 160,
+  iconSize: 40,
+  color: '#000',
+  bgColor: '#fff',
+  errorLevel: 'M',
+  status: 'active',
+})
 const emit = defineEmits(qrCodeEmits)
 defineSlots<{
   status?: (props: QrCodeStatusSlotProps) => VNode[]

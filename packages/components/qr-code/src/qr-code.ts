@@ -1,73 +1,46 @@
-import { buildProps } from '@element-plus/utils'
-
-import type { ExtractPublicPropTypes } from 'vue'
+import type { AriaProps } from '@element-plus/hooks'
 import type QrCode from './qr-code.vue'
 
-export const qrCodeProps = buildProps({
+export interface QrCodeProps extends Pick<AriaProps, 'ariaLabel'> {
   /**
    * @description text or URL to encode
    */
-  value: {
-    type: String,
-    required: true,
-  },
+  value: string
   /**
-   * @description width and height in pixels, including the quiet zone
+   * @description width and height in pixels, including the quiet zone. Must be a positive finite number.
+   * @default 160
    */
-  size: {
-    type: Number,
-    default: 160,
-    validator: (value: number) => Number.isFinite(value) && value > 0,
-  },
+  size?: number
   /**
    * @description URL of the image at the center of the QR code
    */
-  icon: String,
+  icon?: string
   /**
-   * @description width and height of the center image in pixels
+   * @description width and height of the center image in pixels. Must be a positive finite number.
+   * @default 40
    */
-  iconSize: {
-    type: Number,
-    default: 40,
-    validator: (value: number) => Number.isFinite(value) && value > 0,
-  },
+  iconSize?: number
   /**
    * @description foreground color of the QR code
+   * @default '#000'
    */
-  color: {
-    type: String,
-    default: '#000',
-  },
+  color?: string
   /**
    * @description background color of the QR code
+   * @default '#fff'
    */
-  bgColor: {
-    type: String,
-    default: '#fff',
-  },
+  bgColor?: string
   /**
    * @description error correction level
+   * @default 'M'
    */
-  errorLevel: {
-    type: String,
-    values: ['L', 'M', 'Q', 'H'],
-    default: 'M',
-  },
+  errorLevel?: 'L' | 'M' | 'Q' | 'H'
   /**
    * @description current status of the QR code
+   * @default 'active'
    */
-  status: {
-    type: String,
-    values: ['active', 'expired', 'loading', 'scanned'],
-    default: 'active',
-  },
-  /**
-   * @description accessible label for the QR code image
-   */
-  ariaLabel: String,
-} as const)
-
-export type QrCodeProps = ExtractPublicPropTypes<typeof qrCodeProps>
+  status?: 'active' | 'expired' | 'loading' | 'scanned'
+}
 
 export interface QrCodeStatusSlotProps {
   status: Exclude<QrCodeProps['status'], 'active' | undefined>
