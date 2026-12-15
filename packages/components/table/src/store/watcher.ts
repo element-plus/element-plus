@@ -597,10 +597,17 @@ function useWatcher<T extends DefaultRow>() {
   }
 
   const updateFilters = (column: TableColumnCtx<T>, values: string[]) => {
-    const filters_: Record<string, string[]> = {}
     ensureArray(column).forEach((col) => {
       filters.value[col.id] = values
-      filters_[col.columnKey || col.id] = values
+    })
+    // `filter-change` reports the filters of the whole table, so collect the
+    // filters still active on every column instead of only the changed one.
+    const filters_: Record<string, string[]> = {}
+    columns.value.forEach((col) => {
+      const columnFilters = filters.value[col.id]
+      if (columnFilters !== undefined) {
+        filters_[col.columnKey || col.id] = columnFilters
+      }
     })
     return filters_
   }

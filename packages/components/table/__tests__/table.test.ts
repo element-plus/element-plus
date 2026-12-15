@@ -579,6 +579,104 @@ describe('Table.vue', () => {
       filter.parentNode.removeChild(filter)
     })
 
+    it('emits every active filter when another column changes', async () => {
+      wrapper.unmount()
+      wrapper = mount({
+        components: {
+          ElTable,
+          ElTableColumn,
+        },
+        template: `
+          <el-table :data="testData" @filter-change="handleFilterChange">
+            <el-table-column
+              prop="director"
+              column-key="director"
+              :filters="[
+                { text: 'John Lasseter', value: 'John Lasseter' },
+                { text: 'Peter Docter', value: 'Peter Docter' },
+                { text: 'Andrew Stanton', value: 'Andrew Stanton' }
+              ]"
+              :filter-method="filterDirector"
+              label="导演" />
+            <el-table-column
+              prop="release"
+              column-key="release"
+              :filters="[
+                { text: '1995-11-22', value: '1995-11-22' },
+                { text: '1998-11-25', value: '1998-11-25' }
+              ]"
+              :filter-method="filterRelease"
+              label="发行日期" />
+          </el-table>
+        `,
+        data() {
+          return {
+            testData: getTestData(),
+            filters: {},
+          }
+        },
+        methods: {
+          filterDirector(value, row) {
+            return value === row.director
+          },
+          filterRelease(value, row) {
+            return value === row.release
+          },
+          handleFilterChange(filters) {
+            this.filters = filters
+          },
+        },
+      })
+      await doubleWait()
+
+      const triggers = wrapper.findAll('.el-table__column-filter-trigger')
+
+      await triggers[0].trigger('click')
+      await doubleWait()
+      let filter = document.body.querySelector('.el-table-filter')
+      triggerEvent(
+        filter.querySelectorAll('.el-checkbox')[0],
+        'click',
+        true,
+        false
+      )
+      await doubleWait()
+      triggerEvent(
+        filter.querySelector('.el-table-filter__bottom button'),
+        'click',
+        true,
+        false
+      )
+      await doubleWait()
+      filter.parentNode.removeChild(filter)
+
+      await triggers[1].trigger('click')
+      await doubleWait()
+      filter = document.body.querySelector('.el-table-filter')
+      triggerEvent(
+        filter.querySelectorAll('.el-checkbox')[0],
+        'click',
+        true,
+        false
+      )
+      await doubleWait()
+      triggerEvent(
+        filter.querySelector('.el-table-filter__bottom button'),
+        'click',
+        true,
+        false
+      )
+      await doubleWait()
+
+      expect(
+        (wrapper.vm as ComponentPublicInstance & { filters: any }).filters
+      ).toEqual({
+        director: ['John Lasseter'],
+        release: ['1995-11-22'],
+      })
+      filter.parentNode.removeChild(filter)
+    })
+
     it('does not highlight an unconfirmed multiple filter', async () => {
       const btn = wrapper.find('.el-table__column-filter-trigger')
 
