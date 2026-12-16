@@ -2,6 +2,7 @@
 import { h, nextTick } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ElCheckbox from '@element-plus/components/checkbox'
+import ElConfigProvider from '@element-plus/components/config-provider'
 import triggerEvent from '@element-plus/test-utils/trigger-event'
 import { rAF } from '@element-plus/test-utils/tick'
 import { CaretBottom, CaretTop } from '@element-plus/icons-vue'
@@ -3794,5 +3795,96 @@ describe('Table.vue', () => {
     // destroyed thead
     expect(() => vi.runAllTimers()).not.toThrow()
     vi.useRealTimers()
+  })
+})
+
+describe('empty state config', () => {
+  it('renders the global empty render function', async () => {
+    const wrapper = mount({
+      components: {
+        ElConfigProvider,
+        ElTable,
+        ElTableColumn,
+      },
+      template: `
+        <el-config-provider :table="tableConfig">
+          <el-table :data="[]">
+            <el-table-column prop="name" label="Name" />
+          </el-table>
+        </el-config-provider>
+      `,
+      setup() {
+        return {
+          tableConfig: {
+            empty: () => h('div', { class: 'global-empty' }, 'Global Empty'),
+          },
+        }
+      },
+    })
+    await doubleWait()
+    expect(wrapper.find('.global-empty').exists()).toBe(true)
+    expect(wrapper.find('.el-table__empty-text').text()).toBe('Global Empty')
+    wrapper.unmount()
+  })
+
+  it('lets the local #empty slot override global config', async () => {
+    const wrapper = mount({
+      components: {
+        ElConfigProvider,
+        ElTable,
+        ElTableColumn,
+      },
+      template: `
+        <el-config-provider :table="tableConfig">
+          <el-table :data="[]">
+            <el-table-column prop="name" label="Name" />
+            <template #empty>
+              <div class="local-empty">Local Empty</div>
+            </template>
+          </el-table>
+        </el-config-provider>
+      `,
+      setup() {
+        return {
+          tableConfig: {
+            empty: () => h('div', { class: 'global-empty' }, 'Global Empty'),
+          },
+        }
+      },
+    })
+    await doubleWait()
+    expect(wrapper.find('.local-empty').exists()).toBe(true)
+    expect(wrapper.find('.global-empty').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('lets the local empty-text prop override global config', async () => {
+    const wrapper = mount({
+      components: {
+        ElConfigProvider,
+        ElTable,
+        ElTableColumn,
+      },
+      template: `
+        <el-config-provider :table="tableConfig">
+          <el-table :data="[]" empty-text="Local Empty Text">
+            <el-table-column prop="name" label="Name" />
+          </el-table>
+        </el-config-provider>
+      `,
+      setup() {
+        return {
+          tableConfig: {
+            empty: () => h('div', { class: 'global-empty' }, 'Global Empty'),
+          },
+        }
+      },
+    })
+    await doubleWait()
+    expect(wrapper.find('.el-table__empty-text').text()).toBe(
+      'Local Empty Text'
+    )
+    expect(wrapper.find('.global-empty').exists()).toBe(false)
+    wrapper.unmount()
   })
 })
