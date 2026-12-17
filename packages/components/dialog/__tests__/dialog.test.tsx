@@ -181,6 +181,24 @@ describe('Dialog.vue', () => {
     expect(wrapper.find('.test-footer-class').exists()).toBe(false)
   })
 
+  test.each([
+    { isComposing: true, keyCode: 27 },
+    { isComposing: false, keyCode: 229 },
+  ])('ignores Escape handled by the IME (%o)', async (options) => {
+    const wrapper = mount(<Dialog modelValue={true} />)
+    await nextTick()
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { code: EVENT_CODE.esc, ...options })
+    )
+    await nextTick()
+    expect(wrapper.vm.visible).toBe(true)
+
+    triggerEvent(document.body, 'keydown', EVENT_CODE.esc)
+    await nextTick()
+    expect(wrapper.vm.visible).toBe(false)
+  })
+
   test('should close the modal when pressing Escape when `closeOnPressEscape` is true', async () => {
     const onClose = vi.fn()
     const wrapper = mount(
