@@ -360,7 +360,7 @@ const formatEmit = (emitDayjs: Dayjs) => {
   if (showTime.value) return emitDayjs.millisecond(0)
   return emitDayjs.startOf('day')
 }
-const emit = (value: Dayjs | Dayjs[], ...args: any[]) => {
+const emit = (value: Dayjs | Dayjs[] | null | '', ...args: any[]) => {
   if (!value) {
     contextEmit('pick', value, ...args)
   } else if (isArray(value)) {
@@ -702,7 +702,19 @@ const getUnits = (date: Dayjs) => {
   }
 }
 
-const handleTimePick = (value: Dayjs, visible: boolean, first: boolean) => {
+const handleTimePick = (
+  value: Dayjs | null | '',
+  visible: boolean,
+  first: boolean
+) => {
+  if (!value) {
+    // restore the empty value the picker had when the panel was opened
+    emit(value, true)
+    if (!first) {
+      timePickerVisible.value = visible
+    }
+    return
+  }
   const { hour, minute, second } = getUnits(value)
   const parsedDateValue = extractFirst(props.parsedValue)
   const newDate = parsedDateValue

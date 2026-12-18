@@ -302,6 +302,66 @@ describe('DatePickerPanel', () => {
         expect(valueResult2.date()).toBe(2)
       })
 
+      it('cancel in time panel should not throw when value is null', async () => {
+        const value = ref<Date | string | null>(null)
+        const wrapper = mount(() => (
+          <DatePickerPanel
+            v-model={value.value}
+            type="datetime"
+            defaultValue={new Date(2026, 10, 30)}
+          />
+        ))
+
+        const timePanel = wrapper.findComponent({ name: 'panel-time-pick' })
+        expect(timePanel.exists()).toBe(true)
+        expect(timePanel.props('visible')).toBe(false)
+
+        const timeInput = wrapper.find(
+          '.el-date-picker__time-header > span:nth-child(2) input'
+        )
+        await timeInput.trigger('focus')
+        await nextTick()
+        expect(timePanel.props('visible')).toBe(true)
+
+        await wrapper.find('.el-time-panel__btn.cancel').trigger('click')
+        await nextTick()
+
+        expect(value.value).toBe(null)
+        expect(timePanel.props('visible')).toBe(false)
+        expect(
+          wrapper.findComponent(DatePickerPanel).emitted('update:modelValue') ??
+            []
+        ).toHaveLength(0)
+      })
+
+      it('cancel in time panel should restore null after an intermediate pick', async () => {
+        const value = ref<Date | string | null>(null)
+        const wrapper = mount(() => (
+          <DatePickerPanel
+            v-model={value.value}
+            type="datetime"
+            defaultValue={new Date(2026, 10, 30)}
+          />
+        ))
+
+        const timeInput = wrapper.find(
+          '.el-date-picker__time-header > span:nth-child(2) input'
+        )
+        await timeInput.trigger('focus')
+        await nextTick()
+
+        // changing the spinner emits an intermediate value
+        const spinner = wrapper.find('.el-time-spinner ul li.is-active')
+        ;(spinner.element.nextSibling as HTMLElement).click()
+        await nextTick()
+        expect(value.value).not.toBe(null)
+
+        await wrapper.find('.el-time-panel__btn.cancel').trigger('click')
+        await nextTick()
+
+        expect(value.value).toBe(null)
+      })
+
       it('now button: can not choose disabled date', async () => {
         const isDisable = true
         const value = ref('')
