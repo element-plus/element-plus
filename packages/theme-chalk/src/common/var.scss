@@ -1473,6 +1473,17 @@ $backtop: map.merge(
   $backtop
 );
 
+// Speed Dial
+$speed-dial: () !default;
+$speed-dial: map.merge(
+  (
+    'offset': 24px,
+    'gap': 8px,
+    'size': 48px,
+  ),
+  $speed-dial
+);
+
 // Link
 // css3 var in packages/theme-chalk/src/link.scss
 $link: () !default;

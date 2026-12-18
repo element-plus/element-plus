@@ -1,6 +1,9 @@
 import { readFile } from 'node:fs/promises'
+import { createSSRApp } from 'vue'
+import { renderToString } from '@vue/server-renderer'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 import puppeteer from 'puppeteer'
+import { ElSpeedDial, ID_INJECTION_KEY } from '../dist/element-plus'
 
 import type { Browser } from 'puppeteer'
 
@@ -25,6 +28,35 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close()
 })
+
+it.each(['up', 'down'] as const)(
+  'keeps speed dial actions reachable when opening %s in a short viewport',
+  async (direction) => {
+    const page = await browser.newPage()
+    try {
+      await page.setViewport({ width: 390, height: 240 })
+      const app = createSSRApp(ElSpeedDial, {
+        direction,
+        modelValue: true,
+        ariaLabel: 'Actions',
+        actions: Array.from({ length: 5 }, (_, i) => ({
+          value: i,
+          label: String(i + 1),
+        })),
+      }).provide(ID_INJECTION_KEY, { prefix: 1, current: 0 })
+      await page.setContent(await renderToString(app))
+      await page.addStyleTag({ content: documentCss })
+      const items = await page.$$('[role="menuitem"]')
+      expect(await items[0].isIntersectingViewport({ threshold: 1 })).toBe(true)
+      const last = items[items.length - 1]
+      expect(await last.isIntersectingViewport({ threshold: 1 })).toBe(false)
+      await last.scrollIntoView()
+      expect(await last.isIntersectingViewport({ threshold: 1 })).toBe(true)
+    } finally {
+      await page.close()
+    }
+  }
+)
 
 it.each(['document', 'shadow root'])(
   'applies theme CSS in the %s',
