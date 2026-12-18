@@ -1,6 +1,27 @@
 ## Changelog
 
 
+### 2.14.10
+
+_2026-12-18_
+
+#### Features
+
+- Theme-chalk add rgb channel css vars for color variants (#25122 by @zhixiaotong)
+- Components [backtop] support HTMLElement as target (#25203 by @eveningwater)
+
+#### Bug fixes
+
+- Docs make docs build pass with VitePress 2.0.0-alpha.21 (#25143 by @btea)
+- Components [transfer] use scrollbar component (#25094 by @wjp980108)
+- Components [date-picker] handle null value on time panel cancel (#25154 by @galtsevt)
+- Theme-chalk add an opt-in Shadow DOM theme (#25149 by @YunYouJun)
+- Components [date-picker-panel] fix error when disabling yearrange (#25209 by @wjp980108)
+
+#### Refactors
+
+- Theme-chalk replace deprecated color.alpha with color.channel (#25230 by @HaceraI)
+
 ### 2.14.9
 
 _2026-11-27_
