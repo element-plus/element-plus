@@ -66,6 +66,8 @@ type TableColumnCtx<T extends DefaultRow = DefaultRow> = {
   index: number | ((index: number) => number)
   sortOrders: (TableSortOrder | null)[]
   renderCell: (data: any) => VNode | VNode[]
+  // incremented when the slots rendered in body cells (`default` / `expand`) are replaced
+  cellSlotsRevision?: number
   colSpan: number
   rowSpan: number
   children?: TableColumnCtx<T>[]
