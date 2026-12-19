@@ -66,6 +66,7 @@ declare module 'vue' {
     ElPopper: typeof import('element-plus')['ElPopper']
     ElPopover: typeof import('element-plus')['ElPopover']
     ElProgress: typeof import('element-plus')['ElProgress']
+    ElQrCode: typeof import('element-plus')['ElQrCode']
     ElRadio: typeof import('element-plus')['ElRadio']
     ElRadioButton: typeof import('element-plus')['ElRadioButton']
     ElRadioGroup: typeof import('element-plus')['ElRadioGroup']

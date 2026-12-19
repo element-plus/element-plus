@@ -193,6 +193,13 @@ export default {
       confirmButtonText: 'Ок',
       cancelButtonText: 'Отмена',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Слайдер стрелка влево',
       rightArrow: 'Слайдер стрелка вправо',

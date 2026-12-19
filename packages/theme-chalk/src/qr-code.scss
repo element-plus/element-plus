@@ -1,0 +1,92 @@
+@use 'mixins/mixins' as *;
+
+@include b(qr-code) {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+
+  @include e(image) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  @include e(announcement) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  > .#{$namespace}-qr-code__status {
+    @include set-css-var-value(('result', 'padding'), 8px);
+    @include set-css-var-value(('result', 'icon-font-size'), 24px);
+    @include set-css-var-value(
+      ('result', 'title-font-size'),
+      getCssVar('font-size', 'base')
+    );
+    @include set-css-var-value(('result', 'title-margin-top'), 8px);
+    @include set-css-var-value(('result', 'extra-margin-top'), 8px);
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    color: getCssVar('text-color', 'primary');
+    background-color: getCssVar('fill-color', 'light');
+    border-radius: getCssVar('border-radius', 'base');
+    overflow-wrap: anywhere;
+
+    .#{$namespace}-icon.is-loading {
+      color: getCssVar('color-primary');
+    }
+
+    .#{$namespace}-result__icon {
+      display: flex;
+      font-size: getCssVar('result-icon-font-size');
+    }
+
+    @include when(icon-only) {
+      display: grid;
+      place-items: center;
+
+      .#{$namespace}-button {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        font-size: inherit;
+      }
+    }
+
+    @include when(compact) {
+      @include set-css-var-value(('result', 'padding'), 0);
+      @include set-css-var-value(('result', 'icon-font-size'), 14px);
+      @include set-css-var-value(
+        ('result', 'title-font-size'),
+        getCssVar('font-size', 'extra-small')
+      );
+      @include set-css-var-value(('result', 'title-margin-top'), 0);
+      @include set-css-var-value(('result', 'extra-margin-top'), 0);
+      line-height: 1;
+
+      .#{$namespace}-result__title {
+        max-width: 100%;
+
+        p {
+          letter-spacing: -0.025em;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+
+      .#{$namespace}-button {
+        padding: 0;
+      }
+    }
+  }
+}

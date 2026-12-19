@@ -196,6 +196,13 @@ export default {
       confirmButtonText: 'بله',
       cancelButtonText: 'خیر',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'پیکان به جهت چپ',
       rightArrow: 'پیکان چرخان به جهت راست',

@@ -191,6 +191,13 @@ export default {
       confirmButtonText: 'Có',
       cancelButtonText: 'Không',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Mũi tên qua trái',
       rightArrow: 'Mũi tên qua phải',

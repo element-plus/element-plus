@@ -194,6 +194,13 @@ export default {
       confirmButtonText: 'Evet',
       cancelButtonText: 'Hayır',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'Karuselin sol oku',
       rightArrow: 'Karuselin sağ oku',

@@ -190,6 +190,13 @@ export default {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
     },
+    qrcode: {
+      label: '二维码',
+      expired: '已过期',
+      loading: '加载中',
+      scanned: '已扫描',
+      refresh: '刷新',
+    },
     carousel: {
       leftArrow: '上一张幻灯片',
       rightArrow: '下一张幻灯片',

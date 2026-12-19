@@ -193,6 +193,13 @@ export default {
       confirmButtonText: 'כן',
       cancelButtonText: 'לא',
     },
+    qrcode: {
+      label: 'QR code', // to be translated
+      expired: 'Expired', // to be translated
+      loading: 'Loading', // to be translated
+      scanned: 'Scanned', // to be translated
+      refresh: 'Refresh', // to be translated
+    },
     carousel: {
       leftArrow: 'חץ שמאלי בקרוסלה',
       rightArrow: 'חץ ימני בקרוסלה',
