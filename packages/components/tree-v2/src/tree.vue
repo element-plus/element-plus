@@ -1,6 +1,12 @@
 <template>
   <div
-    :class="[ns.b(), { [ns.m('highlight-current')]: highlightCurrent }]"
+    :class="[
+      ns.b(),
+      {
+        [ns.m('highlight-current')]: highlightCurrent,
+        [ns.m('show-line')]: showLine,
+      },
+    ]"
     role="tree"
   >
     <fixed-size-list
@@ -17,6 +23,7 @@
       <template #default="{ data, index, style }">
         <el-tree-node
           :key="data[index].key"
+          v-bind="getNodeLineProps(data[index])"
           :style="style"
           :node="data[index]"
           :expanded="data[index].expanded"
@@ -102,6 +109,7 @@ const { t } = useLocale()
 const ns = useNamespace('tree')
 const {
   flattenTree,
+  getNodeLineProps,
   isNotEmpty,
   listRef,
   toggleExpand,

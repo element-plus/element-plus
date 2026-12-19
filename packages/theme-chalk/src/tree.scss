@@ -14,6 +14,84 @@
   color: getCssVar('tree-text-color');
   font-size: getCssVar('font-size', 'base');
 
+  @include m(show-line) {
+    .#{$namespace}-tree-node__indent {
+      display: flex;
+      align-self: stretch;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .#{$namespace}-tree-node__indent-unit {
+      position: relative;
+      flex-shrink: 0;
+
+      &.is-line::before {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 12px;
+        border-left: 1px solid getCssVar('tree-line-color');
+        content: '';
+      }
+    }
+
+    .#{$namespace}-tree-node__connector {
+      position: relative;
+      align-self: stretch;
+      flex-shrink: 0;
+      width: 0;
+      pointer-events: none;
+
+      &::before,
+      &::after {
+        position: absolute;
+        left: 12px;
+        border-left: 1px solid getCssVar('tree-line-color');
+        content: '';
+      }
+
+      &::before {
+        top: 0;
+        bottom: calc(50% + 6px);
+      }
+
+      &::after {
+        top: calc(50% + 6px);
+        bottom: 0;
+      }
+
+      &.is-first::before,
+      &.is-last::after {
+        display: none;
+      }
+
+      &.is-leaf {
+        &::before {
+          bottom: 0;
+        }
+
+        &::after {
+          display: block;
+          top: 50%;
+          bottom: auto;
+          width: 12px;
+          border-left: none;
+          border-top: 1px solid getCssVar('tree-line-color');
+        }
+
+        &.is-first::before {
+          display: block;
+          top: 50%;
+        }
+
+        &.is-last::before {
+          bottom: 50%;
+        }
+      }
+    }
+  }
+
   @include e(empty-block) {
     position: relative;
     min-height: 60px;
