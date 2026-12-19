@@ -120,7 +120,7 @@ tree-v2/filter
 | scrollbar-always-on ^(2.10.4) | always show scrollbar                                                                                                                        | ^[boolean]                                                                  | false   |
 | height                        | height of the tree                                                                                                                           | ^[number]                                                                   | 200     |
 
-### props
+### props{#props}
 
 | Attribute      | Description                                                                          | Type                                                                                                | Default  |
 | -------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | -------- |

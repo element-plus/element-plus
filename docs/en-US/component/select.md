@@ -199,7 +199,7 @@ select/custom-label
 
 ## Select API
 
-### Select Attributes
+### Select Attributes{#select-attributes}
 
 | Name                                  | Description                                                                                                                              | Type                                                                                                                                                                        | Default                                        |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
@@ -263,7 +263,7 @@ select/custom-label
 
 :::
 
-### props
+### props{#props}
 
 | Attribute         | Description                                                     | Type      | Default  |
 | ----------------- | --------------------------------------------------------------- | --------- | -------- |
@@ -272,7 +272,7 @@ select/custom-label
 | options ^(2.11.0) | specify which key of node object is used as the node's children | ^[string] | options  |
 | disabled          | specify which key of node object is used as the node's disabled | ^[string] | disabled |
 
-### tag-tooltip ^(2.13.3)
+### tag-tooltip ^(2.13.3){#tag-tooltip}
 
 :::tip Fallback Mechanism
 
@@ -307,7 +307,7 @@ When appending the Tooltip to a custom container (via the `append-to` attribute)
 | auto-close          | timeout in milliseconds to hide tooltip                                                                              | ^[number]                                                                                                                                                                   | —                                  |
 | offset              | offset of the Tooltip                                                                                                | ^[number]                                                                                                                                                                   | —                                  |
 
-### Select Events
+### Select Events{#select-events}
 
 | Name                  | Description                                                   | Type                                                                     |
 | --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -320,7 +320,7 @@ When appending the Tooltip to a custom container (via the `append-to` attribute)
 | popup-scroll ^(2.9.4) | triggers when dropdown scrolls                                | ^[Function]`(data:{scrollTop: number, scrollLeft: number}) => void`      |
 | end-reached ^(2.14.0) | triggers when dropdown scroll reaches an end                  | ^[Function]`(direction: 'top' \| 'bottom' \| 'left' \| 'right') => void` |
 
-### Select Slots
+### Select Slots{#select-slots}
 
 | Name             | Description                                                                                     | Subtags                                                                                                               |
 | ---------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -333,7 +333,7 @@ When appending the Tooltip to a custom container (via the `append-to` attribute)
 | loading ^(2.5.2) | content as Select loading                                                                       | —                                                                                                                     |
 | label ^(2.7.4)   | content as Select label. `index` introduced in ^(2.11.2)                                        | ^[object]`{ index: number, label: string \| any, value: string \| any }`                                              |
 
-### Select Exposes
+### Select Exposes{#select-exposes}
 
 | Name                   | Description                                     | Type                                       |
 | ---------------------- | ----------------------------------------------- | ------------------------------------------ |

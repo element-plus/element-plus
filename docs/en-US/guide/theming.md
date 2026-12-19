@@ -329,7 +329,7 @@ el.style['--el-color-primary'] = 'red'
 If you want a more elegant way, check this out.
 [useCssVar | VueUse](https://vueuse.org/core/usecssvar/)
 
-## Shadow DOM ^(2.14.10)
+## Shadow DOM ^(2.14.10){#shadow-dom}
 
 Load `element-plus/theme-chalk/shadow/index.css` inside a shadow root to give it an independent theme. This stylesheet includes the component styles and both color schemes.
 

@@ -91,7 +91,7 @@ scrollbar/manual-scroll
 
 :::
 
-## Infinite scroll ^(2.10.0)
+## Infinite scroll ^(2.10.0){#infinite-scroll}
 
 :::demo `end-reached` is triggered when the scrollbar reaches the end. It can be used as an infinite scroll.
 

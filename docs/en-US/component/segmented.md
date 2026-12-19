@@ -95,7 +95,7 @@ segmented/custom-style
 | aria-label ^(a11y)       | native `aria-label` attribute                  | ^[string]                                      | —          |
 | direction ^(2.8.7)       | display direction                              | ^[enum]`'horizontal' \| 'vertical'`            | horizontal |
 
-### props
+### props{#props}
 
 | Attribute | Description                                                     | Type      | Default  |
 | --------- | --------------------------------------------------------------- | --------- | -------- |
