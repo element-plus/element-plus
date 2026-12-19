@@ -8,7 +8,9 @@ import type { CheckboxProps, CheckboxValueType } from './checkbox'
 import type { ComponentSize } from '@element-plus/constants'
 import type { AriaProps } from '@element-plus/hooks'
 
-export type CheckboxGroupValueType = Exclude<CheckboxValueType, boolean>[]
+export type CheckboxGroupValueType = (
+  Exclude<CheckboxValueType, boolean> | object
+)[]
 
 export interface CheckboxGroupProps extends Pick<AriaProps, 'ariaLabel'> {
   /**
@@ -130,7 +132,7 @@ export const checkboxGroupProps = buildProps({
 
 export const checkboxGroupEmits = {
   [UPDATE_MODEL_EVENT]: (val: CheckboxGroupValueType) => isArray(val),
-  change: (val: CheckboxValueType[]) => isArray(val),
+  change: (val: CheckboxGroupValueType) => isArray(val),
 }
 
 /**
