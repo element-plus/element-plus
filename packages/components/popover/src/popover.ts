@@ -6,7 +6,7 @@ import {
 } from '@element-plus/components/tooltip'
 import { dropdownProps } from '@element-plus/components/dropdown'
 import { popperArrowPropsDefaults } from '@element-plus/components/popper'
-import { omit } from 'lodash-unified'
+import { omit } from 'es-toolkit/compat'
 
 import type { UseTooltipProps } from '@element-plus/components/tooltip'
 import type { ExtractPublicPropTypes } from 'vue'
