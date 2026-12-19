@@ -2,22 +2,22 @@ export default {
   name: 'id',
   el: {
     breadcrumb: {
-      label: 'Breadcrumb', // to be translated
+      label: 'Jalur navigasi',
     },
     colorpicker: {
       confirm: 'Pilih',
       clear: 'Kosongkan',
-      defaultLabel: 'color picker', // to be translated
+      defaultLabel: 'Pemilih warna',
       description:
-        'current color is {color}. press enter to select a new color.', // to be translated
-      alphaLabel: 'pick alpha value', // to be translated
-      alphaDescription: 'alpha {alpha}, current color is {color}', // to be translated
-      hueLabel: 'pick hue value', // to be translated
-      hueDescription: 'hue {hue}, current color is {color}', // to be translated
-      svLabel: 'pick saturation and brightness value', // to be translated
+        'Warna saat ini {color}. Tekan Enter untuk memilih warna baru.',
+      alphaLabel: 'Atur opasitas',
+      alphaDescription: 'Opasitas {alpha}%, warna saat ini {color}',
+      hueLabel: 'Atur rona warna',
+      hueDescription: 'Rona {hue}°, warna saat ini {color}',
+      svLabel: 'Atur saturasi dan kecerahan',
       svDescription:
-        'saturation {saturation}, brightness {brightness}, current color is {color}', // to be translated
-      predefineDescription: 'select {value} as the color', // to be translated
+        'Saturasi {saturation}%, kecerahan {brightness}%, warna saat ini {color}',
+      predefineDescription: 'Pilih warna {value}',
     },
     datepicker: {
       now: 'Sekarang',
@@ -26,11 +26,14 @@ export default {
       clear: 'Kosongkan',
       confirm: 'Ya',
       dateTablePrompt:
-        'Use the arrow keys and enter to select the day of the month', // to be translated
-      monthTablePrompt: 'Use the arrow keys and enter to select the month', // to be translated
-      quarterTablePrompt: 'Use the arrow keys and enter to select the quarter', // to be translated
-      yearTablePrompt: 'Use the arrow keys and enter to select the year', // to be translated
-      selectedDate: 'Selected date', // to be translated
+        'Gunakan tombol panah, lalu tekan Enter untuk memilih tanggal',
+      monthTablePrompt:
+        'Gunakan tombol panah, lalu tekan Enter untuk memilih bulan',
+      quarterTablePrompt:
+        'Gunakan tombol panah, lalu tekan Enter untuk memilih triwulan',
+      yearTablePrompt:
+        'Gunakan tombol panah, lalu tekan Enter untuk memilih tahun',
+      selectedDate: 'Tanggal yang dipilih',
       selectDate: 'Pilih tanggal',
       selectTime: 'Pilih waktu',
       startDate: 'Tanggal Mulai',
@@ -64,13 +67,13 @@ export default {
         sat: 'Sab',
       },
       weeksFull: {
-        sun: 'Sunday', // to be translated
-        mon: 'Monday', // to be translated
-        tue: 'Tuesday', // to be translated
-        wed: 'Wednesday', // to be translated
-        thu: 'Thursday', // to be translated
-        fri: 'Friday', // to be translated
-        sat: 'Saturday', // to be translated
+        sun: 'Minggu',
+        mon: 'Senin',
+        tue: 'Selasa',
+        wed: 'Rabu',
+        thu: 'Kamis',
+        fri: 'Jumat',
+        sat: 'Sabtu',
       },
       months: {
         jan: 'Jan',
@@ -91,8 +94,8 @@ export default {
       characters: '{count} / {max} karakter',
     },
     inputNumber: {
-      decrease: 'decrease number', // to be translated
-      increase: 'increase number', // to be translated
+      decrease: 'Kurangi nilai',
+      increase: 'Tambah nilai',
     },
     select: {
       loading: 'Memuat',
@@ -104,7 +107,7 @@ export default {
       loading: 'Memuat',
     },
     dropdown: {
-      toggleDropdown: 'Toggle Dropdown', // to be translated
+      toggleDropdown: 'Buka atau tutup menu',
     },
     cascader: {
       noMatch: 'Tidak ada data yg cocok',
@@ -117,27 +120,27 @@ export default {
       pagesize: '/halaman',
       total: 'Total {total}',
       pageClassifier: '',
-      page: 'Page', // to be translated
-      prev: 'Go to previous page', // to be translated
-      next: 'Go to next page', // to be translated
-      currentPage: 'page {pager}', // to be translated
-      prevPages: 'Previous {pager} pages', // to be translated
-      nextPages: 'Next {pager} pages', // to be translated
+      page: 'Halaman',
+      prev: 'Buka halaman sebelumnya',
+      next: 'Buka halaman berikutnya',
+      currentPage: 'Halaman {pager}',
+      prevPages: 'Mundur {pager} halaman',
+      nextPages: 'Maju {pager} halaman',
       deprecationWarning:
         'Penggunaan yang tidak akan digunakan lagi terdeteksi, silakan lihat dokumentasi el-pagination untuk lebih jelasnya',
     },
     dialog: {
-      close: 'Close this dialog', // to be translated
+      close: 'Tutup dialog ini',
     },
     drawer: {
-      close: 'Close this dialog', // to be translated
+      close: 'Tutup panel samping',
     },
     messagebox: {
       title: 'Pesan',
       confirm: 'Ya',
       cancel: 'Batal',
       error: 'Masukan ilegal',
-      close: 'Close this dialog', // to be translated
+      close: 'Tutup kotak pesan',
     },
     upload: {
       deleteTip: 'Tekan hapus untuk melanjutkan',
@@ -146,9 +149,9 @@ export default {
       continue: 'Lanjutkan',
     },
     slider: {
-      defaultLabel: 'slider between {min} and {max}', // to be translated
-      defaultRangeStartLabel: 'pick start value', // to be translated
-      defaultRangeEndLabel: 'pick end value', // to be translated
+      defaultLabel: 'Pilih nilai antara {min} dan {max}',
+      defaultRangeStartLabel: 'Atur nilai awal',
+      defaultRangeEndLabel: 'Atur nilai akhir',
     },
     table: {
       emptyText: 'Tidak ada data',
@@ -156,21 +159,21 @@ export default {
       resetFilter: 'Atur ulang',
       clearFilter: 'Semua',
       sumText: 'Jumlah',
-      selectAllLabel: 'Select all rows', // to be translated
-      selectRowLabel: 'Select this row', // to be translated
-      expandRowLabel: 'Expand this row', // to be translated
-      collapseRowLabel: 'Collapse this row', // to be translated
-      sortLabel: 'Sort by {column}', // to be translated
-      filterLabel: 'Filter by {column}', // to be translated
+      selectAllLabel: 'Pilih semua baris',
+      selectRowLabel: 'Pilih baris ini',
+      expandRowLabel: 'Perluas baris ini',
+      collapseRowLabel: 'Ciutkan baris ini',
+      sortLabel: 'Urutkan berdasarkan {column}',
+      filterLabel: 'Saring berdasarkan {column}',
     },
     tag: {
-      close: 'Close this tag', // to be translated
+      close: 'Tutup tag ini',
     },
     tour: {
-      next: 'Next', // to be translated
-      previous: 'Previous', // to be translated
-      finish: 'Finish', // to be translated
-      close: 'Close this dialog', // to be translated
+      next: 'Berikutnya',
+      previous: 'Sebelumnya',
+      finish: 'Selesai',
+      close: 'Tutup panduan',
     },
     tree: {
       emptyText: 'Tidak ada data',
@@ -194,13 +197,13 @@ export default {
       cancelButtonText: 'Tidak',
     },
     carousel: {
-      leftArrow: 'Carousel arrow left', // to be translated
-      rightArrow: 'Carousel arrow right', // to be translated
-      indicator: 'Carousel switch to index {index}', // to be translated
+      leftArrow: 'Tampilkan slide sebelumnya',
+      rightArrow: 'Tampilkan slide berikutnya',
+      indicator: 'Tampilkan slide ke-{index}',
     },
     inputOTP: {
-      groupLabel: 'OTP Input', // to be translated
-      defaultLabel: 'Please enter OTP character {index}', // to be translated
+      groupLabel: 'Kode OTP',
+      defaultLabel: 'Masukkan karakter ke-{index} dari kode OTP',
     },
   },
 }
