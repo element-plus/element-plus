@@ -660,6 +660,13 @@
     .#{$namespace}-table__body td.#{$namespace}-table__cell {
       transition: background-color 0.25s ease 1ms; // #23955
     }
+
+    // Use a concrete starting color when rows appear under the pointer (#25231).
+    :where(.#{$namespace}-table__body)
+      :where(tr.#{$namespace}-table__row)
+      > td.#{$namespace}-table__cell {
+      background-color: inherit;
+    }
   }
 
   @include m(enable-row-hover) {
