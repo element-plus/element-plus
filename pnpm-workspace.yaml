@@ -55,3 +55,4 @@ minimumReleaseAgeExclude:
   - '@element-plus/*'
   - eslint-scope@9.1.3
   - eslint@10.17.0
+  - vue-router@5.7.6

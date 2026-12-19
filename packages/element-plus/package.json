@@ -111,7 +111,7 @@
   "devDependencies": {
     "@types/node": "*",
     "vue": "catalog:",
-    "vue-router": "^5.7.5"
+    "vue-router": "^5.7.6"
   },
   "vetur": {
     "tags": "tags.json",
