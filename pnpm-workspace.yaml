@@ -13,7 +13,7 @@ allowBuilds:
 catalog:
   '@ctrl/tinycolor': ^4.3.2
   '@element-plus/icons-vue': ^2.3.2
-  '@floating-ui/dom': ^1.8.0
+  '@floating-ui/dom': ^1.8.1
   '@popperjs/core': npm:@sxzz/popperjs-es@^2.11.8
   '@vitejs/plugin-vue': ^6.1.2
   '@vitejs/plugin-vue-jsx': ^5.1.8
@@ -25,7 +25,7 @@ catalog:
   normalize-wheel-es: ^1.2.0
   prettier: ^3.10.3
   vue: 3.5.25
-  vue-component-type-helpers: ^3.4.1
+  vue-component-type-helpers: ^3.4.3
   tsx: ^4.23.16
   typescript: ~6.0.3
   # vitest: ^2.0.5
