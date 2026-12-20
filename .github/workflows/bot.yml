@@ -44,7 +44,7 @@ jobs:
         if: |
           steps.agentscan.outputs.classification == 'automation' ||
           steps.agentscan.outputs.community-flagged == 'true'
-        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # v1.1.1
+        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # 1.1.1
         with:
           actions: 'maintain-comment'
           pr-number: ${{ github.event.pull_request.number }}
@@ -113,7 +113,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment
-        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # v1.1.1
+        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # 1.1.1
         with:
           actions: 'maintain-comment'
           pr-number: ${{ github.event.pull_request.number }}
