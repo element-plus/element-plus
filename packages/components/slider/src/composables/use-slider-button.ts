@@ -61,6 +61,7 @@ export const useSliderButton = (
     min,
     max,
     step,
+    reverse,
     showTooltip,
     persistent,
     precision,
@@ -88,8 +89,8 @@ export const useSliderButton = (
 
   const wrapperStyle: ComputedRef<CSSProperties> = computed(() => {
     return props.vertical
-      ? { bottom: currentPosition.value }
-      : { left: currentPosition.value }
+      ? { [reverse.value ? 'top' : 'bottom']: currentPosition.value }
+      : { [reverse.value ? 'right' : 'left']: currentPosition.value }
   })
 
   const shouldMoveToMark = computed(() => {
@@ -220,12 +221,16 @@ export const useSliderButton = (
 
     switch (code) {
       case EVENT_CODE.left:
+        reverse.value && !props.vertical ? onRightKeyDown() : onLeftKeyDown()
+        break
       case EVENT_CODE.down:
-        onLeftKeyDown()
+        reverse.value && props.vertical ? onRightKeyDown() : onLeftKeyDown()
         break
       case EVENT_CODE.right:
+        reverse.value && !props.vertical ? onLeftKeyDown() : onRightKeyDown()
+        break
       case EVENT_CODE.up:
-        onRightKeyDown()
+        reverse.value && props.vertical ? onLeftKeyDown() : onRightKeyDown()
         break
       case EVENT_CODE.home:
         onHomeKeyDown()
@@ -290,7 +295,8 @@ export const useSliderButton = (
         initData.currentX = clientX
         diff = ((initData.currentX - initData.startX) / sliderSize.value) * 100
       }
-      initData.newPosition = initData.startPosition + diff
+      initData.newPosition =
+        initData.startPosition + (reverse.value ? -diff : diff)
       setPosition(initData.newPosition)
     }
   }

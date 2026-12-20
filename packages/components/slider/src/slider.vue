@@ -218,6 +218,7 @@ const sliderKls = computed(() => [
   ns.b(),
   ns.m(sliderWrapperSize.value),
   ns.is('vertical', props.vertical),
+  ns.is('reverse', props.reverse),
   { [ns.m('with-input')]: renderInput.value },
 ])
 
