@@ -27,8 +27,31 @@
   >
     <div
       :class="ns.be('node', 'content')"
-      :style="{ paddingLeft: (node.level - 1) * tree.props.indent + 'px' }"
+      :style="{
+        paddingLeft: tree.props.showLine
+          ? '0px'
+          : (node.level - 1) * tree.props.indent + 'px',
+      }"
     >
+      <template v-if="tree.props.showLine">
+        <span :class="ns.be('node', 'indent')" aria-hidden="true">
+          <span
+            v-for="(line, index) in ancestorLines"
+            :key="index"
+            :class="[ns.be('node', 'indent-unit'), ns.is('line', line)]"
+            :style="{ width: tree.props.indent + 'px' }"
+          />
+        </span>
+        <span
+          :class="[
+            ns.be('node', 'connector'),
+            ns.is('leaf', node.isLeaf),
+            ns.is('first', isFirst),
+            ns.is('last', isLast),
+          ]"
+          aria-hidden="true"
+        />
+      </template>
       <el-icon
         v-if="tree.props.icon || CaretRight"
         :class="[
@@ -74,6 +97,8 @@
           :render-after-expand="renderAfterExpand"
           :show-checkbox="showCheckbox"
           :node="child"
+          :ancestor-lines="childAncestorLines"
+          :is-last="child === lastVisibleChild"
           :accordion="accordion"
           :props="props"
           @node-expand="handleChildNodeExpand"
@@ -85,6 +110,7 @@
 
 <script lang="ts">
 import {
+  computed,
   defineComponent,
   getCurrentInstance,
   inject,
@@ -93,6 +119,7 @@ import {
   ref,
   watch,
 } from 'vue'
+import { findLast } from 'lodash-unified'
 import { debugWarn, isFunction, isString } from '@element-plus/utils'
 import ElCollapseTransition from '@element-plus/components/collapse-transition'
 import ElCheckbox from '@element-plus/components/checkbox'
@@ -132,6 +159,12 @@ export default defineComponent({
     renderContent: Function,
     renderAfterExpand: Boolean,
     showCheckbox: Boolean,
+    ancestorLines: {
+      type: Array as PropType<boolean[]>,
+      default: () => [],
+    },
+    isFirst: Boolean,
+    isLast: Boolean,
   },
   emits: ['node-expand'],
   setup(props, ctx) {
@@ -145,6 +178,14 @@ export default defineComponent({
     const node$ = ref<HTMLElement>()
     const dragEvents = inject(dragEventsKey)!
     const instance = getCurrentInstance()
+    const lastVisibleChild = computed(() =>
+      tree.props.showLine
+        ? findLast(props.node.childNodes, (node) => node.visible)
+        : undefined
+    )
+    const childAncestorLines = computed(() =>
+      tree.props.showLine ? [...props.ancestorLines, !props.isLast] : []
+    )
 
     provide(NODE_INSTANCE_INJECTION_KEY, instance)
     if (!tree) {
@@ -343,6 +384,8 @@ export default defineComponent({
       tree,
       expanded,
       childNodeRendered,
+      lastVisibleChild,
+      childAncestorLines,
       oldChecked,
       oldIndeterminate,
       getNodeKey,

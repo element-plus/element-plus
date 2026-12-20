@@ -74,6 +74,7 @@ export const treeProps = buildProps({
   },
   highlightCurrent: Boolean,
   showCheckbox: Boolean,
+  showLine: Boolean,
   defaultCheckedKeys: {
     type: definePropType<TreeKey[]>(Array),
     default: () => mutable([] as const),
@@ -137,6 +138,12 @@ export const treeNodeProps = buildProps({
   current: Boolean,
   hiddenExpandIcon: Boolean,
   itemSize,
+  ancestorLines: {
+    type: definePropType<boolean[]>(Array),
+    default: () => [],
+  },
+  isFirst: Boolean,
+  isLast: Boolean,
 } as const)
 
 export const treeNodeContentProps = buildProps({
