@@ -14,7 +14,8 @@ export default {
       hueLabel: 'o pana e nasin kule',
       hueDescription: 'nasin kule li {hue}. kule ni li {color}',
       svLabel: '  o pana e wawa kule e suno kule',
-      svDescription: 'wawa kule li {saturation}. suno kule li {brightness}. kule ni li {color}',
+      svDescription:
+        'wawa kule li {saturation}. suno kule li {brightness}. kule ni li {color}',
       predefineDescription: 'o pana e kule {value}',
     },
     datepicker: {
@@ -23,10 +24,14 @@ export default {
       cancel: 'o pini',
       clear: 'o weka',
       confirm: 'pona',
-      dateTablePrompt: 'kepeken nena pi nasin tawa en nena Enter la sina ken pana e suno',
-      monthTablePrompt: 'kepeken nena pi nasin tawa en nena Enter la sina ken pana e mun',
-      quarterTablePrompt: 'kepeken nena pi nasin tawa en nena Enter la sina ken pana e tenpo pi mun 3',
-      yearTablePrompt: 'kepeken nena pi nasin tawa en nena Enter la sina ken pana e sike',
+      dateTablePrompt:
+        'kepeken nena pi nasin tawa en nena Enter la sina ken pana e suno',
+      monthTablePrompt:
+        'kepeken nena pi nasin tawa en nena Enter la sina ken pana e mun',
+      quarterTablePrompt:
+        'kepeken nena pi nasin tawa en nena Enter la sina ken pana e tenpo pi mun 3',
+      yearTablePrompt:
+        'kepeken nena pi nasin tawa en nena Enter la sina ken pana e sike',
       selectedDate: 'suno ni',
       selectDate: 'o pana e suno',
       selectTime: 'o pana e tenpo',
