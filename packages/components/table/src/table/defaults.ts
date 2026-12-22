@@ -342,6 +342,7 @@ interface TableConfigContext {
   tooltipEffect?: string
   tooltipOptions?: TableOverflowTooltipOptions
   tooltipFormatter?: TableOverflowTooltipFormatter<any>
+  empty?: () => VNode
 }
 
 interface TableEmits<T extends DefaultRow = DefaultRow> {
