@@ -1,9 +1,10 @@
 import { nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, test } from 'vitest'
+import { expectTypeOf } from 'expect-type'
 import { ElForm, ElFormItem } from '@element-plus/components/form'
 import Radio from '../src/radio.vue'
-import RadioGroup from '../src/radio-group.vue'
+import { ElRadioGroup as RadioGroup } from '../index'
 import RadioButton from '../src/radio-button.vue'
 
 import type { RadioProps } from '../src/radio'
@@ -145,11 +146,14 @@ describe('Radio group', () => {
   it('change event', async () => {
     const radio = ref(3)
     const data = ref<RadioProps['modelValue']>(0)
-    function onChange(val: RadioProps['modelValue']) {
-      data.value = val
-    }
     const wrapper = mount(() => (
-      <RadioGroup v-model={radio.value} onChange={onChange}>
+      <RadioGroup
+        v-model={radio.value}
+        onChange={(value) => {
+          expectTypeOf(value).toEqualTypeOf<RadioProps['modelValue']>()
+          data.value = value
+        }}
+      >
         <Radio value={3}>3</Radio>
         <Radio value={6} ref="radio2">
           6
@@ -206,6 +210,25 @@ describe('Radio group', () => {
     expect(radio1.classes()).toContain('is-active')
   })
 
+  it('infers the event payload from the option values', async () => {
+    type Mode = 'list' | 'grid'
+    const mode = ref<Mode>('list')
+    const options: { value: Mode }[] = [{ value: 'list' }, { value: 'grid' }]
+    const wrapper = mount(() => (
+      <RadioGroup
+        options={options}
+        modelValue={mode.value}
+        onUpdate:modelValue={(value) => {
+          expectTypeOf(value).toEqualTypeOf<Mode>()
+          mode.value = value
+        }}
+        onChange={(value) => expectTypeOf(value).toEqualTypeOf<Mode>()}
+      />
+    ))
+    await wrapper.findAll('.el-radio')[1].trigger('click')
+    expect(mode.value).toBe('grid')
+  })
+
   it('renders el-radio-group using default option fields', async () => {
     const radio = ref(3)
     const options = [
@@ -254,6 +277,7 @@ describe('Radio group', () => {
         v-model={radio.value}
         options={options}
         props={{ value: 'id' }}
+        onChange={(value) => expectTypeOf(value).toEqualTypeOf<number>()}
       />
     ))
     await nextTick()
