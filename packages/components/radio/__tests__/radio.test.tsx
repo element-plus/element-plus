@@ -229,6 +229,43 @@ describe('Radio group', () => {
     expect(mode.value).toBe('grid')
   })
 
+  it('rejects a model that excludes an option value', async () => {
+    const options = [{ value: 'list' }, { value: 'other' }] as const
+    const mode = ref<'list' | 'grid'>('list')
+    const wrapper = mount(() => (
+      <RadioGroup
+        options={options}
+        modelValue={mode.value}
+        onUpdate:modelValue={(value) => {
+          // @ts-expect-error The group can also emit 'other'.
+          mode.value = value
+        }}
+      />
+    ))
+    await wrapper.findAll('.el-radio')[1].trigger('click')
+    expect(mode.value).toBe('other')
+  })
+
+  it('includes the default value when the alias is optional', async () => {
+    const aliases: { value?: 'id' } = {}
+    const options = [{ value: 'list', id: 42 }] as const
+    const selected = ref<'list' | 42>()
+    const wrapper = mount(() => (
+      <RadioGroup
+        options={options}
+        props={aliases}
+        modelValue={selected.value}
+        onUpdate:modelValue={(value) => {
+          expectTypeOf(value).toEqualTypeOf<'list' | 42>()
+          selected.value = value
+        }}
+        onChange={(value) => expectTypeOf(value).toEqualTypeOf<'list' | 42>()}
+      />
+    ))
+    await wrapper.find('.el-radio').trigger('click')
+    expect(selected.value).toBe('list')
+  })
+
   it('renders el-radio-group using default option fields', async () => {
     const radio = ref(3)
     const options = [
