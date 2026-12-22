@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   focusFirstDescendant,
   getEdges,
   obtainAllFocusableElements,
   tryFocus,
+  useFocusReason,
 } from '../src/utils'
 
 describe('focus-trap utils', () => {
@@ -87,5 +90,48 @@ describe('focus-trap utils', () => {
       tryFocus(null)
       expect(document.activeElement).toBe(activeElement)
     })
+  })
+})
+
+describe('useFocusReason', () => {
+  it('keeps document listeners when a user unmounts before mounting', async () => {
+    const addEventListener = vi.spyOn(document, 'addEventListener')
+    const show = ref(false)
+    // The child asks the parent to remove it during its own setup, so it is
+    // unmounted before its mounted hook runs.
+    const EarlyUnmount = defineComponent({
+      setup() {
+        useFocusReason()
+        show.value = false
+        return () => h('div')
+      },
+    })
+    const wrapper = mount(
+      defineComponent({
+        setup: () => () => (show.value ? h(EarlyUnmount) : h('div')),
+      })
+    )
+    show.value = true
+    await nextTick()
+    wrapper.unmount()
+    addEventListener.mockClear()
+
+    const Normal = defineComponent({
+      setup() {
+        useFocusReason()
+        return () => h('div')
+      },
+    })
+    const normalWrapper = mount(Normal)
+    expect(addEventListener).toHaveBeenCalledWith(
+      'mousedown',
+      expect.any(Function)
+    )
+    expect(addEventListener).toHaveBeenCalledWith(
+      'keydown',
+      expect.any(Function)
+    )
+    normalWrapper.unmount()
+    addEventListener.mockRestore()
   })
 })

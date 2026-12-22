@@ -164,6 +164,8 @@ export const useFocusReason = (): {
   lastUserFocusTimestamp: typeof lastUserFocusTimestamp
   lastAutomatedFocusTimestamp: typeof lastAutomatedFocusTimestamp
 } => {
+  let registered = false
+
   onMounted(() => {
     if (focusReasonUserCount === 0) {
       document.addEventListener('mousedown', notifyFocusReasonPointer)
@@ -171,9 +173,14 @@ export const useFocusReason = (): {
       document.addEventListener('keydown', notifyFocusReasonKeydown)
     }
     focusReasonUserCount++
+    registered = true
   })
 
   onBeforeUnmount(() => {
+    // A component can unmount before its mounted hook runs; only users that
+    // actually registered may decrement the shared count.
+    if (!registered) return
+    registered = false
     focusReasonUserCount--
     if (focusReasonUserCount <= 0) {
       document.removeEventListener('mousedown', notifyFocusReasonPointer)
