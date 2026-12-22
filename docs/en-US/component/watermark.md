@@ -63,7 +63,7 @@ watermark/custom
 | gap     | The spacing between watermarks                                                                  | ^[array]`[number, number]`   | \[100, 100\]               |
 | offset  | The offset of the watermark from the upper left corner of the container. The default is `gap/2` | ^[array]`[number, number]`   | \[gap\[0\]/2, gap\[1\]/2\] |
 
-### Font
+### Font{#font}
 
 | Name              | Description   | Type                                                                                 | Default         |
 | ----------------- | ------------- | ------------------------------------------------------------------------------------ | --------------- |
