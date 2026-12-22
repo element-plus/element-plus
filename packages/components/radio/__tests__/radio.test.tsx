@@ -246,25 +246,27 @@ describe('Radio group', () => {
     expect(mode.value).toBe('other')
   })
 
-  it('includes the default value when the alias is optional', async () => {
-    const aliases: { value?: 'id' } = {}
-    const options = [{ value: 'list', id: 42 }] as const
-    const selected = ref<'list' | 42>()
-    const wrapper = mount(() => (
-      <RadioGroup
-        options={options}
-        props={aliases}
-        modelValue={selected.value}
-        onUpdate:modelValue={(value) => {
-          expectTypeOf(value).toEqualTypeOf<'list' | 42>()
-          selected.value = value
-        }}
-        onChange={(value) => expectTypeOf(value).toEqualTypeOf<'list' | 42>()}
-      />
-    ))
-    await wrapper.find('.el-radio').trigger('click')
-    expect(selected.value).toBe('list')
-  })
+  it.each([{}, { value: undefined }])(
+    'uses the default value key for %o',
+    async (aliases: { value?: 'id' }) => {
+      const options = [{ value: 'list', id: 42, label: 'manual' }] as const
+      const selected = ref<'list' | 42>()
+      const wrapper = mount(() => (
+        <RadioGroup
+          options={options}
+          props={aliases}
+          modelValue={selected.value}
+          onUpdate:modelValue={(value) => {
+            expectTypeOf(value).toEqualTypeOf<'list' | 42>()
+            selected.value = value
+          }}
+          onChange={(value) => expectTypeOf(value).toEqualTypeOf<'list' | 42>()}
+        />
+      ))
+      await wrapper.find('.el-radio').trigger('click')
+      expect(selected.value).toBe('list')
+    }
+  )
 
   it('renders el-radio-group using default option fields', async () => {
     const radio = ref(3)
