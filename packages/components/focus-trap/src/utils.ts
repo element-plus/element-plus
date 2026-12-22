@@ -164,6 +164,12 @@ export const useFocusReason = (): {
   lastUserFocusTimestamp: typeof lastUserFocusTimestamp
   lastAutomatedFocusTimestamp: typeof lastAutomatedFocusTimestamp
 } => {
+  // An instance that is unmounted before it ever mounts never runs onMounted,
+  // but onBeforeUnmount still fires. Track whether this instance actually
+  // registered, so a skipped mount does not leave the shared counter negative
+  // and permanently drop the document listeners.
+  let registered = false
+
   onMounted(() => {
     if (focusReasonUserCount === 0) {
       document.addEventListener('mousedown', notifyFocusReasonPointer)
@@ -171,9 +177,12 @@ export const useFocusReason = (): {
       document.addEventListener('keydown', notifyFocusReasonKeydown)
     }
     focusReasonUserCount++
+    registered = true
   })
 
   onBeforeUnmount(() => {
+    if (!registered) return
+    registered = false
     focusReasonUserCount--
     if (focusReasonUserCount <= 0) {
       document.removeEventListener('mousedown', notifyFocusReasonPointer)

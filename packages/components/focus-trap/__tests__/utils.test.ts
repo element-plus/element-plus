@@ -1,9 +1,11 @@
+import { Suspense, createApp, defineComponent, h, nextTick, render } from 'vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   focusFirstDescendant,
   getEdges,
   obtainAllFocusableElements,
   tryFocus,
+  useFocusReason,
 } from '../src/utils'
 
 describe('focus-trap utils', () => {
@@ -86,6 +88,55 @@ describe('focus-trap utils', () => {
       const activeElement = document.activeElement
       tryFocus(null)
       expect(document.activeElement).toBe(activeElement)
+    })
+  })
+
+  describe('useFocusReason', () => {
+    it('keeps document listeners after a trap unmounts before it mounts', async () => {
+      let resolveSetup!: () => void
+      const Suspended = defineComponent({
+        async setup() {
+          useFocusReason()
+          await new Promise<void>((resolve) => {
+            resolveSetup = resolve
+          })
+          return () => h('div')
+        },
+      })
+
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      render(h(Suspense, null, { default: () => h(Suspended) }), host)
+      await nextTick()
+      // Unmount while the component is still pending: its mounted hook never
+      // runs, but its before-unmount hook does.
+      render(h('span'), host)
+      await nextTick()
+      resolveSetup?.()
+      await nextTick()
+
+      // A fresh trap must still be able to observe a pointer event.
+      let reason: { value?: string } | undefined
+      const Probe = defineComponent({
+        setup() {
+          const { focusReason } = useFocusReason()
+          reason = focusReason as unknown as { value?: string }
+          return () => h('div')
+        },
+      })
+      const container = document.createElement('div')
+      document.body.appendChild(container)
+      const app = createApp(Probe)
+      app.mount(container)
+
+      document.dispatchEvent(new MouseEvent('mousedown'))
+      await nextTick()
+
+      expect(reason?.value).toBe('pointer')
+
+      app.unmount()
+      container.remove()
+      host.remove()
     })
   })
 })
