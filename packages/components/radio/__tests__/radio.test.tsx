@@ -268,6 +268,24 @@ describe('Radio group', () => {
     }
   )
 
+  it.each(['radio', 'button'] as const)(
+    'uses default option fields for undefined aliases in %s mode',
+    (type) => {
+      const wrapper = mount(RadioGroup, {
+        props: {
+          type,
+          modelValue: 1,
+          options: [{ label: 'Option A', value: 1, disabled: true }],
+          props: { label: undefined, value: undefined, disabled: undefined },
+        },
+      })
+      const input = wrapper.get('input').element
+      expect.soft(wrapper.text()).toBe('Option A')
+      expect(input.checked).toBe(true)
+      expect(input.disabled).toBe(true)
+    }
+  )
+
   it('renders el-radio-group using default option fields', async () => {
     const radio = ref(3)
     const options = [
@@ -357,20 +375,21 @@ describe('Radio group', () => {
   it('renders el-radio-group with custom option fields and disabled using el-radio-button', async () => {
     const radio = ref(3)
     const options = [
-      { id: 3, label: 'Option A' },
-      { id: 6, label: 'Option B' },
-      { id: 9, label: 'Option C', disabled: true },
+      { id: 3, name: 'Option A' },
+      { id: 6, name: 'Option B' },
+      { id: 9, name: 'Option C', locked: true },
     ]
     const wrapper = mount(() => (
       <RadioGroup
         v-model={radio.value}
         options={options}
-        props={{ value: 'id', disabled: 'disabled' }}
+        props={{ value: 'id', label: 'name', disabled: 'locked' }}
         type="button"
       />
     ))
     await nextTick()
     const [btn1, btn2, btn3] = wrapper.findAll('.el-radio-button')
+    expect(btn1.text()).toBe('Option A')
     expect(btn1.classes()).toContain('is-active')
     await btn2.trigger('click')
     expect(btn2.classes()).toContain('is-active')

@@ -80,12 +80,12 @@ const name = computed(() => {
   return props.name || radioId.value
 })
 
-const aliasProps = computed(() => ({
-  ...radioDefaultProps,
-  ...props.props,
-}))
 const getOptionProps = (option: Record<string, any>) => {
-  const { label, value = radioDefaultProps.value, disabled } = aliasProps.value
+  const {
+    label = radioDefaultProps.label,
+    value = radioDefaultProps.value,
+    disabled = radioDefaultProps.disabled,
+  } = props.props ?? {}
   const base = {
     label: option[label],
     value: option[value],
