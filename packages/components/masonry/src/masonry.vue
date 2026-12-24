@@ -27,6 +27,7 @@ import {
   shallowRef,
   watch,
 } from 'vue'
+import { findLast } from 'lodash-unified'
 import {
   breakpointsElement,
   useBreakpoints,
@@ -72,9 +73,10 @@ const resolveResponsiveValue = (
 ) => {
   if (isNumber(value) || isArray(value)) return value
 
-  const breakpoint = [...matchedBreakpoints.value]
-    .reverse()
-    .find((key) => !isUndefined(value[key]))
+  const breakpoint = findLast(
+    matchedBreakpoints.value,
+    (key) => !isUndefined(value[key])
+  )
   return breakpoint ? value[breakpoint]! : fallback
 }
 const columns = computed(() =>
