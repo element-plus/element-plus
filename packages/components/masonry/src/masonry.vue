@@ -10,11 +10,7 @@
         :key="getKey(item, index)"
         ref="itemRefs"
         :class="ns.e('item')"
-        :style="{
-          width: `${itemWidth}px`,
-          left: `${positions[index]?.left ?? 0}px`,
-          top: `${positions[index]?.top ?? 0}px`,
-        }"
+        :style="getItemStyle(index)"
       >
         <slot :item="item" :index="index" />
       </div>
@@ -47,7 +43,7 @@ import {
   rAF,
 } from '@element-plus/utils'
 
-import type { VNode } from 'vue'
+import type { CSSProperties, VNode } from 'vue'
 import type { MasonryProps, MasonryResponsiveValue } from './masonry'
 
 defineOptions({ name: 'ElMasonry' })
@@ -106,6 +102,15 @@ const getKey = (item: T, index: number) => {
       ? (item?.[props.itemKey] as PropertyKey)
       : index
   return key ?? index
+}
+
+const getItemStyle = (index: number): CSSProperties => {
+  const position = positions.value[index]
+  return {
+    width: `${itemWidth.value}px`,
+    left: `${position?.left ?? 0}px`,
+    top: `${position?.top ?? 0}px`,
+  }
 }
 
 const layout = () => {
