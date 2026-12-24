@@ -133,4 +133,77 @@ describe('Anchor.vue', () => {
       hash
     )
   })
+
+  test('scroll immediately when duration is 0', async () => {
+    const hash = getHash()
+    const wrapper = mount(
+      () => (
+        <>
+          <div id={hash.replace('#', '')}>hash</div>
+          <Anchor duration={0}>
+            <AnchorLink href={hash}>{hash}</AnchorLink>
+          </Anchor>
+        </>
+      ),
+      {
+        attachTo: 'body',
+      }
+    )
+
+    const target = document.querySelector<HTMLElement>(hash)!
+    const docEl = document.documentElement
+    const originalOffsetTop = Object.getOwnPropertyDescriptor(
+      target,
+      'offsetTop'
+    )
+    const originalScrollHeight = Object.getOwnPropertyDescriptor(
+      docEl,
+      'scrollHeight'
+    )
+    const originalClientHeight = Object.getOwnPropertyDescriptor(
+      docEl,
+      'clientHeight'
+    )
+
+    Object.defineProperty(target, 'offsetTop', {
+      configurable: true,
+      value: 300,
+    })
+    Object.defineProperty(docEl, 'scrollHeight', {
+      configurable: true,
+      value: 1000,
+    })
+    Object.defineProperty(docEl, 'clientHeight', {
+      configurable: true,
+      value: 200,
+    })
+
+    const scrollSpy = vi
+      .spyOn(window, 'scrollTo')
+      .mockImplementation(() => undefined)
+
+    try {
+      await nextTick()
+      await wrapper.find(`a[href="${hash}"]`).trigger('click')
+      await nextTick()
+      expect(scrollSpy).toHaveBeenCalledWith(0, 300)
+    } finally {
+      if (originalOffsetTop) {
+        Object.defineProperty(target, 'offsetTop', originalOffsetTop)
+      } else {
+        delete (target as { offsetTop?: number }).offsetTop
+      }
+      if (originalScrollHeight) {
+        Object.defineProperty(docEl, 'scrollHeight', originalScrollHeight)
+      } else {
+        delete (docEl as { scrollHeight?: number }).scrollHeight
+      }
+      if (originalClientHeight) {
+        Object.defineProperty(docEl, 'clientHeight', originalClientHeight)
+      } else {
+        delete (docEl as { clientHeight?: number }).clientHeight
+      }
+      wrapper.unmount()
+    }
+  })
 })

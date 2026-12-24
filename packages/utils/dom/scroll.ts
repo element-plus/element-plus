@@ -115,6 +115,22 @@ export function animateScrollTo(
   duration: number,
   callback?: unknown
 ) {
+  const setScrollTop = (top: number) => {
+    if (isWindow(container)) {
+      container.scrollTo(window.pageXOffset, top)
+    } else {
+      container.scrollTop = top
+    }
+  }
+
+  if (duration <= 0) {
+    setScrollTop(to)
+    if (isFunction(callback)) {
+      callback()
+    }
+    return () => {}
+  }
+
   const startTime = Date.now()
 
   let handle: number | undefined
@@ -128,11 +144,7 @@ export function animateScrollTo(
       duration
     )
 
-    if (isWindow(container)) {
-      container.scrollTo(window.pageXOffset, nextScrollTop)
-    } else {
-      container.scrollTop = nextScrollTop
-    }
+    setScrollTop(nextScrollTop)
     if (time < duration) {
       handle = rAF(scroll)
     } else if (isFunction(callback)) {
