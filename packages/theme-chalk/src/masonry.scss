@@ -9,7 +9,14 @@
   }
 
   @include e(item) {
+    $columns: getCssVar('masonry', 'columns');
+    $gap: getCssVar('masonry', 'column-gap');
+    // Keep the gap even when the container is too narrow for the columns.
+    $step: max($gap, (100% + $gap) / $columns);
+
     box-sizing: border-box;
     position: absolute;
+    width: calc($step - $gap);
+    left: calc($step * getCssVar('masonry', 'column-index'));
   }
 }

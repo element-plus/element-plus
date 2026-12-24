@@ -13,7 +13,6 @@ interface Item {
 
 const observers: ResizeObserverMock[] = []
 const mediaQueries: MediaQueryList[] = []
-let containerWidth = 620
 let viewportWidth = 1024
 let wrapper: VueWrapper | undefined
 
@@ -36,19 +35,17 @@ type BorderBoxShape = 'array' | 'object' | 'missing' | 'empty'
 const resize = (
   target: Element,
   shape: BorderBoxShape = 'array',
-  borderHeight = getHeight(target)
+  borderHeight = getHeight(target),
+  width = 200
 ) => {
-  const boxSize = { inlineSize: containerWidth, blockSize: borderHeight }
+  const boxSize = { inlineSize: width, blockSize: borderHeight }
   for (const observer of observers) {
     if (!observer.targets.has(target)) continue
     observer.callback(
       [
         {
           target,
-          contentRect: { width: containerWidth, height: getHeight(target) },
-          contentBoxSize: [
-            { inlineSize: containerWidth, blockSize: getHeight(target) },
-          ],
+          contentRect: { width, height: getHeight(target) },
           borderBoxSize:
             shape === 'object'
               ? boxSize
@@ -68,7 +65,6 @@ const settle = async (shape: BorderBoxShape = 'array') => {
   await nextTick()
   // Deliver resize notifications after Vue has updated the DOM.
   if (wrapper) {
-    resize(wrapper.find('.el-masonry__content').element, shape)
     wrapper
       .findAll('.el-masonry__item')
       .forEach(({ element }) => resize(element, shape))
@@ -93,13 +89,18 @@ const mountMasonry = (items: Item[], props = {}) => {
   return wrapper
 }
 
+const expectColumns = (columns: number, gap: number) => {
+  const { style } = wrapper!.get<HTMLElement>('.el-masonry__content').element
+  expect(style.getPropertyValue('--el-masonry-columns')).toBe(String(columns))
+  expect(style.getPropertyValue('--el-masonry-column-gap')).toBe(`${gap}px`)
+}
+
 const positions = () =>
   wrapper!
     .findAll<HTMLElement>('.el-masonry__item')
-    .map(({ element }) => [
-      element.style.left,
-      element.style.top,
-      element.style.width,
+    .map(({ element: { style } }) => [
+      Number.parseInt(style.getPropertyValue('--el-masonry-column-index'), 10),
+      style.top,
     ])
 
 const setViewportWidth = (width: number) => {
@@ -113,7 +114,6 @@ const setViewportWidth = (width: number) => {
 
 describe('Masonry', () => {
   beforeEach(() => {
-    containerWidth = 620
     viewportWidth = 1024
     observers.length = 0
     mediaQueries.length = 0
@@ -143,9 +143,6 @@ describe('Masonry', () => {
       setTimeout(() => callback(0), 16)
     )
     vi.stubGlobal('cancelAnimationFrame', clearTimeout)
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(
-      () => containerWidth
-    )
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
       function (this: HTMLElement) {
         return Math.round(getHeight(this))
@@ -175,32 +172,38 @@ describe('Masonry', () => {
     expect(
       instance.findAll('.el-masonry__item').map((item) => item.text())
     ).toEqual(['0:0', '1:1', '2:2', '3:3', '4:4'])
+    expectColumns(3, 10)
     expect(positions()).toEqual([
-      ['0px', '0px', '200px'],
-      ['210px', '0px', '200px'],
-      ['420px', '0px', '200px'],
-      ['420px', '60px', '200px'],
-      ['0px', '110px', '200px'],
+      [0, '0px'],
+      [1, '0px'],
+      [2, '0px'],
+      [2, '60px'],
+      [0, '110px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('210px')
   })
 
-  it('recalculates widths when the container resizes', async () => {
-    const instance = mountMasonry([
-      { id: 0, height: 100 },
-      { id: 1, height: 50 },
-    ])
+  it('only observes items and skips layout for width-only changes', async () => {
+    const instance = mountMasonry(
+      [100, 150, 50].map((height, id) => ({ id, height })),
+      { columns: 2 }
+    )
     await settle()
-    containerWidth = 320
-    resize(instance.find('.el-masonry__content').element)
-    await settle()
+    const content = instance.get('.el-masonry__content').element
+    const first = instance.get('.el-masonry__item').element
+    expect(observers.some(({ targets }) => targets.has(content))).toBe(false)
+    expect(positions()[2]).toEqual([0, '110px'])
 
-    expect(positions()).toEqual([
-      ['0px', '0px', '100px'],
-      ['110px', '0px', '100px'],
-    ])
+    resize(first, 'array', 100, 120)
+    expect(vi.getTimerCount()).toBe(0)
+
+    // Content wrapping at the new width changes the shortest column.
+    resize(first, 'array', 180, 120)
+    vi.advanceTimersByTime(16)
+    await nextTick()
+    expect(positions()[2]).toEqual([1, '160px'])
   })
 
   it('uses separate horizontal and vertical gutters', async () => {
@@ -210,12 +213,13 @@ describe('Masonry', () => {
     )
     await settle()
 
+    expectColumns(3, 10)
     expect(positions()).toEqual([
-      ['0px', '0px', '200px'],
-      ['210px', '0px', '200px'],
-      ['420px', '0px', '200px'],
-      ['420px', '70px', '200px'],
-      ['0px', '120px', '200px'],
+      [0, '0px'],
+      [1, '0px'],
+      [2, '0px'],
+      [2, '70px'],
+      [0, '120px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -223,23 +227,23 @@ describe('Masonry', () => {
   })
 
   it.each([
-    [0, 20, '300px', '300px', '120px', '220px'],
-    [20, 0, '290px', '310px', '100px', '200px'],
-    [0, 0, '300px', '300px', '100px', '200px'],
+    [0, 20, '120px', '220px'],
+    [20, 0, '100px', '200px'],
+    [0, 0, '100px', '200px'],
   ] as const)(
     'supports zero spacing with gutter [%i, %i]',
-    async (x, y, width, left, top, height) => {
-      containerWidth = 600
+    async (x, y, top, height) => {
       const instance = mountMasonry(
         [100, 100, 100].map((height, id) => ({ id, height })),
         { columns: 2, gutter: [x, y] }
       )
       await settle()
 
+      expectColumns(2, x)
       expect(positions()).toEqual([
-        ['0px', '0px', width],
-        [left, '0px', width],
-        ['0px', top, width],
+        [0, '0px'],
+        [1, '0px'],
+        [0, top],
       ])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -263,20 +267,21 @@ describe('Masonry', () => {
       vi.advanceTimersByTime(16)
       await nextTick()
 
-      expect(positions()[2]).toEqual(['0px', '130px', '305px'])
+      expectColumns(2, 10)
+      expect(positions()[2]).toEqual([0, '130px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('230px')
 
       gutter[0] = 20
       await nextTick()
-      vi.advanceTimersByTime(16)
-      await nextTick()
 
+      expect(vi.getTimerCount()).toBe(0)
+      expectColumns(2, 20)
       expect(positions()).toEqual([
-        ['0px', '0px', '300px'],
-        ['320px', '0px', '300px'],
-        ['0px', '130px', '300px'],
+        [0, '0px'],
+        [1, '0px'],
+        [0, '130px'],
       ])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -291,29 +296,35 @@ describe('Masonry', () => {
       { columns: 2, gutter: { md: [10, 20] } }
     )
     await settle()
-    expect(positions()[2]).toEqual(['0px', '100px', '310px'])
+    expectColumns(2, 0)
+    expect(positions()[2]).toEqual([0, '100px'])
 
     setViewportWidth(992)
     await settle()
-    expect(positions()[1]).toEqual(['315px', '0px', '305px'])
-    expect(positions()[2]).toEqual(['0px', '120px', '305px'])
+    expectColumns(2, 10)
+    expect(positions()[1]).toEqual([1, '0px'])
+    expect(positions()[2]).toEqual([0, '120px'])
 
     await instance.setProps({ gutter: { xs: [20, 30], lg: 0 } })
     await settle()
-    expect(positions()[1]).toEqual(['320px', '0px', '300px'])
-    expect(positions()[2]).toEqual(['0px', '130px', '300px'])
+    expectColumns(2, 20)
+    expect(positions()[1]).toEqual([1, '0px'])
+    expect(positions()[2]).toEqual([0, '130px'])
 
     setViewportWidth(1200)
     await settle()
-    expect(positions()[2]).toEqual(['0px', '100px', '310px'])
+    expectColumns(2, 0)
+    expect(positions()[2]).toEqual([0, '100px'])
 
     await instance.setProps({ gutter: [10, 0] })
     await settle()
-    expect(positions()[2]).toEqual(['0px', '100px', '305px'])
+    expectColumns(2, 10)
+    expect(positions()[2]).toEqual([0, '100px'])
 
     await instance.setProps({ gutter: 10 })
     await settle()
-    expect(positions()[2]).toEqual(['0px', '110px', '305px'])
+    expectColumns(2, 10)
+    expect(positions()[2]).toEqual([0, '110px'])
   })
 
   it('supports tuple gutters with an empty list and one column', async () => {
@@ -330,17 +341,17 @@ describe('Masonry', () => {
       ],
     })
     await settle()
+    expectColumns(1, 40)
     expect(positions()).toEqual([
-      ['0px', '0px', '620px'],
-      ['0px', '120px', '620px'],
+      [0, '0px'],
+      [0, '120px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('170px')
   })
 
-  it('preserves outer box styles while measuring the content width', async () => {
-    containerWidth = 610
+  it('keeps column sizing on the content and preserves outer box styles', async () => {
     const instance = mountMasonry(
       [100, 200, 50, 150].map((height, id) => ({ id, height })),
       {
@@ -357,6 +368,7 @@ describe('Masonry', () => {
     expect(outer.style.height).toBe('')
     expect(outer.style.padding).toBe('20px')
     expect(outer.style.border).toBe('5px solid')
+    expectColumns(3, 10)
     expect(
       wrapper!.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('210px')
@@ -370,8 +382,6 @@ describe('Masonry', () => {
         overflow: 'auto',
       },
     })
-    containerWidth = 590
-    resize(wrapper!.get<HTMLElement>('.el-masonry__content').element)
     await settle()
 
     expect(outer.style.height).toBe('400px')
@@ -380,23 +390,22 @@ describe('Masonry', () => {
     expect(
       wrapper!.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('210px')
-    expect(positions()[0][2]).toBe('190px')
+    expectColumns(3, 10)
   })
 
   it.each([
-    [767, 1, '640px', '0px', '100px', '600px'],
-    [768, 2, '315px', '325px', '110px', '320px'],
-    [991, 2, '315px', '325px', '110px', '320px'],
-    [992, 3, '200px', '220px', '120px', '220px'],
-    [1199, 3, '200px', '220px', '120px', '220px'],
-    [1200, 4, '137.5px', '167.5px', '130px', '230px'],
-    [1919, 4, '137.5px', '167.5px', '130px', '230px'],
-    [1920, 5, '96px', '136px', '140px', '240px'],
+    [767, 1, 0, '100px', '600px'],
+    [768, 2, 10, '110px', '320px'],
+    [991, 2, 10, '110px', '320px'],
+    [992, 3, 20, '120px', '220px'],
+    [1199, 3, 20, '120px', '220px'],
+    [1200, 4, 30, '130px', '230px'],
+    [1919, 4, 30, '130px', '230px'],
+    [1920, 5, 40, '140px', '240px'],
   ] as const)(
     'uses Element Plus viewport breakpoints at %ipx',
-    async (viewport, columns, width, left, top, height) => {
+    async (viewport, columns, gap, top, height) => {
       viewportWidth = viewport
-      containerWidth = 640
       const instance = mountMasonry(
         Array.from({ length: 6 }, (_, id) => ({ id, height: 100 })),
         {
@@ -406,9 +415,9 @@ describe('Masonry', () => {
       )
       await settle()
 
-      expect(positions()[0]).toEqual(['0px', '0px', width])
-      expect(positions()[1][0]).toBe(left)
-      expect(positions()[columns][1]).toBe(top)
+      expectColumns(columns, gap)
+      expect(positions()[columns - 1]).toEqual([columns - 1, '0px'])
+      expect(positions()[columns]).toEqual([0, top])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe(height)
@@ -422,18 +431,20 @@ describe('Masonry', () => {
       { columns: { md: 2 }, gutter: { sm: 20 } }
     )
     await settle()
+    expectColumns(2, 20)
     expect(positions()).toEqual([
-      ['0px', '0px', '300px'],
-      ['320px', '0px', '300px'],
-      ['0px', '120px', '300px'],
+      [0, '0px'],
+      [1, '0px'],
+      [0, '120px'],
     ])
 
     setViewportWidth(767)
     await settle()
+    expectColumns(1, 0)
     expect(positions()).toEqual([
-      ['0px', '0px', '620px'],
-      ['0px', '100px', '620px'],
-      ['0px', '200px', '620px'],
+      [0, '0px'],
+      [0, '100px'],
+      [0, '200px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -441,7 +452,8 @@ describe('Masonry', () => {
 
     setViewportWidth(1920)
     await settle()
-    expect(positions()[2]).toEqual(['0px', '120px', '300px'])
+    expectColumns(2, 20)
+    expect(positions()[2]).toEqual([0, '120px'])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('220px')
@@ -457,8 +469,9 @@ describe('Masonry', () => {
     for (const viewport of [767, 768, 769, 1024, 1920, 767]) {
       setViewportWidth(viewport)
       await settle()
-      expect(positions()[1]).toEqual(['320px', '0px', '300px'])
-      expect(positions()[2]).toEqual(['0px', '120px', '300px'])
+      expectColumns(2, 20)
+      expect(positions()[1]).toEqual([1, '0px'])
+      expect(positions()[2]).toEqual([0, '120px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('220px')
@@ -472,35 +485,37 @@ describe('Masonry', () => {
       { columns: 2, gutter: { xs: 20, md: 0 } }
     )
     await settle()
-    expect(positions()[2]).toEqual(['0px', '120px', '300px'])
+    expectColumns(2, 20)
+    expect(positions()[2]).toEqual([0, '120px'])
 
     setViewportWidth(992)
     await settle()
-    expect(positions()[2]).toEqual(['0px', '100px', '310px'])
+    expectColumns(2, 0)
+    expect(positions()[2]).toEqual([0, '100px'])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('200px')
   })
 
   it('uses defaults for empty responsive objects and omitted props', async () => {
-    containerWidth = 600
     const instance = mountMasonry(
       [100, 100, 100].map((height, id) => ({ id, height })),
       { columns: {}, gutter: {} }
     )
     await settle()
-    expect(positions()[2]).toEqual(['0px', '200px', '600px'])
+    expectColumns(1, 0)
+    expect(positions()[2]).toEqual([0, '200px'])
 
     await instance.setProps({ columns: undefined, gutter: undefined })
     await settle()
-    expect(positions()[2]).toEqual(['400px', '0px', '200px'])
+    expectColumns(3, 0)
+    expect(positions()[2]).toEqual([2, '0px'])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('100px')
   })
 
   it('reacts to breakpoint value changes and switching to numeric props', async () => {
-    containerWidth = 640
     const columns = reactive({ sm: 2, md: 3 })
     const gutter = reactive({ sm: 10, md: 20 })
     const instance = mountMasonry(
@@ -508,16 +523,19 @@ describe('Masonry', () => {
       { columns, gutter }
     )
     await settle()
-    expect(positions()[2]).toEqual(['440px', '0px', '200px'])
+    expectColumns(3, 20)
+    expect(positions()[2]).toEqual([2, '0px'])
 
     columns.md = 2
     gutter.md = 0
     await settle()
-    expect(positions()[2]).toEqual(['0px', '100px', '320px'])
+    expectColumns(2, 0)
+    expect(positions()[2]).toEqual([0, '100px'])
 
     await instance.setProps({ columns: 1, gutter: 5 })
     await settle()
-    expect(positions()[2]).toEqual(['0px', '210px', '640px'])
+    expectColumns(1, 5)
+    expect(positions()[2]).toEqual([0, '210px'])
 
     setViewportWidth(767)
     await settle()
@@ -540,8 +558,8 @@ describe('Masonry', () => {
       )
       await settle()
 
-      expect(positions()[3]).toEqual(['420px', '60px', '200px'])
-      expect(positions()[4]).toEqual(['0px', '110px', '200px'])
+      expect(positions()[3]).toEqual([2, '60px'])
+      expect(positions()[4]).toEqual([0, '110px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('210px')
@@ -564,9 +582,9 @@ describe('Masonry', () => {
       await settle(shape)
 
       expect(positions()).toEqual([
-        ['0px', '0px', '620px'],
-        ['0px', '10.25px', '620px'],
-        ['0px', '20.5px', '620px'],
+        [0, '0px'],
+        [0, '10.25px'],
+        [0, '20.5px'],
       ])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -574,8 +592,8 @@ describe('Masonry', () => {
 
       items[0].height = 20.75
       await settle(shape)
-      expect(positions()[1]).toEqual(['0px', '20.75px', '620px'])
-      expect(positions()[2]).toEqual(['0px', '31px', '620px'])
+      expect(positions()[1]).toEqual([0, '20.75px'])
+      expect(positions()[2]).toEqual([0, '31px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('41.25px')
@@ -603,7 +621,7 @@ describe('Masonry', () => {
       vi.advanceTimersByTime(16)
       await nextTick()
 
-      expect(positions()[1]).toEqual(['0px', '18.75px', '620px'])
+      expect(positions()[1]).toEqual([0, '18.75px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('34px')
@@ -613,7 +631,7 @@ describe('Masonry', () => {
       vi.advanceTimersByTime(16)
       await nextTick()
 
-      expect(positions()[1]).toEqual(['0px', '21px', '620px'])
+      expect(positions()[1]).toEqual([0, '21px'])
       expect(
         instance.get<HTMLElement>('.el-masonry__content').element.style.height
       ).toBe('36.25px')
@@ -649,10 +667,11 @@ describe('Masonry', () => {
     await instance.setProps({ columns: 2, gutter: 20 })
     await settle()
 
+    expectColumns(2, 20)
     expect(positions()).toEqual([
-      ['0px', '0px', '300px'],
-      ['320px', '0px', '300px'],
-      ['0px', '120px', '300px'],
+      [0, '0px'],
+      [1, '0px'],
+      [0, '120px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
@@ -670,7 +689,7 @@ describe('Masonry', () => {
     resize(instance.findAll('.el-masonry__item')[2].element)
     await settle()
 
-    expect(positions()[3]).toEqual(['0px', '110px', '200px'])
+    expect(positions()[3]).toEqual([0, '110px'])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('300px')
@@ -715,7 +734,7 @@ describe('Masonry', () => {
     })
     await settle()
     const first = wrapper.find('.el-masonry__item').element
-    expect(positions()[2]).toEqual(['0px', '110px', '305px'])
+    expect(positions()[2]).toEqual([0, '110px'])
 
     items.reverse()
     await settle()
@@ -723,7 +742,7 @@ describe('Masonry', () => {
     expect(
       wrapper.findAll('.el-masonry__item').map((item) => item.text())
     ).toEqual(['50:0', '100:1', '100:2'])
-    expect(positions()[2]).toEqual(['0px', '60px', '305px'])
+    expect(positions()[2]).toEqual([0, '60px'])
     expect(
       wrapper.get<HTMLElement>('.el-masonry__content').element.style.height
     ).toBe('160px')
@@ -781,8 +800,8 @@ describe('Masonry', () => {
     })
     await settle()
     expect(positions()).toEqual([
-      ['0px', '0px', '620px'],
-      ['0px', '110px', '620px'],
+      [0, '0px'],
+      [0, '110px'],
     ])
     expect(
       instance.get<HTMLElement>('.el-masonry__content').element.style.height
