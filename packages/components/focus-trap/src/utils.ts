@@ -159,26 +159,42 @@ const notifyFocusReasonKeydown = () => {
   lastUserFocusTimestamp.value = window.performance.now()
 }
 
+const addFocusReasonListeners = () => {
+  document.addEventListener('mousedown', notifyFocusReasonPointer)
+  document.addEventListener('touchstart', notifyFocusReasonPointer)
+  document.addEventListener('keydown', notifyFocusReasonKeydown)
+}
+
+const removeFocusReasonListeners = () => {
+  document.removeEventListener('mousedown', notifyFocusReasonPointer)
+  document.removeEventListener('touchstart', notifyFocusReasonPointer)
+  document.removeEventListener('keydown', notifyFocusReasonKeydown)
+}
+
 export const useFocusReason = (): {
   focusReason: typeof focusReason
   lastUserFocusTimestamp: typeof lastUserFocusTimestamp
   lastAutomatedFocusTimestamp: typeof lastAutomatedFocusTimestamp
 } => {
+  // An instance can be unmounted before its `onMounted` hook runs, so the
+  // counter must only be decreased when this instance increased it.
+  // See #25255
+  let registered = false
+
   onMounted(() => {
     if (focusReasonUserCount === 0) {
-      document.addEventListener('mousedown', notifyFocusReasonPointer)
-      document.addEventListener('touchstart', notifyFocusReasonPointer)
-      document.addEventListener('keydown', notifyFocusReasonKeydown)
+      addFocusReasonListeners()
     }
     focusReasonUserCount++
+    registered = true
   })
 
   onBeforeUnmount(() => {
+    if (!registered) return
+    registered = false
     focusReasonUserCount--
     if (focusReasonUserCount <= 0) {
-      document.removeEventListener('mousedown', notifyFocusReasonPointer)
-      document.removeEventListener('touchstart', notifyFocusReasonPointer)
-      document.removeEventListener('keydown', notifyFocusReasonKeydown)
+      removeFocusReasonListeners()
     }
   })
 
