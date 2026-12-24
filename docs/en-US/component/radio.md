@@ -77,6 +77,8 @@ radio/options
 
 :::
 
+TypeScript infers the values emitted by `update:modelValue` and `change` from the `value` field of each option, or the field specified by `props.value`.
+
 ## Radio Button
 
 Radio with button group visual effect.

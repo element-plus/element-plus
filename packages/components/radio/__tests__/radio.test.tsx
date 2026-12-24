@@ -1,9 +1,10 @@
 import { nextTick, ref } from 'vue'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, test } from 'vitest'
+import { expectTypeOf } from 'expect-type'
 import { ElForm, ElFormItem } from '@element-plus/components/form'
 import Radio from '../src/radio.vue'
-import RadioGroup from '../src/radio-group.vue'
+import { ElRadioGroup as RadioGroup } from '../index'
 import RadioButton from '../src/radio-button.vue'
 
 import type { RadioProps } from '../src/radio'
@@ -145,11 +146,14 @@ describe('Radio group', () => {
   it('change event', async () => {
     const radio = ref(3)
     const data = ref<RadioProps['modelValue']>(0)
-    function onChange(val: RadioProps['modelValue']) {
-      data.value = val
-    }
     const wrapper = mount(() => (
-      <RadioGroup v-model={radio.value} onChange={onChange}>
+      <RadioGroup
+        v-model={radio.value}
+        onChange={(value) => {
+          expectTypeOf(value).toEqualTypeOf<RadioProps['modelValue']>()
+          data.value = value
+        }}
+      >
         <Radio value={3}>3</Radio>
         <Radio value={6} ref="radio2">
           6
@@ -206,6 +210,82 @@ describe('Radio group', () => {
     expect(radio1.classes()).toContain('is-active')
   })
 
+  it('infers the event payload from the option values', async () => {
+    type Mode = 'list' | 'grid'
+    const mode = ref<Mode>('list')
+    const options: { value: Mode }[] = [{ value: 'list' }, { value: 'grid' }]
+    const wrapper = mount(() => (
+      <RadioGroup
+        options={options}
+        modelValue={mode.value}
+        onUpdate:modelValue={(value) => {
+          expectTypeOf(value).toEqualTypeOf<Mode>()
+          mode.value = value
+        }}
+        onChange={(value) => expectTypeOf(value).toEqualTypeOf<Mode>()}
+      />
+    ))
+    await wrapper.findAll('.el-radio')[1].trigger('click')
+    expect(mode.value).toBe('grid')
+  })
+
+  it('rejects a model that excludes an option value', async () => {
+    const options = [{ value: 'list' }, { value: 'other' }] as const
+    const mode = ref<'list' | 'grid'>('list')
+    const wrapper = mount(() => (
+      <RadioGroup
+        options={options}
+        modelValue={mode.value}
+        onUpdate:modelValue={(value) => {
+          // @ts-expect-error The group can also emit 'other'.
+          mode.value = value
+        }}
+      />
+    ))
+    await wrapper.findAll('.el-radio')[1].trigger('click')
+    expect(mode.value).toBe('other')
+  })
+
+  it.each([{}, { value: undefined }])(
+    'uses the default value key for %o',
+    async (aliases: { value?: 'id' }) => {
+      const options = [{ value: 'list', id: 42, label: 'manual' }] as const
+      const selected = ref<'list' | 42>()
+      const wrapper = mount(() => (
+        <RadioGroup
+          options={options}
+          props={aliases}
+          modelValue={selected.value}
+          onUpdate:modelValue={(value) => {
+            expectTypeOf(value).toEqualTypeOf<'list' | 42>()
+            selected.value = value
+          }}
+          onChange={(value) => expectTypeOf(value).toEqualTypeOf<'list' | 42>()}
+        />
+      ))
+      await wrapper.find('.el-radio').trigger('click')
+      expect(selected.value).toBe('list')
+    }
+  )
+
+  it.each(['radio', 'button'] as const)(
+    'uses default option fields for undefined aliases in %s mode',
+    (type) => {
+      const wrapper = mount(RadioGroup, {
+        props: {
+          type,
+          modelValue: 1,
+          options: [{ label: 'Option A', value: 1, disabled: true }],
+          props: { label: undefined, value: undefined, disabled: undefined },
+        },
+      })
+      const input = wrapper.get('input').element
+      expect.soft(wrapper.text()).toBe('Option A')
+      expect(input.checked).toBe(true)
+      expect(input.disabled).toBe(true)
+    }
+  )
+
   it('renders el-radio-group using default option fields', async () => {
     const radio = ref(3)
     const options = [
@@ -254,6 +334,7 @@ describe('Radio group', () => {
         v-model={radio.value}
         options={options}
         props={{ value: 'id' }}
+        onChange={(value) => expectTypeOf(value).toEqualTypeOf<number>()}
       />
     ))
     await nextTick()
@@ -294,20 +375,21 @@ describe('Radio group', () => {
   it('renders el-radio-group with custom option fields and disabled using el-radio-button', async () => {
     const radio = ref(3)
     const options = [
-      { id: 3, label: 'Option A' },
-      { id: 6, label: 'Option B' },
-      { id: 9, label: 'Option C', disabled: true },
+      { id: 3, name: 'Option A' },
+      { id: 6, name: 'Option B' },
+      { id: 9, name: 'Option C', locked: true },
     ]
     const wrapper = mount(() => (
       <RadioGroup
         v-model={radio.value}
         options={options}
-        props={{ value: 'id', disabled: 'disabled' }}
+        props={{ value: 'id', label: 'name', disabled: 'locked' }}
         type="button"
       />
     ))
     await nextTick()
     const [btn1, btn2, btn3] = wrapper.findAll('.el-radio-button')
+    expect(btn1.text()).toBe('Option A')
     expect(btn1.classes()).toContain('is-active')
     await btn2.trigger('click')
     expect(btn2.classes()).toContain('is-active')
