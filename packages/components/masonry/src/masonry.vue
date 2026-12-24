@@ -122,12 +122,12 @@ const layout = () => {
   const columnHeights = Array.from({ length: columns.value }, () => 0)
   // Read children in DOM order; template ref arrays do not guarantee item order.
   positions.value = Array.from(contentRef.value.children).map((element) => {
-    const column = columnHeights.indexOf(Math.min(...columnHeights))
-    const top = columnHeights[column]
-    columnHeights[column] +=
+    const columnIndex = columnHeights.indexOf(Math.min(...columnHeights))
+    const top = columnHeights[columnIndex]
+    columnHeights[columnIndex] +=
       (itemHeights.get(element) ?? (element as HTMLElement).offsetHeight) +
       verticalGutter
-    return { left: column * (itemWidth.value + horizontalGutter), top }
+    return { left: columnIndex * (itemWidth.value + horizontalGutter), top }
   })
   height.value = Math.max(0, Math.max(...columnHeights) - verticalGutter)
 }
