@@ -1,13 +1,13 @@
 import consola from 'consola'
 import { REPO_BRANCH, REPO_PATH } from '@element-plus/build-constants'
 import { docsDirName } from '@element-plus/build-utils'
-import { languages } from '../utils/lang'
-import { features } from './features'
-import { head } from './head'
-import { nav } from './nav'
-import { mdPlugin } from './plugins'
-import { sidebars } from './sidebars'
-import { getViteConfig } from './vite'
+import { languages } from '../utils/lang.ts'
+import { features } from './features.ts'
+import { head } from './head.ts'
+import { nav } from './nav.ts'
+import { mdPlugin } from './plugins.ts'
+import { sidebars } from './sidebars.ts'
+import { getViteConfig } from './vite.ts'
 
 import type { UserConfig } from 'vitepress'
 
@@ -41,7 +41,14 @@ consola.debug(`DOC_ENV: ${process.env.DOC_ENV}`)
 
 const locales = {}
 languages.forEach((lang) => {
-  locales[`/${lang}`] = {
+  // NOTE: VitePress matches the locale by building the regex `^/${key}/`
+  // against the page path, so the key must not start with a slash.
+  // A key like `/zh-CN` never matches, which makes every page fall back to
+  // the root locale and renders `<html lang="en-US">` for all languages.
+  // That breaks i18n/SEO metadata and makes the Algolia DocSearch crawler
+  // tag all records as `language: en-US`, so searching on non-English docs
+  // returns no results (see #25190).
+  locales[lang] = {
     label: lang,
     lang,
   }

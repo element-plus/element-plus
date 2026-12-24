@@ -50,7 +50,7 @@ You can also try out Element Plus with its built-in component playground.
 
 #### Try it with our built-in playground
 
-[Playground](https://element-plus.run/)
+[Playground](https://run.element-plus.org/)
 
 #### Try it with CodeSandbox
 
@@ -86,7 +86,7 @@ You can also try out Element Plus with its built-in component playground.
   <tbody>
     <tr>
       <td align="center" valign="middle">
-        <a href="https://unaimytext.com" target="_blank">
+        <a href="https://unaimytext.com" target="_blank" rel="sponsored">
           <img width="130px" src="https://github.com/user-attachments/assets/a683ff79-12ec-40d7-acf1-233fad4b00f1">
         </a>
       </td>

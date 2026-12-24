@@ -72,6 +72,37 @@ describe('Datetime Picker', () => {
     expect(timeInput.value).toBe('AM 10:15:24')
   })
 
+  it('cancel in time panel keeps empty string when valueOnClear is empty', async () => {
+    const value = ref('')
+    const wrapper = _mount(() => (
+      <DatePicker
+        v-model={value.value}
+        type="datetime"
+        valueOnClear=""
+        defaultValue={new Date(2026, 10, 30)}
+      />
+    ))
+
+    const input = wrapper.find('input')
+    input.trigger('blur')
+    input.trigger('focus')
+    await nextTick()
+
+    const timeInput = document.querySelector(
+      '.el-date-picker__time-header > span:nth-child(2) input'
+    ) as HTMLInputElement
+    timeInput.focus()
+    await nextTick()
+
+    const cancel = document.querySelector(
+      '.el-time-panel__btn.cancel'
+    ) as HTMLElement
+    cancel.click()
+    await nextTick()
+
+    expect(value.value).toBe('')
+  })
+
   it('both picker show correct value', async () => {
     const value = ref(new Date(2000, 9, 1, 10, 0, 1))
     const wrapper = _mount(() => (

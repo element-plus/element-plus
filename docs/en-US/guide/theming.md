@@ -18,6 +18,31 @@ These are examples about custom theme.
 - Full import: [element-plus-vite-starter](https://github.com/element-plus/element-plus-vite-starter)
 - On demand: [unplugin-element-plus/examples/vite](https://github.com/element-plus/unplugin-element-plus)
 
+### Preview with the theme editor
+
+Add `?themeEditor=true` to a documentation page URL, then open **Theme Editor** using the brush button in the bottom-right corner. The editor is also enabled during local development.
+
+Choose a preset or edit the primary, success, warning, danger, and info colors. Changes are previewed on the page and saved in your browser. Click a shade or a primary color value (HEX, RGB, or HSB) to copy it, or use **Restore defaults** to reset the palette.
+
+Use the switch in the drawer header to preview light and dark modes. Press **Enter** to apply a typed color. Closing the drawer returns keyboard focus to the brush button.
+
+**Text contrast** compares black and white text on the primary color against the [WCAG AA minimum of 4.5:1 for normal text](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html). The info card automatically uses the more readable foreground. Inspect component states in the page preview when choosing application colors. The separate **APCA** section evaluates theme-colored text on a white background.
+
+**Copy CSS** copies the base colors and their light/dark variants to the clipboard, ready to paste into your stylesheet. **Export CSS** downloads the same CSS as a file. Place the CSS after Element Plus styles in your application; dark variants use the `html.dark` selector.
+
+**Import theme** accepts exported CSS or a JSON file with a `colors` object, for example:
+
+```json
+{
+  "colors": {
+    "primary": "#0075eb",
+    "success": "#67c23a"
+  }
+}
+```
+
+Missing colors use Element Plus defaults. Invalid imports leave the current theme unchanged. Use `?themeEditor=false` to hide the editor, including during local development.
+
 ### By SCSS variables
 
 `theme-chalk` is written in SCSS.
@@ -232,7 +257,62 @@ For performance reasons, it is more recommended to custom css variables under a 
 }
 ```
 
-If you want to control css var by script, try this:
+#### RGB channel variables ^(2.14.10)
+
+In both light and dark themes, Element Plus generates companion RGB channel
+variables for the base theme colors and shades `light-3`, `light-5`, `light-7`,
+`light-8`, `light-9`, and `dark-2`. Use them with `rgba()` to build translucent
+colors that follow the theme:
+
+```css
+/* Default light theme example:
+   --el-color-primary-light-9-rgb: 236, 245, 255 */
+
+.custom-class {
+  /* 10% translucent primary */
+  background-color: rgba(var(--el-color-primary-rgb), 0.1);
+  /* translucent primary-light-9 */
+  border-color: rgba(var(--el-color-primary-light-9-rgb), 0.5);
+}
+```
+
+Sass color overrides also update their companion `-rgb` variables. If you set a
+shade to a CSS expression such as `var(--brand-shade)`, supply its RGB channels
+as a comma-separated list in the companion variable. Set it in the same theme
+scope and load it after the compiled theme stylesheet. For the page's dark theme,
+use `html.dark`. The compiled dark theme clears the light theme's RGB channels
+for that shade.
+
+:::warning
+
+Overriding a color CSS variable at runtime changes that variable alone. Set any
+shades and `-rgb` variables you use separately, or customize Sass colors at
+compile time.
+
+:::
+
+#### Use additional shades on demand
+
+In addition to the shades in the default stylesheet, the Sass `$colors` map
+includes `light-1`, `light-2`, `light-4`, and `light-6`. Read the shade you
+need at build time. This example makes `var(--app-accent)` use the primary
+`light-4` shade from the active theme.
+
+```scss
+@use 'sass:map';
+@use 'element-plus/theme-chalk/src/common/var.scss' as light;
+@use 'element-plus/theme-chalk/src/dark/var.scss' as dark;
+
+:root {
+  --app-accent: #{map.get(light.$colors, 'primary', 'light-4')};
+}
+
+html.dark {
+  --app-accent: #{map.get(dark.$colors, 'primary', 'light-4')};
+}
+```
+
+#### Update CSS variables from JavaScript
 
 ```ts
 // document.documentElement is global
@@ -248,3 +328,26 @@ el.style['--el-color-primary'] = 'red'
 
 If you want a more elegant way, check this out.
 [useCssVar | VueUse](https://vueuse.org/core/usecssvar/)
+
+## Shadow DOM ^(2.14.10)
+
+Load `element-plus/theme-chalk/shadow/index.css` inside a shadow root to give it an independent theme. This stylesheet includes the component styles and both color schemes.
+
+With Vite, import the stylesheet as a string with `?inline` and add it to the shadow root.
+
+```ts
+import theme from 'element-plus/theme-chalk/shadow/index.css?inline'
+
+const host = document.createElement('div')
+const shadowRoot = host.attachShadow({ mode: 'open' })
+const style = document.createElement('style')
+style.textContent = theme
+shadowRoot.append(style)
+document.body.append(host)
+```
+
+Add custom styles after the theme stylesheet and use `:host` to override its variables. See [Dark Mode](./dark-mode.md#shadow-dom) for dark mode overrides.
+
+For popups such as Tooltip and Select, set `:teleported="false"` or pass an `HTMLElement` inside the shadow root to `append-to` so the popup uses the same theme.
+
+To inherit theme variables from the surrounding page, load the regular `element-plus/dist/index.css` inside the shadow root and keep the page's theme styles in the document.

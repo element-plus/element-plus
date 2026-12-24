@@ -1,6 +1,79 @@
 ## Changelog
 
 
+### 2.14.10
+
+_2026-12-18_
+
+#### Features
+
+- Theme-chalk add rgb channel css vars for color variants (#25122 by @zhixiaotong)
+- Components [backtop] support HTMLElement as target (#25203 by @eveningwater)
+
+#### Bug fixes
+
+- Docs make docs build pass with VitePress 2.0.0-alpha.21 (#25143 by @btea)
+- Components [transfer] use scrollbar component (#25094 by @wjp980108)
+- Components [date-picker] handle null value on time panel cancel (#25154 by @galtsevt)
+- Theme-chalk add an opt-in Shadow DOM theme (#25149 by @YunYouJun)
+- Components [date-picker-panel] fix error when disabling yearrange (#25209 by @wjp980108)
+
+#### Refactors
+
+- Theme-chalk replace deprecated color.alpha with color.channel (#25230 by @HaceraI)
+
+### 2.14.9
+
+_2026-11-27_
+
+#### Bug fixes
+
+- Components [table] clean up listeners on unmount (#25020 by @MindOfqc)
+- Docs migrate to DocSearch 5 (#25068 by @YunYouJun)
+- Components [table] scale caused tooltip calc error (#25049 by @btea)
+- Components [mention/select/v2] avoid empty aria-activedescendant (#25083 by @rzzf)
+- Locale [uz-uz] translate missing strings (#25093 by @XakimovNosirbek)
+- Components [slider] release window drag listeners on unmount (#25023 by @MindOfqc)
+- Components [select] use one cached option snapshot (#25022 by @omerfarukgurbuz)
+- Theme-chalk [popper] don't cascade fill-color-blank to content (#24541 by @lazerg)
+- Locale [ko] translate missing strings (#25109 by @wonjangcloud9)
+- Components [input] reserve password icon space like clearable (#25114 by @LostElkByte)
+- Locale improve Hebrew translations (#25110 by @ItayShalomDev)
+- Components [scrollbar] correct size calc under transform scaling (#21979 by @cjn021)
+
+#### Refactors
+
+- Components [autocomplete] improve code (#25138 by @rzzf)
+
+### 2.14.8
+
+_2026-11-06_
+
+#### Features
+
+- Components [image/image-viewer] add `viewer-placeholder` slot (#24910 by @ixyzorg)
+- Locale add Galician and complete ca, es, eu, pt, pt-br (#24957 by @jlancharro)
+- Components [scrollbar] add configurable scroll masks (#24952 by @YunYouJun)
+- Components [drawer] extend `resizable` (#23496 by @Joansitoh)
+- Docs add theme editor (#13530 by @YunYouJun)
+
+#### Bug fixes
+
+- Locale [ro] translate missing strings (#24951 by @vicuts)
+- Docs generate locales before builds and fix type errors (#24968 by @YunYouJun)
+- Theme-chalk [menu] prevent jitter with custom margins (#24972 by @wjkhhh)
+- Components [date-picker] keep `shortcuts` reactive in panels (#24994 by @APX403)
+- Locale [tr] translate missing strings (#25002 by @aozmekik)
+- Hooks [useFocusController] clear `isFocused` when the target gets disabled while focused (#24945 by @ump45nose)
+- Components [input-number] keep aria attributes in sync with props (#25024 by @MindOfqc)
+- Components [select] disable select options with parent (#25041 by @Xapollon430)
+- Components [dialog, drawer] only reference an existing title label (#25040 by @MindOfqc)
+- Components [table-column] update header slot on column replace (#25035 by @dhrupo)
+
+#### Refactors
+
+- Utils extract and rename CSS size helpers from splitter (#24997 by @rzzf)
+
 ### 2.14.7
 
 _2026-09-30_
