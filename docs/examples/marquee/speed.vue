@@ -1,30 +1,31 @@
 <template>
   <div class="demo-marquee">
-    <h3>速度控制</h3>
+    <h3>Speed Control</h3>
     <div class="speed-controls">
-      <el-button @click="currentSpeed = 20">慢速 (20px/s)</el-button>
-      <el-button @click="currentSpeed = 50">中速 (50px/s)</el-button>
-      <el-button @click="currentSpeed = 100">快速 (100px/s)</el-button>
-      <el-button @click="currentSpeed = 200">极速 (200px/s)</el-button>
+      <el-button @click="currentSpeed = 20">Slow (20px/s)</el-button>
+      <el-button @click="currentSpeed = 50">Medium (50px/s)</el-button>
+      <el-button @click="currentSpeed = 100">Fast (100px/s)</el-button>
+      <el-button @click="currentSpeed = 200">Very Fast (200px/s)</el-button>
     </div>
 
     <el-marquee :speed="currentSpeed">
-      当前速度：{{ currentSpeed }}px/s，这是一个速度可调节的跑马灯示例
+      Current speed: {{ currentSpeed }}px/s. This example shows a marquee with
+      adjustable speed.
     </el-marquee>
 
-    <h3>自定义速度</h3>
+    <h3>Custom Speed</h3>
     <div class="custom-speed">
       <el-input-number
         v-model="customSpeed"
         :min="10"
         :max="500"
         :step="10"
-        placeholder="输入速度值"
+        placeholder="Enter speed value"
       />
       <span class="speed-unit">px/s</span>
     </div>
     <el-marquee :speed="customSpeed">
-      自定义速度：{{ customSpeed }}px/s 的跑马灯内容
+      Custom speed: {{ customSpeed }}px/s marquee content
     </el-marquee>
   </div>
 </template>

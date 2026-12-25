@@ -1,51 +1,54 @@
 <template>
   <div class="demo-marquee">
-    <h3>事件监听</h3>
+    <h3>Event Handling</h3>
     <el-marquee
       @scroll-start="handleScrollStart"
       @scroll-pause="handleScrollPause"
       @scroll-resume="handleScrollResume"
       @scroll-end="handleScrollEnd"
     >
-      这是一个带有事件监听的跑马灯，请查看控制台输出
+      This marquee listens to events. Check the console for output.
     </el-marquee>
 
-    <h3>事件状态显示</h3>
+    <h3>Event Status</h3>
     <div class="event-status">
       <el-tag :type="eventStatus.scrollStart ? 'success' : 'info'">
-        开始滚动: {{ eventStatus.scrollStart ? '已触发' : '未触发' }}
+        Scroll Start:
+        {{ eventStatus.scrollStart ? 'Triggered' : 'Not triggered' }}
       </el-tag>
       <el-tag :type="eventStatus.scrollPause ? 'warning' : 'info'">
-        暂停滚动: {{ eventStatus.scrollPause ? '已触发' : '未触发' }}
+        Scroll Pause:
+        {{ eventStatus.scrollPause ? 'Triggered' : 'Not triggered' }}
       </el-tag>
       <el-tag :type="eventStatus.scrollResume ? 'success' : 'info'">
-        恢复滚动: {{ eventStatus.scrollResume ? '已触发' : '未触发' }}
+        Scroll Resume:
+        {{ eventStatus.scrollResume ? 'Triggered' : 'Not triggered' }}
       </el-tag>
       <el-tag :type="eventStatus.scrollEnd ? 'danger' : 'info'">
-        滚动结束: {{ eventStatus.scrollEnd ? '已触发' : '未触发' }}
+        Scroll End: {{ eventStatus.scrollEnd ? 'Triggered' : 'Not triggered' }}
       </el-tag>
     </div>
 
-    <h3>手动触发事件</h3>
+    <h3>Trigger Events Manually</h3>
     <div class="manual-controls">
-      <el-button @click="triggerScrollStart">触发开始事件</el-button>
-      <el-button @click="triggerScrollPause">触发暂停事件</el-button>
-      <el-button @click="triggerScrollResume">触发恢复事件</el-button>
-      <el-button @click="triggerScrollEnd">触发结束事件</el-button>
+      <el-button @click="triggerScrollStart">Trigger Scroll Start</el-button>
+      <el-button @click="triggerScrollPause">Trigger Scroll Pause</el-button>
+      <el-button @click="triggerScrollResume">Trigger Scroll Resume</el-button>
+      <el-button @click="triggerScrollEnd">Trigger Scroll End</el-button>
     </div>
 
-    <h3>事件日志</h3>
+    <h3>Event Log</h3>
     <div class="event-log">
       <div v-for="(log, index) in eventLogs" :key="index" class="log-item">
         <span class="log-time">{{ log.time }}</span>
         <span class="log-event">{{ log.event }}</span>
         <span class="log-desc">{{ log.description }}</span>
       </div>
-      <div v-if="eventLogs.length === 0" class="no-logs">暂无事件日志</div>
+      <div v-if="eventLogs.length === 0" class="no-logs">No event logs yet</div>
     </div>
 
     <div class="clear-logs">
-      <el-button size="small" @click="clearLogs">清空日志</el-button>
+      <el-button size="small" @click="clearLogs">Clear Logs</el-button>
     </div>
   </div>
 </template>
@@ -72,7 +75,7 @@ const addLog = (event, description) => {
     description,
   })
 
-  // 限制日志数量
+  // Limit the number of logs
   if (eventLogs.value.length > 20) {
     eventLogs.value = eventLogs.value.slice(0, 20)
   }
@@ -80,42 +83,42 @@ const addLog = (event, description) => {
 
 const handleScrollStart = () => {
   eventStatus.value.scrollStart = true
-  addLog('scroll-start', '滚动开始')
-  console.log('滚动开始事件触发')
+  addLog('scroll-start', 'Scroll started')
+  console.log('scroll-start event triggered')
 }
 
 const handleScrollPause = () => {
   eventStatus.value.scrollPause = true
-  addLog('scroll-pause', '滚动暂停')
-  console.log('滚动暂停事件触发')
+  addLog('scroll-pause', 'Scroll paused')
+  console.log('scroll-pause event triggered')
 }
 
 const handleScrollResume = () => {
   eventStatus.value.scrollResume = true
-  addLog('scroll-resume', '滚动恢复')
-  console.log('滚动恢复事件触发')
+  addLog('scroll-resume', 'Scroll resumed')
+  console.log('scroll-resume event triggered')
 }
 
 const handleScrollEnd = () => {
   eventStatus.value.scrollEnd = true
-  addLog('scroll-end', '滚动结束')
-  console.log('滚动结束事件触发')
+  addLog('scroll-end', 'Scroll ended')
+  console.log('scroll-end event triggered')
 }
 
 const triggerScrollStart = () => {
-  addLog('manual', '手动触发开始事件')
+  addLog('manual', 'Scroll start event triggered manually')
 }
 
 const triggerScrollPause = () => {
-  addLog('manual', '手动触发暂停事件')
+  addLog('manual', 'Scroll pause event triggered manually')
 }
 
 const triggerScrollResume = () => {
-  addLog('manual', '手动触发恢复事件')
+  addLog('manual', 'Scroll resume event triggered manually')
 }
 
 const triggerScrollEnd = () => {
-  addLog('manual', '手动触发结束事件')
+  addLog('manual', 'Scroll end event triggered manually')
 }
 
 const clearLogs = () => {

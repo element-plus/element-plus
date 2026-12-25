@@ -1,49 +1,52 @@
 <template>
   <div class="demo-marquee">
-    <h3>程序化控制</h3>
+    <h3>Programmatic Control</h3>
     <div class="program-controls">
-      <el-button @click="marqueeRef?.pauseScroll()">暂停</el-button>
-      <el-button @click="marqueeRef?.resumeScroll()">继续</el-button>
-      <el-button @click="marqueeRef?.resetScroll()">重置</el-button>
-      <el-button @click="marqueeRef?.startScroll()">开始</el-button>
-      <el-button @click="marqueeRef?.stopScroll()">停止</el-button>
+      <el-button @click="marqueeRef?.pauseScroll()">Pause</el-button>
+      <el-button @click="marqueeRef?.resumeScroll()">Resume</el-button>
+      <el-button @click="marqueeRef?.resetScroll()">Reset</el-button>
+      <el-button @click="marqueeRef?.startScroll()">Start</el-button>
+      <el-button @click="marqueeRef?.stopScroll()">Stop</el-button>
     </div>
     <el-marquee ref="marqueeRef">
-      这是通过程序化控制的跑马灯，可以通过上面的按钮来控制滚动状态
+      This marquee is controlled programmatically. Use the buttons above to
+      control the scrolling state.
     </el-marquee>
 
-    <h3>获取滚动状态</h3>
+    <h3>Get Scroll Status</h3>
     <div class="status-display">
-      <el-button @click="getStatus">获取状态</el-button>
+      <el-button @click="getStatus">Get Status</el-button>
       <div v-if="status" class="status-info">
-        <p>是否暂停：{{ status.isPaused }}</p>
-        <p>滚动位置：{{ status.scrollPosition }}</p>
-        <p>是否需要滚动：{{ status.shouldScroll }}</p>
-        <p>是否正在滚动：{{ status.isScrolling }}</p>
+        <p>Paused: {{ status.isPaused }}</p>
+        <p>Scroll position: {{ status.scrollPosition }}</p>
+        <p>Should scroll: {{ status.shouldScroll }}</p>
+        <p>Is scrolling: {{ status.isScrolling }}</p>
       </div>
     </div>
 
-    <h3>鼠标悬停暂停</h3>
+    <h3>Pause on Hover</h3>
     <el-marquee :pause-on-hover="true">
-      将鼠标悬停在此跑马灯上可以暂停滚动，移开鼠标后继续滚动
+      Hover over this marquee to pause scrolling, and move the mouse away to
+      resume.
     </el-marquee>
 
-    <h3>自定义控制按钮</h3>
+    <h3>Custom Control Buttons</h3>
     <div class="custom-controls">
       <el-button
         :icon="isPaused ? 'VideoPlay' : 'VideoPause'"
         @click="togglePause"
       >
-        {{ isPaused ? '继续' : '暂停' }}
+        {{ isPaused ? 'Resume' : 'Pause' }}
       </el-button>
-      <el-button icon="Refresh" @click="reset">重置</el-button>
+      <el-button icon="Refresh" @click="reset">Reset</el-button>
     </div>
     <el-marquee
       ref="customMarqueeRef"
       @scroll-pause="onPause"
       @scroll-resume="onResume"
     >
-      这是带有自定义控制按钮的跑马灯，你可以使用上面的按钮来控制
+      This marquee has custom control buttons. Use the buttons above to control
+      it.
     </el-marquee>
   </div>
 </template>

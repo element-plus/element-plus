@@ -1,47 +1,47 @@
 <template>
   <div class="demo-marquee-complex">
-    <h3>复杂元素滚动测试</h3>
+    <h3>Complex Element Scrolling Test</h3>
 
-    <h4>多个标签元素</h4>
+    <h4>Multiple Tags</h4>
     <el-marquee direction="horizontal" :speed="40" loop>
-      <el-tag type="success" size="large">成功标签</el-tag>
-      <el-tag type="warning" size="large">警告标签</el-tag>
-      <el-tag type="info" size="large">信息标签</el-tag>
-      <el-tag type="danger" size="large">错误标签</el-tag>
-      <el-tag type="primary" size="large">主要标签</el-tag>
-      <el-tag type="success" size="large">成功标签</el-tag>
-      <el-tag type="warning" size="large">警告标签</el-tag>
-      <el-tag type="info" size="large">信息标签</el-tag>
-      <el-tag type="danger" size="large">错误标签</el-tag>
-      <el-tag type="primary" size="large">主要标签</el-tag>
+      <el-tag type="success" size="large">Success</el-tag>
+      <el-tag type="warning" size="large">Warning</el-tag>
+      <el-tag type="info" size="large">Info</el-tag>
+      <el-tag type="danger" size="large">Danger</el-tag>
+      <el-tag type="primary" size="large">Primary</el-tag>
+      <el-tag type="success" size="large">Success</el-tag>
+      <el-tag type="warning" size="large">Warning</el-tag>
+      <el-tag type="info" size="large">Info</el-tag>
+      <el-tag type="danger" size="large">Danger</el-tag>
+      <el-tag type="primary" size="large">Primary</el-tag>
     </el-marquee>
 
-    <h4>混合元素组合</h4>
+    <h4>Mixed Elements</h4>
     <el-marquee direction="horizontal" :speed="35" loop>
-      <el-button type="primary" size="small">按钮1</el-button>
-      <el-tag type="success">标签1</el-tag>
-      <span class="text-item">文本1</span>
+      <el-button type="primary" size="small">Button 1</el-button>
+      <el-tag type="success">Tag 1</el-tag>
+      <span class="text-item">Text 1</span>
       <el-avatar
         size="small"
         src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
       />
-      <el-button type="warning" size="small">按钮2</el-button>
-      <el-tag type="info">标签2</el-tag>
-      <span class="text-item">文本2</span>
+      <el-button type="warning" size="small">Button 2</el-button>
+      <el-tag type="info">Tag 2</el-tag>
+      <span class="text-item">Text 2</span>
       <el-avatar
         size="small"
         src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
       />
-      <el-button type="danger" size="small">按钮3</el-button>
-      <el-tag type="primary">标签3</el-tag>
-      <span class="text-item">文本3</span>
+      <el-button type="danger" size="small">Button 3</el-button>
+      <el-tag type="primary">Tag 3</el-tag>
+      <span class="text-item">Text 3</span>
       <el-avatar
         size="small"
         src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
       />
     </el-marquee>
 
-    <h4>垂直滚动多个卡片</h4>
+    <h4>Vertical Scrolling with Multiple Cards</h4>
     <el-marquee direction="vertical" :speed="30" loop>
       <div class="card-item">
         <el-card shadow="hover" class="mini-card">
@@ -50,7 +50,7 @@
               size="small"
               src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
             />
-            <span>用户信息卡片 1</span>
+            <span>User Info Card 1</span>
           </div>
         </el-card>
       </div>
@@ -61,7 +61,7 @@
               size="small"
               src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
             />
-            <span>用户信息卡片 2</span>
+            <span>User Info Card 2</span>
           </div>
         </el-card>
       </div>
@@ -72,7 +72,7 @@
               size="small"
               src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
             />
-            <span>用户信息卡片 3</span>
+            <span>User Info Card 3</span>
           </div>
         </el-card>
       </div>
@@ -83,7 +83,7 @@
               size="small"
               src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
             />
-            <span>用户信息卡片 4</span>
+            <span>User Info Card 4</span>
           </div>
         </el-card>
       </div>
@@ -94,29 +94,32 @@
               size="small"
               src="https://cube.elemecdn.com/0/88/03b0d39583f48206768a7534e55bcpng.png"
             />
-            <span>用户信息卡片 5</span>
+            <span>User Info Card 5</span>
           </div>
         </el-card>
       </div>
     </el-marquee>
 
-    <h4>长文本与图标混合</h4>
+    <h4>Long Text with Icons</h4>
     <el-marquee direction="horizontal" :speed="25" loop>
       <span class="text-with-icon">
         <el-icon><Star /></el-icon>
-        这是一段很长的文本内容，用来测试滚动效果
+        This is a long piece of text used to test the scrolling effect
       </span>
       <span class="text-with-icon">
         <el-icon><Heart /></el-icon>
-        这是另一段很长的文本内容，继续测试滚动效果
+        This is another long piece of text to continue testing the scrolling
+        effect
       </span>
       <span class="text-with-icon">
         <el-icon><Like /></el-icon>
-        这是第三段很长的文本内容，继续测试滚动效果
+        This is a third long piece of text to continue testing the scrolling
+        effect
       </span>
       <span class="text-with-icon">
         <el-icon><Share /></el-icon>
-        这是第四段很长的文本内容，继续测试滚动效果
+        This is a fourth long piece of text to continue testing the scrolling
+        effect
       </span>
     </el-marquee>
   </div>

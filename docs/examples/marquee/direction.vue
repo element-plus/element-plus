@@ -1,25 +1,26 @@
 <template>
   <div class="demo-marquee">
-    <h3>横向滚动（默认）</h3>
+    <h3>Horizontal Scrolling (Default)</h3>
     <el-marquee direction="horizontal">
-      这是横向滚动的跑马灯内容，文字会从右向左滚动
+      This is horizontal marquee content. The text scrolls from right to left.
     </el-marquee>
 
-    <h3>竖向滚动</h3>
+    <h3>Vertical Scrolling</h3>
     <el-marquee direction="vertical" :speed="30">
-      <div>这是竖向滚动的跑马灯内容</div>
-      <div>第二行内容</div>
-      <div>第三行内容</div>
-      <div>第四行内容</div>
+      <div>This is vertical marquee content</div>
+      <div>Second line content</div>
+      <div>Third line content</div>
+      <div>Fourth line content</div>
     </el-marquee>
 
-    <h3>动态切换方向</h3>
+    <h3>Switch Direction Dynamically</h3>
     <div class="direction-controls">
-      <el-button @click="currentDirection = 'horizontal'">横向滚动</el-button>
-      <el-button @click="currentDirection = 'vertical'">竖向滚动</el-button>
+      <el-button @click="currentDirection = 'horizontal'">Horizontal</el-button>
+      <el-button @click="currentDirection = 'vertical'">Vertical</el-button>
     </div>
     <el-marquee :key="currentDirection" :direction="currentDirection">
-      当前方向：{{ currentDirection === 'horizontal' ? '横向' : '竖向' }}
+      Current direction:
+      {{ currentDirection === 'horizontal' ? 'Horizontal' : 'Vertical' }}
     </el-marquee>
   </div>
 </template>
