@@ -1613,6 +1613,34 @@ describe('Select', () => {
     ])
   })
 
+  test('filterable select matches only labels when allow create is disabled', async () => {
+    wrapper = getSelectVm(
+      {
+        filterable: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: 'blue',
+          label: 'Red',
+        },
+        {
+          value: 'b',
+          label: 'Blue',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('blue')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      'Blue',
+    ])
+  })
+
   test('multiple select', async () => {
     wrapper = getSelectVm({ multiple: true })
     await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')
