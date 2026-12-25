@@ -21,7 +21,7 @@ marquee/basic
 
 Control the scroll direction with the `direction` attribute.
 
-:::demo Use `direction="horizontal"` for left-to-right scrolling and `direction="vertical"` for top-to-bottom scrolling.
+:::demo Use `direction="horizontal"` for right-to-left scrolling and `direction="vertical"` for bottom-to-top scrolling.
 
 marquee/direction
 
@@ -139,7 +139,7 @@ interface ScrollStatus {
   isScrolling: boolean
 }
 
-type ScrollDirection = 'horizontal' | 'vertical'
+type MarqueeScrollDirection = 'horizontal' | 'vertical'
 ```
 
 ## Features

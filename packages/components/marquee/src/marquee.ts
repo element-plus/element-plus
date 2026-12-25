@@ -2,14 +2,14 @@ import { buildProps, definePropType } from '@element-plus/utils'
 
 import type { ComputedRef, ExtractPropTypes, Ref } from 'vue'
 
-export type ScrollDirection = 'horizontal' | 'vertical'
+export type MarqueeScrollDirection = 'horizontal' | 'vertical'
 
 export const marqueeProps = buildProps({
   /**
    * @description 滚动方向
    */
   direction: {
-    type: definePropType<ScrollDirection>(String),
+    type: definePropType<MarqueeScrollDirection>(String),
     values: ['horizontal', 'vertical'],
     default: 'horizontal',
   },

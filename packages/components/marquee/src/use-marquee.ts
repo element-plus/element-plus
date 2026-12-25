@@ -153,20 +153,16 @@ export const useMarquee = (props: MarqueeProps, emit: any) => {
 
   // 暂停滚动
   const pauseScroll = () => {
-    if (props.pauseOnHover) {
-      isPaused.value = true
-      emit('scrollPause')
-    }
+    isPaused.value = true
+    emit('scrollPause')
   }
 
   // 恢复滚动
   const resumeScroll = () => {
-    if (props.pauseOnHover) {
-      isPaused.value = false
-      emit('scrollResume')
-      if (shouldScroll.value || props.autoStart) {
-        startScroll(true)
-      }
+    isPaused.value = false
+    emit('scrollResume')
+    if (shouldScroll.value || props.autoStart) {
+      startScroll(true)
     }
   }
 

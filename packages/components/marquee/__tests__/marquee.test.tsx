@@ -276,4 +276,68 @@ describe('Marquee', () => {
     const contentElements = wrapper.findAll('.el-marquee__content')
     expect(contentElements.length).toBeGreaterThan(0)
   })
+
+  test('forwards attrs to the root element', () => {
+    wrapper = mount(Marquee, {
+      attrs: {
+        class: 'custom-class',
+        'data-test': 'marquee',
+      },
+      slots: {
+        default: 'Test content',
+      },
+    })
+
+    const root = wrapper.find('.el-marquee')
+    expect(root.classes()).toContain('custom-class')
+    expect(root.attributes('data-test')).toBe('marquee')
+  })
+
+  test('handles hovering only when pauseOnHover is true', async () => {
+    wrapper = mount(Marquee, {
+      props: {
+        pauseOnHover: true,
+      },
+      slots: {
+        default: 'Test content',
+      },
+    })
+
+    await wrapper.find('.el-marquee').trigger('mouseenter')
+    expect(wrapper.vm.getScrollStatus().isPaused).toBe(true)
+
+    await wrapper.find('.el-marquee').trigger('mouseleave')
+    expect(wrapper.vm.getScrollStatus().isPaused).toBe(false)
+  })
+
+  test('does not pause on hover when pauseOnHover is false', async () => {
+    wrapper = mount(Marquee, {
+      props: {
+        pauseOnHover: false,
+      },
+      slots: {
+        default: 'Test content',
+      },
+    })
+
+    await wrapper.find('.el-marquee').trigger('mouseenter')
+    expect(wrapper.vm.getScrollStatus().isPaused).toBe(false)
+  })
+
+  test('pauseScroll can be called manually when pauseOnHover is false', async () => {
+    wrapper = mount(Marquee, {
+      props: {
+        pauseOnHover: false,
+      },
+      slots: {
+        default: 'Test content',
+      },
+    })
+
+    wrapper.vm.pauseScroll()
+    expect(wrapper.vm.getScrollStatus().isPaused).toBe(true)
+
+    wrapper.vm.resumeScroll()
+    expect(wrapper.vm.getScrollStatus().isPaused).toBe(false)
+  })
 })

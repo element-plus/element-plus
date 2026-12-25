@@ -1,10 +1,11 @@
 <template>
   <div
     ref="containerRef"
+    v-bind="$attrs"
     class="el-marquee"
     :class="`el-marquee--${direction}`"
-    @mouseenter="pauseScroll"
-    @mouseleave="resumeScroll"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
   >
     <div
       ref="textRef"
@@ -62,6 +63,14 @@ const {
   getScrollStatus,
   initializeMarquee,
 } = useMarquee(props, emit)
+
+const handleMouseEnter = () => {
+  if (props.pauseOnHover) pauseScroll()
+}
+
+const handleMouseLeave = () => {
+  if (props.pauseOnHover) resumeScroll()
+}
 
 defineExpose({
   /** @description 当前是否暂停 */

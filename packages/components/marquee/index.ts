@@ -8,5 +8,3 @@ export const ElMarquee: SFCWithInstall<typeof Marquee> = withInstall(Marquee)
 export default ElMarquee
 
 export * from './src/marquee'
-
-export type { MarqueeInstance } from './src/marquee'

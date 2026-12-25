@@ -40,14 +40,14 @@
       gap: 0;
       display: inline-flex;
       align-items: center;
-      
+
       // 确保副本紧密排列，避免间隙
       & > * {
         flex-shrink: 0;
         margin: 0;
         padding: 0;
       }
-      
+
       // 处理副本内多个元素的情况
       .el-marquee__copy {
         display: inline-flex;
@@ -55,7 +55,7 @@
         gap: 0;
         margin: 0;
         padding: 0;
-        
+
         & > * {
           flex-shrink: 0;
           margin: 0;
@@ -73,14 +73,14 @@
       right: 0;
       align-items: center;
       gap: 0;
-      
+
       // 确保副本紧密排列，避免间隙
       & > * {
         flex-shrink: 0;
         margin: 0;
         padding: 0;
       }
-      
+
       // 处理副本内多个元素的情况
       .el-marquee__copy {
         display: flex;
@@ -89,7 +89,7 @@
         gap: 0;
         margin: 0;
         padding: 0;
-        
+
         & > * {
           flex-shrink: 0;
           margin: 0;
@@ -113,7 +113,7 @@
   }
 
   // 响应式设计
-  @media (max-width: getCssVar('marquee', 'responsive-breakpoint')) {
+  @media (max-width: map.get($marquee, 'responsive-breakpoint')) {
     @include m(vertical) {
       height: getCssVar('marquee', 'responsive-vertical-height');
     }
