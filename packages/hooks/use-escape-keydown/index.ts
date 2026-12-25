@@ -6,7 +6,8 @@ let registeredEscapeHandlers: ((e: KeyboardEvent) => void)[] = []
 
 const cachedHandler = (event: KeyboardEvent) => {
   const code = getEventCode(event)
-  if (code === EVENT_CODE.esc) {
+  // Some browsers fire compositionend before keydown but still report keyCode 229.
+  if (code === EVENT_CODE.esc && !event.isComposing && event.keyCode !== 229) {
     registeredEscapeHandlers.forEach((registeredHandler) =>
       registeredHandler(event)
     )
