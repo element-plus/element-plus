@@ -1,6 +1,6 @@
 import { defineComponent, nextTick, ref } from 'vue'
-import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, test, vi } from 'vitest'
+import { DOMWrapper, flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { EVENT_CODE } from '@element-plus/constants'
 import Tabs from '../src/tabs'
 import TabPane from '../src/tab-pane.vue'
@@ -667,6 +667,326 @@ describe('Tabs.vue', () => {
 
   test('vertical-scrollable', async () => {
     // TODO: jsdom not support `clientWidth`.
+  })
+
+  describe('dropdown overflow', () => {
+    function mockNavLayout(initialSize: number) {
+      let size = initialSize
+      const observers = new Set<MockResizeObserver>()
+      class MockResizeObserver implements ResizeObserver {
+        private readonly targets = new Set<Element>()
+
+        constructor(private readonly callback: ResizeObserverCallback) {
+          observers.add(this)
+        }
+
+        observe(target: Element) {
+          this.targets.add(target)
+        }
+
+        unobserve(target: Element) {
+          this.targets.delete(target)
+        }
+
+        disconnect() {
+          this.targets.clear()
+          observers.delete(this)
+        }
+
+        notify() {
+          const entries = [...this.targets].map((target) => {
+            const contentRect = target.getBoundingClientRect()
+            const boxSize = [
+              { inlineSize: contentRect.width, blockSize: contentRect.height },
+            ]
+            return {
+              target,
+              contentRect,
+              borderBoxSize: boxSize,
+              contentBoxSize: boxSize,
+              devicePixelContentBoxSize: boxSize,
+            }
+          })
+          if (entries.length) this.callback(entries, this)
+        }
+      }
+
+      const rect = (length = 0): DOMRect => ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        width: length,
+        height: length,
+        right: length,
+        bottom: length,
+        toJSON: () => ({}),
+      })
+      const rectSpy = vi
+        .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.matches('.el-tabs__nav-wrap, .el-tabs__nav-scroll')) {
+            return rect(size)
+          }
+          if (this.matches('.el-tabs__nav')) {
+            const tabSize = this.querySelectorAll('.el-tabs__item').length * 50
+            return rect(tabSize)
+          }
+          if (this.matches('.el-tabs__item')) {
+            return rect(50)
+          }
+          if (this.matches('.el-tabs__nav-more-wrap, .el-tabs__nav-more')) {
+            return rect(32)
+          }
+          return rect()
+        })
+      const observerSpy = vi
+        .spyOn(window, 'ResizeObserver')
+        .mockImplementation(MockResizeObserver)
+      onTestFinished(() => {
+        rectSpy.mockRestore()
+        observerSpy.mockRestore()
+      })
+
+      return async (nextSize = size) => {
+        await nextTick()
+        size = nextSize
+        for (const observer of observers) observer.notify()
+      }
+    }
+
+    const mountOverflowTabs = async () => {
+      const resize = mockNavLayout(140)
+      const wrapper = mount(Tabs, {
+        attachTo: document.body,
+        props: { overflowMode: 'dropdown', defaultValue: 'a' },
+        slots: {
+          default: () =>
+            ['a', 'b', 'c', 'd', 'e'].map((name) => (
+              <TabPane key={name} name={name} label={name} />
+            )),
+        },
+      })
+      onTestFinished(() => wrapper.unmount())
+      await resize()
+      const more = await vi.waitFor(() =>
+        wrapper.get<HTMLButtonElement>('button.el-tabs__nav-more')
+      )
+
+      const focusMenuItem = async (label: string) => {
+        await more.trigger('click')
+        const item = await vi.waitFor(() => {
+          expect(more.attributes('aria-expanded')).toBe('true')
+          const menuId = more.attributes('aria-controls')
+          const menu = document.querySelector(`[id="${menuId}"]`)
+          // Wait for the dropdown to finish opening and focus the menu.
+          expect(document.activeElement).toBe(menu)
+          const item = Array.from(
+            menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
+          ).find((element) => element.textContent?.trim() === label)
+          expect(item).toBeDefined()
+          return item!
+        })
+        item.focus()
+        expect(document.activeElement).toBe(item)
+        return item
+      }
+
+      return { wrapper, resize, more, focusMenuItem }
+    }
+
+    test('selects a custom label from the menu and respects disabled panes and beforeLeave', async () => {
+      const resize = mockNavLayout(140)
+      const beforeLeave = vi.fn((name: TabPaneName) =>
+        Promise.resolve(name !== 'blocked')
+      )
+      const wrapper = mount(Tabs, {
+        attachTo: document.body,
+        props: { overflowMode: 'dropdown', defaultValue: 'a', beforeLeave },
+        slots: {
+          default: () => [
+            <TabPane name="a" label="A" />,
+            <TabPane name="b" label="B" />,
+            <TabPane name="disabled" label="Disabled" disabled />,
+            <TabPane name="blocked" label="Blocked" />,
+            <TabPane name="e" label="Fallback">
+              {{
+                label: () => <strong>Custom label</strong>,
+                default: () => 'E',
+              }}
+            </TabPane>,
+          ],
+        },
+      })
+      onTestFinished(() => wrapper.unmount())
+      await resize()
+
+      const menuItem = (label: string) => {
+        const item = [
+          ...document.body.querySelectorAll('[role="menuitem"]'),
+        ].find((el) => el.textContent?.trim() === label)
+        return item && new DOMWrapper(item)
+      }
+      const openMenu = async () => {
+        const trigger = wrapper.get('button.el-tabs__nav-more')
+        await trigger.trigger('click')
+        await vi.waitFor(() => {
+          expect(trigger.attributes('aria-expanded')).toBe('true')
+          expect(menuItem('Custom label')).toBeDefined()
+        })
+      }
+
+      await vi.waitFor(() => {
+        expect(wrapper.get('#tab-e').attributes('aria-hidden')).toBe('true')
+      })
+      expect(wrapper.get('#tab-e').attributes('tabindex')).toBe('-1')
+      await openMenu()
+      expect(menuItem('Disabled')?.attributes('aria-disabled')).toBe('true')
+      await menuItem('Disabled')?.trigger('click')
+      expect(wrapper.emitted('tabClick')).toBeUndefined()
+      expect(beforeLeave).not.toHaveBeenCalled()
+
+      await menuItem('Blocked')?.trigger('click')
+      expect(beforeLeave).toHaveBeenCalledWith('blocked', 'a')
+      expect(wrapper.emitted('tabChange')).toBeUndefined()
+      expect(wrapper.get('#tab-a').attributes('aria-selected')).toBe('true')
+      await vi.waitFor(() => {
+        expect(
+          wrapper.get('button.el-tabs__nav-more').attributes('aria-expanded')
+        ).toBe('false')
+      })
+
+      await openMenu()
+      await menuItem('Custom label')?.trigger('click')
+      await vi.waitFor(() => {
+        expect(wrapper.get('#tab-e').attributes('aria-selected')).toBe('true')
+        expect(wrapper.get('#tab-e').classes('is-overflowed')).toBe(false)
+      })
+      expect(wrapper.get('#pane-e').attributes('aria-hidden')).toBe('false')
+      expect(wrapper.emitted('tabClick')).toHaveLength(2)
+      expect(wrapper.emitted('update:modelValue')).toEqual([['e']])
+      expect(wrapper.emitted('tabChange')).toEqual([['e']])
+    })
+
+    test('recalculates overflow on resize and skips hidden tabs with arrow keys', async () => {
+      const resize = mockNavLayout(140)
+      const wrapper = mount(Tabs, {
+        attachTo: document.body,
+        props: { overflowMode: 'dropdown', defaultValue: 'd' },
+        slots: {
+          default: () =>
+            ['a', 'b', 'c', 'd'].map((name) => (
+              <TabPane name={name} label={name} key={name} />
+            )),
+        },
+      })
+      onTestFinished(() => wrapper.unmount())
+      await resize()
+
+      const visibleTabs = () =>
+        wrapper
+          .findAll('.el-tabs__item:not(.is-overflowed)')
+          .map((tab) => tab.text())
+
+      await vi.waitFor(() => expect(visibleTabs()).toEqual(['a', 'd']))
+      await wrapper.get('#tab-d').trigger('keydown', { code: EVENT_CODE.left })
+      expect(wrapper.emitted('tabChange')).toEqual([['a']])
+
+      await resize(240)
+      await vi.waitFor(() =>
+        expect(visibleTabs()).toEqual(['a', 'b', 'c', 'd'])
+      )
+      expect(wrapper.find('.el-tabs__nav-more').exists()).toBe(false)
+
+      await resize(140)
+      await vi.waitFor(() => expect(visibleTabs()).toEqual(['a', 'b']))
+      expect(wrapper.find('button.el-tabs__nav-more').exists()).toBe(true)
+    })
+
+    test.each(['c', 'd'])(
+      'handles focus on %s when tab c leaves the overflow menu',
+      async (name) => {
+        const { wrapper, resize, more, focusMenuItem } =
+          await mountOverflowTabs()
+        const item = await focusMenuItem(name)
+
+        await resize(190)
+
+        await vi.waitFor(() => {
+          expect(wrapper.get('#tab-c').classes('is-overflowed')).toBe(false)
+          expect(wrapper.get('#tab-d').classes('is-overflowed')).toBe(true)
+          expect(more.attributes('aria-expanded')).toBe(String(name === 'd'))
+          expect(document.activeElement).toBe(
+            name === 'c' ? more.element : item
+          )
+        })
+      }
+    )
+
+    test.each([
+      { props: { overflowMode: 'scroll' as const }, focus: 'more' },
+      { props: { overflowMode: 'scroll' as const }, focus: 'outside' },
+      { props: { tabPosition: 'left' as const }, focus: 'menu' },
+      { props: { tabPosition: 'left' as const }, focus: 'outside' },
+    ])(
+      'preserves $focus focus when switching to $props',
+      async ({ props, focus }) => {
+        const { wrapper, more, focusMenuItem } = await mountOverflowTabs()
+        const activeTab = wrapper.get('#tab-a').element
+        const outside = document.createElement('button')
+        document.body.append(outside)
+        onTestFinished(() => outside.remove())
+
+        if (focus === 'menu') {
+          await focusMenuItem('c')
+        } else {
+          const target = focus === 'outside' ? outside : more.element
+          target.focus()
+          expect(document.activeElement).toBe(target)
+        }
+
+        await wrapper.setProps(props)
+
+        await vi.waitFor(() => {
+          expect(wrapper.find('button.el-tabs__nav-more').exists()).toBe(false)
+          expect(document.activeElement).toBe(
+            focus === 'outside' ? outside : activeTab
+          )
+        })
+      }
+    )
+
+    test('forwards the tabs tabindex to the overflow menu button', async () => {
+      const { wrapper, more } = await mountOverflowTabs()
+
+      await wrapper.setProps({ tabindex: -1 })
+
+      expect(more.attributes('tabindex')).toBe('-1')
+    })
+
+    test.each(['left', 'right'] as const)(
+      'keeps scroll controls for %s tabs',
+      async (tabPosition) => {
+        const resize = mockNavLayout(140)
+        const wrapper = mount(Tabs, {
+          props: { overflowMode: 'dropdown', tabPosition },
+          slots: {
+            default: () =>
+              ['a', 'b', 'c', 'd'].map((name) => (
+                <TabPane name={name} label={name} key={name} />
+              )),
+          },
+        })
+        onTestFinished(() => wrapper.unmount())
+        await resize()
+
+        await vi.waitFor(() => {
+          expect(wrapper.find('.el-tabs__nav-next').exists()).toBe(true)
+        })
+        expect(wrapper.find('.el-tabs__nav-more').exists()).toBe(false)
+        expect(wrapper.findAll('.el-tabs__item.is-overflowed')).toHaveLength(0)
+      }
+    )
   })
 
   test('should work with lazy', async () => {

@@ -72,6 +72,14 @@ export const tabsProps = buildProps({
     default: 'top',
   },
   /**
+   * @description how horizontal tabs handle overflow
+   */
+  overflowMode: {
+    type: String,
+    values: ['scroll', 'dropdown'],
+    default: 'scroll',
+  },
+  /**
    * @description hook function before switching tab. If `false` is returned or a `Promise` is returned and then is rejected, switching will be prevented
    */
   beforeLeave: {
