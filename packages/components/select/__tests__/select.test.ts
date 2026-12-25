@@ -90,6 +90,10 @@ function getOptions(): HTMLElement[] {
   )
 }
 
+function getVisibleOptions(): HTMLElement[] {
+  return getOptions().filter((option) => option.style.display !== 'none')
+}
+
 const getSelectVm = (configs: SelectProps = {}, options?) => {
   ;[
     'multiple',
@@ -1533,6 +1537,108 @@ describe('Select', () => {
       options,
     })
     expect(getOptions()).toHaveLength(options.length)
+  })
+
+  test('allow create keeps existing option when input equals its value', async () => {
+    wrapper = getSelectVm(
+      {
+        multiple: true,
+        filterable: true,
+        allowCreate: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: 'HTML',
+          label: 'HTML',
+        },
+        {
+          value: '123',
+          label: '1',
+        },
+        {
+          value: '456',
+          label: '2',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('123')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    const createdOption = getOptions().find(
+      (option) => option.textContent === '123'
+    )
+    expect(createdOption).toBeUndefined()
+    expect(getOptions().map((option) => option.textContent)).toEqual([
+      'HTML',
+      '1',
+      '2',
+    ])
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      '1',
+    ])
+  })
+
+  test('allow create keeps existing option when input equals its label', async () => {
+    wrapper = getSelectVm(
+      {
+        multiple: true,
+        filterable: true,
+        allowCreate: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: '123',
+          label: '1',
+        },
+        {
+          value: '456',
+          label: '2',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('1')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    expect(getOptions().map((option) => option.textContent)).toEqual(['1', '2'])
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      '1',
+    ])
+  })
+
+  test('filterable select matches only labels when allow create is disabled', async () => {
+    wrapper = getSelectVm(
+      {
+        filterable: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: 'blue',
+          label: 'Red',
+        },
+        {
+          value: 'b',
+          label: 'Blue',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('blue')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      'Blue',
+    ])
   })
 
   test('multiple select', async () => {
