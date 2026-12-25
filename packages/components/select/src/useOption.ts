@@ -77,7 +77,10 @@ export function useOption(props: OptionProps, states: OptionStates) {
 
   const updateOption = (query: string) => {
     const regexp = new RegExp(escapeStringRegexp(query), 'i')
-    states.visible = regexp.test(String(currentLabel.value)) || props.created
+    states.visible =
+      regexp.test(String(currentLabel.value)) ||
+      props.value === query ||
+      props.created
   }
 
   watch(

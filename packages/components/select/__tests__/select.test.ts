@@ -90,6 +90,10 @@ function getOptions(): HTMLElement[] {
   )
 }
 
+function getVisibleOptions(): HTMLElement[] {
+  return getOptions().filter((option) => option.style.display !== 'none')
+}
+
 const getSelectVm = (configs: SelectProps = {}, options?) => {
   ;[
     'multiple',
@@ -1573,6 +1577,9 @@ describe('Select', () => {
       '1',
       '2',
     ])
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      '1',
+    ])
   })
 
   test('allow create keeps existing option when input equals its label', async () => {
@@ -1601,6 +1608,9 @@ describe('Select', () => {
     selectVm.debouncedOnInputChange()
     await nextTick()
     expect(getOptions().map((option) => option.textContent)).toEqual(['1', '2'])
+    expect(getVisibleOptions().map((option) => option.textContent)).toEqual([
+      '1',
+    ])
   })
 
   test('multiple select', async () => {
