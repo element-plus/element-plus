@@ -1535,6 +1535,74 @@ describe('Select', () => {
     expect(getOptions()).toHaveLength(options.length)
   })
 
+  test('allow create keeps existing option when input equals its value', async () => {
+    wrapper = getSelectVm(
+      {
+        multiple: true,
+        filterable: true,
+        allowCreate: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: 'HTML',
+          label: 'HTML',
+        },
+        {
+          value: '123',
+          label: '1',
+        },
+        {
+          value: '456',
+          label: '2',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('123')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    const createdOption = getOptions().find(
+      (option) => option.textContent === '123'
+    )
+    expect(createdOption).toBeUndefined()
+    expect(getOptions().map((option) => option.textContent)).toEqual([
+      'HTML',
+      '1',
+      '2',
+    ])
+  })
+
+  test('allow create keeps existing option when input equals its label', async () => {
+    wrapper = getSelectVm(
+      {
+        multiple: true,
+        filterable: true,
+        allowCreate: true,
+        defaultFirstOption: true,
+      },
+      [
+        {
+          value: '123',
+          label: '1',
+        },
+        {
+          value: '456',
+          label: '2',
+        },
+      ]
+    )
+    const selectVm = wrapper.findComponent({ name: 'ElSelect' }).vm as any
+    const input = wrapper.find('input')
+    await input.trigger('click')
+    await input.setValue('1')
+    selectVm.debouncedOnInputChange()
+    await nextTick()
+    expect(getOptions().map((option) => option.textContent)).toEqual(['1', '2'])
+  })
+
   test('multiple select', async () => {
     wrapper = getSelectVm({ multiple: true })
     await wrapper.find(`.${WRAPPER_CLASS_NAME}`).trigger('click')

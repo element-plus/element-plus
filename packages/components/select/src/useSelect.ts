@@ -223,7 +223,10 @@ export const useSelect = (props: SelectProps, emit: SelectEmits) => {
         return !option.created
       })
       .some((option) => {
-        return option.currentLabel === states.inputValue
+        return (
+          option.currentLabel === states.inputValue ||
+          option.value === states.inputValue
+        )
       })
     return (
       props.filterable &&
