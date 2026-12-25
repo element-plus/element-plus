@@ -35,7 +35,7 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 
 ## Shadow DOM
 
-The [Shadow DOM stylesheet](./theming.md#shadow-dom) includes dark mode. Toggle the `dark` class on the host element, the element that owns the shadow root.
+The [Shadow DOM stylesheet](./theming.md#shadow-dom-21410) includes dark mode. Toggle the `dark` class on the host element, the element that owns the shadow root.
 
 For dark mode overrides, add a stylesheet after it inside the shadow root and use `:host(.dark)`.
 
