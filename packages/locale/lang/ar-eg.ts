@@ -2,21 +2,21 @@ export default {
   name: 'ar-eg',
   el: {
     breadcrumb: {
-      label: 'Breadcrumb', // to be translated
+      label: 'مسار التنقل',
     },
     colorpicker: {
       confirm: 'موافق',
       clear: 'إزالة',
       defaultLabel: 'إختر اللون',
-      description: 'اللون الحالي هو {color}. اضفط انتر لاختيار لون جديد',
-      alphaLabel: 'pick alpha value', // to be translated
-      alphaDescription: 'alpha {alpha}, current color is {color}', // to be translated
-      hueLabel: 'pick hue value', // to be translated
-      hueDescription: 'hue {hue}, current color is {color}', // to be translated
-      svLabel: 'pick saturation and brightness value', // to be translated
+      description: 'اللون الحالي هو {color}. اضغط انتر لاختيار لون جديد',
+      alphaLabel: 'اختر قيمة الشفافية',
+      alphaDescription: 'الشفافية {alpha}، اللون الحالي هو {color}',
+      hueLabel: 'اختر تدرج اللون',
+      hueDescription: 'تدرج اللون {hue}، اللون الحالي هو {color}',
+      svLabel: 'اختر درجة التشبع والسطوع',
       svDescription:
-        'saturation {saturation}, brightness {brightness}, current color is {color}', // to be translated
-      predefineDescription: 'select {value} as the color', // to be translated
+        'التشبع {saturation}، السطوع {brightness}، اللون الحالي هو {color}',
+      predefineDescription: 'اختر اللون {value}',
     },
     datepicker: {
       now: 'الآن',
@@ -29,7 +29,7 @@ export default {
       monthTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار الشهر',
       quarterTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار الربع',
       yearTablePrompt: 'استخدم مفاتيح الاسهم واضغط انتر لاختيار السنة',
-      selectedDate: 'Selected date', // to be translated
+      selectedDate: 'التاريخ المحدد',
       selectDate: 'إختر التاريخ',
       selectTime: 'إختر الوقت',
       startDate: 'تاريخ البدء',
@@ -63,13 +63,13 @@ export default {
         sat: 'السبت',
       },
       weeksFull: {
-        sun: 'Sunday', // to be translated
-        mon: 'Monday', // to be translated
-        tue: 'Tuesday', // to be translated
-        wed: 'Wednesday', // to be translated
-        thu: 'Thursday', // to be translated
-        fri: 'Friday', // to be translated
-        sat: 'Saturday', // to be translated
+        sun: 'الأحد',
+        mon: 'الاثنين',
+        tue: 'الثلاثاء',
+        wed: 'الأربعاء',
+        thu: 'الخميس',
+        fri: 'الجمعة',
+        sat: 'السبت',
       },
       months: {
         jan: 'يناير',
@@ -123,7 +123,7 @@ export default {
       prevPages: 'صفحات {pager} السابقة',
       nextPages: 'صفحات {pager} التالية',
       deprecationWarning:
-        'Deprecated usages detected, please refer to the el-pagination documentation for more details', // to be translated
+        'تم اكتشاف استخدامات مهملة، يرجى الرجوع إلى توثيق el-pagination لمزيد من التفاصيل',
     },
     dialog: {
       close: 'أغلق هذا التبويب',
@@ -155,21 +155,21 @@ export default {
       resetFilter: 'حذف',
       clearFilter: 'الكل',
       sumText: 'المجموع',
-      selectAllLabel: 'Select all rows', // to be translated
-      selectRowLabel: 'Select this row', // to be translated
-      expandRowLabel: 'Expand this row', // to be translated
-      collapseRowLabel: 'Collapse this row', // to be translated
-      sortLabel: 'Sort by {column}', // to be translated
-      filterLabel: 'Filter by {column}', // to be translated
+      selectAllLabel: 'تحديد كل الصفوف',
+      selectRowLabel: 'تحديد هذا الصف',
+      expandRowLabel: 'توسيع هذا الصف',
+      collapseRowLabel: 'طي هذا الصف',
+      sortLabel: 'ترتيب حسب {column}',
+      filterLabel: 'تصفية حسب {column}',
     },
     tag: {
-      close: 'Close this tag', // to be translated
+      close: 'إغلاق هذا الوسم',
     },
     tour: {
-      next: 'Next', // to be translated
-      previous: 'Previous', // to be translated
-      finish: 'Finish', // to be translated
-      close: 'Close this dialog', // to be translated
+      next: 'التالي',
+      previous: 'السابق',
+      finish: 'إنهاء',
+      close: 'إغلاق هذه النافذة',
     },
     tree: {
       emptyText: 'لايوجد بيانات',
@@ -193,13 +193,13 @@ export default {
       cancelButtonText: 'لا',
     },
     carousel: {
-      leftArrow: 'Carousel arrow left', // to be translated
-      rightArrow: 'Carousel arrow right', // to be translated
-      indicator: 'Carousel switch to index {index}', // to be translated
+      leftArrow: 'سهم العرض الأيسر',
+      rightArrow: 'سهم العرض الأيمن',
+      indicator: 'الانتقال إلى الشريحة رقم {index}',
     },
     inputOTP: {
-      groupLabel: 'OTP Input', // to be translated
-      defaultLabel: 'Please enter OTP character {index}', // to be translated
+      groupLabel: 'إدخال رمز التحقق',
+      defaultLabel: 'أدخل الخانة رقم {index} من رمز التحقق',
     },
   },
 }
