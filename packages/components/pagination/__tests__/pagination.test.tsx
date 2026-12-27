@@ -7,6 +7,8 @@ import {
   DArrowLeft,
   DArrowRight,
 } from '@element-plus/icons-vue'
+import { ElForm, ElFormItem } from '@element-plus/components/form'
+import ElInput from '@element-plus/components/input'
 import Pagination from '../src/pagination'
 import selectDropdownVue from '../../select/src/select-dropdown.vue'
 
@@ -423,5 +425,39 @@ describe('Pagination', () => {
         wrapper.find('.el-pager li:first-child').attributes('tabindex')
       ).toBe('0')
     })
+  })
+
+  test('isolates form validation state from parent form item', async () => {
+    const wrapper = mount(() => (
+      <ElForm model={{ name: '' }} statusIcon>
+        <ElFormItem
+          label="Name"
+          prop="name"
+          size="small"
+          error="Name is required"
+        >
+          <ElInput class="field-input" validateEvent={false} />
+          <Pagination layout="sizes, jumper" total={400} />
+        </ElFormItem>
+      </ElForm>
+    ))
+    await nextTick()
+
+    expect(wrapper.find('.field-input .el-input__validateIcon').exists()).toBe(
+      true
+    )
+    expect(
+      wrapper.find('.el-pagination__sizes .el-input__validateIcon').exists()
+    ).toBe(false)
+    expect(
+      wrapper.find('.el-pagination__jump .el-input__validateIcon').exists()
+    ).toBe(false)
+
+    const sizesSelect = wrapper.find('.el-pagination__sizes .el-select')
+    const jumperInput = wrapper.find('.el-pagination__jump .el-input')
+    expect(sizesSelect.classes()).toContain('is-in-pagination')
+    expect(sizesSelect.classes()).toContain('el-select--small')
+    expect(jumperInput.classes()).toContain('is-in-pagination')
+    expect(jumperInput.classes()).toContain('el-input--small')
   })
 })
