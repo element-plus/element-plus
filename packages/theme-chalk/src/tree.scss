@@ -32,6 +32,7 @@
         bottom: 0;
         left: 12px;
         border-left: 1px solid getCssVar('tree-line-color');
+        transform: translateX(-50%);
         content: '';
       }
     }
@@ -48,6 +49,7 @@
         position: absolute;
         left: 12px;
         border-left: 1px solid getCssVar('tree-line-color');
+        transform: translateX(-50%);
         content: '';
       }
 
@@ -78,6 +80,7 @@
           width: 12px;
           border-left: none;
           border-top: 1px solid getCssVar('tree-line-color');
+          transform: translateY(-50%);
         }
 
         &.is-first::before {
