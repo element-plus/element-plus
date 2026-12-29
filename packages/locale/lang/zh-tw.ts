@@ -2,7 +2,7 @@ export default {
   name: 'zh-tw',
   el: {
     breadcrumb: {
-      label: '面包屑',
+      label: '麵包屑',
     },
     colorpicker: {
       confirm: '確認',
@@ -10,13 +10,13 @@ export default {
       defaultLabel: '色彩選擇器',
       description: '目前色彩為 {color}。按一下 Enter 以選擇新色彩。',
       alphaLabel: '選擇透明度的值',
-      alphaDescription: 'alpha {alpha}, current color is {color}', // to be translated
-      hueLabel: 'pick hue value', // to be translated
-      hueDescription: 'hue {hue}, current color is {color}', // to be translated
-      svLabel: 'pick saturation and brightness value', // to be translated
+      alphaDescription: '透明度 {alpha}，目前色彩為 {color}',
+      hueLabel: '選擇色相值',
+      hueDescription: '色相 {hue}，目前色彩為 {color}',
+      svLabel: '選擇飽和度與明度',
       svDescription:
-        'saturation {saturation}, brightness {brightness}, current color is {color}', // to be translated
-      predefineDescription: 'select {value} as the color', // to be translated
+        '飽和度 {saturation}，明度 {brightness}，目前色彩為 {color}',
+      predefineDescription: '選擇 {value} 作為色彩',
     },
     datepicker: {
       now: '現在',
@@ -154,12 +154,12 @@ export default {
       resetFilter: '重置',
       clearFilter: '全部',
       sumText: '合計',
-      selectAllLabel: 'Select all rows', // to be translated
-      selectRowLabel: 'Select this row', // to be translated
-      expandRowLabel: 'Expand this row', // to be translated
-      collapseRowLabel: 'Collapse this row', // to be translated
-      sortLabel: 'Sort by {column}', // to be translated
-      filterLabel: 'Filter by {column}', // to be translated
+      selectAllLabel: '選取所有列',
+      selectRowLabel: '選取此列',
+      expandRowLabel: '展開此列',
+      collapseRowLabel: '收合此列',
+      sortLabel: '依 {column} 排序',
+      filterLabel: '依 {column} 篩選',
     },
     tag: {
       close: '關閉此標籤',
