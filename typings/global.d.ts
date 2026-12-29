@@ -96,6 +96,7 @@ declare module 'vue' {
     ElTreeSelect: typeof import('element-plus')['ElTreeSelect']
     ElUpload: typeof import('element-plus')['ElUpload']
     ElSpace: typeof import('element-plus')['ElSpace']
+    ElSpeedDial: typeof import('element-plus')['ElSpeedDial']
     ElSkeleton: typeof import('element-plus')['ElSkeleton']
     ElSkeletonItem: typeof import('element-plus')['ElSkeletonItem']
     ElStatistic: typeof import('element-plus')['ElStatistic']

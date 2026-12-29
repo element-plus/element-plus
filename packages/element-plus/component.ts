@@ -87,6 +87,7 @@ import { ElSelectV2 } from '@element-plus/components/select-v2'
 import { ElSkeleton, ElSkeletonItem } from '@element-plus/components/skeleton'
 import { ElSlider } from '@element-plus/components/slider'
 import { ElSpace } from '@element-plus/components/space'
+import { ElSpeedDial } from '@element-plus/components/speed-dial'
 import { ElStatistic } from '@element-plus/components/statistic'
 import { ElCountdown } from '@element-plus/components/countdown'
 import { ElStep, ElSteps } from '@element-plus/components/steps'
@@ -195,6 +196,7 @@ export default [
   ElSkeletonItem,
   ElSlider,
   ElSpace,
+  ElSpeedDial,
   ElStatistic,
   ElCountdown,
   ElSteps,

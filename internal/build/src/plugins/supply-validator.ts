@@ -85,7 +85,8 @@ export function SupplyValidator(): Plugin {
       filter: {
         id: {
           include: /\.vue.*type=script/,
-          exclude: /input-otp\.vue/,
+          // These components use Vue's generated runtime props.
+          exclude: /(?:input-otp|speed-dial)\.vue/,
         },
       },
       handler(code, id) {
