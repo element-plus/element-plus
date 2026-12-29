@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import Chinese from '@element-plus/locale/lang/zh-cn'
 import English from '@element-plus/locale/lang/en'
+import Malay from '@element-plus/locale/lang/ms'
 import { buildTranslator, useLocale } from '../use-locale'
 
 import type { Language } from '@element-plus/locale'
@@ -53,6 +54,16 @@ describe('use-locale', () => {
 
     expect(wrapper.find('.locale-manifest').text()).toBe(
       English.el.popconfirm.confirmButtonText
+    )
+  })
+
+  it('interpolates color and slider values in Malay labels', () => {
+    const t = buildTranslator(Malay)
+    expect(t('el.colorpicker.description', { color: '#112233' })).toContain(
+      '#112233'
+    )
+    expect(t('el.slider.defaultLabel', { min: -10, max: 0 })).toBe(
+      'peluncur antara -10 dan 0'
     )
   })
 
