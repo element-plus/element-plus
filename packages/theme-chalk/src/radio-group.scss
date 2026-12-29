@@ -6,4 +6,12 @@
   align-items: center;
   flex-wrap: wrap;
   font-size: 0;
+
+  &:has(> .#{$namespace}-radio-button) {
+    padding: 0 1px 1px 0;
+
+    > .#{$namespace}-radio-button {
+      margin: 0 -1px -1px 0;
+    }
+  }
 }
