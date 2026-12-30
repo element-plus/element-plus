@@ -121,7 +121,13 @@
             :class="ns.e('empty-block')"
           >
             <span :class="ns.e('empty-text')">
-              <slot name="empty">{{ computedEmptyText }}</slot>
+              <slot name="empty">
+                <component
+                  :is="computedEmptyRender"
+                  v-if="computedEmptyRender"
+                />
+                <template v-else>{{ computedEmptyText }}</template>
+              </slot>
             </span>
           </div>
           <div
@@ -292,6 +298,10 @@ const computedSumText = computed(() => props.sumText ?? t('el.table.sumText'))
 
 const computedEmptyText = computed(() => {
   return props.emptyText ?? t('el.table.emptyText')
+})
+
+const computedEmptyRender = computed(() => {
+  return props.emptyText === undefined ? globalConfig.value?.empty : undefined
 })
 
 const computedTooltipEffect = computed(
