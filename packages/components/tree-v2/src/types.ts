@@ -32,6 +32,7 @@ export interface TreeProps {
   props?: TreeOptionProps
   highlightCurrent?: boolean
   showCheckbox?: boolean
+  showLine?: boolean
   defaultCheckedKeys?: TreeKey[]
   // Whether checked state of a node not affects its father and
   // child nodes when show-checkbox is true
@@ -64,6 +65,9 @@ export interface TreeNodeProps {
   current?: boolean
   hiddenExpandIcon?: boolean
   itemSize?: number
+  ancestorLines?: boolean[]
+  isFirst?: boolean
+  isLast?: boolean
 }
 
 /**

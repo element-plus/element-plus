@@ -63,6 +63,7 @@ interface TreeProps {
   props?: TreeOptionProps
   highlightCurrent?: boolean
   showCheckbox?: boolean
+  showLine?: boolean
   defaultCheckedKeys?: TreeKey[]
   checkStrictly?: boolean
   defaultExpandedKeys?: TreeKey[]
@@ -126,6 +127,7 @@ const createTree = (
         :props="props"
         :highlight-current="highlightCurrent"
         :show-checkbox="showCheckbox"
+        :show-line="showLine"
         :default-checked-keys="defaultCheckedKeys"
         :check-strictly="checkStrictly"
         :default-expanded-keys="defaultExpandedKeys"
@@ -160,6 +162,7 @@ const createTree = (
           },
           highlightCurrent: false,
           showCheckbox: false,
+          showLine: false,
           defaultCheckedKeys: undefined,
           checkStrictly: false,
           defaultExpandedKeys: undefined,
@@ -204,6 +207,61 @@ describe('Virtual Tree', () => {
     expect(treeVm.flattenTree.length).toEqual(NODE_NUMBER)
     const iconWrapper = wrapper.find(TREE_NODE_EXPAND_ICON_CLASS_NAME)
     expect(iconWrapper.find('svg').exists()).toBeTruthy()
+  })
+
+  test('show-line', async () => {
+    const { wrapper } = createTree({
+      data() {
+        return {
+          showLine: true,
+          height: 260,
+          defaultExpandedKeys: [1, 11, 12],
+          data: [
+            {
+              id: 1,
+              label: 'root',
+              children: [
+                {
+                  id: 11,
+                  label: 'branch',
+                  children: [{ id: 111, label: 'leaf' }],
+                },
+                {
+                  id: 12,
+                  label: 'last branch',
+                  children: [{ id: 121, label: 'last leaf' }],
+                },
+              ],
+            },
+            { id: 2, label: 'last root' },
+          ],
+        }
+      },
+    })
+    await nextTick()
+
+    const getConnector = (key: number) =>
+      wrapper.get(
+        `[data-key="${key}"] > .el-tree-node__content > .el-tree-node__connector`
+      )
+    const getAncestorLines = (key: number) =>
+      wrapper
+        .get(`[data-key="${key}"] > .el-tree-node__content`)
+        .findAll('.el-tree-node__indent-unit')
+        .map((unit) => unit.classes('is-line'))
+
+    expect(wrapper.get('.el-tree').classes()).toContain('el-tree--show-line')
+    expect(wrapper.findAll('.el-tree-node__connector')).toHaveLength(6)
+    expect(getConnector(1).classes('is-first')).toBe(true)
+    expect(getConnector(1).classes('is-last')).toBe(false)
+    expect(getConnector(2).classes('is-first')).toBe(false)
+    expect(getConnector(2).classes('is-last')).toBe(true)
+    expect(getConnector(11).classes('is-leaf')).toBe(false)
+    expect(getConnector(11).classes('is-last')).toBe(false)
+    expect(getConnector(12).classes('is-last')).toBe(true)
+    expect(getConnector(111).classes('is-leaf')).toBe(true)
+    expect(getAncestorLines(111)).toEqual([true, true])
+    expect(getAncestorLines(121)).toEqual([true, false])
   })
 
   test('click node', async () => {

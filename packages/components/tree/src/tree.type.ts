@@ -114,6 +114,7 @@ export interface TreeComponentProps {
   currentNodeKey: TreeKey
   renderContent: RenderContentFunction
   showCheckbox: boolean
+  showLine: boolean
   draggable: boolean
   allowDrag: AllowDragFunction
   allowDrop: AllowDropFunction

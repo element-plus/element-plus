@@ -24,10 +24,29 @@
     <div
       :class="ns.be('node', 'content')"
       :style="{
-        paddingLeft: `${(node.level - 1) * indent}px`,
+        paddingLeft: showLine ? '0px' : `${(node.level - 1) * indent}px`,
         height: itemSize + 'px',
       }"
     >
+      <template v-if="showLine">
+        <span :class="ns.be('node', 'indent')" aria-hidden="true">
+          <span
+            v-for="(line, index) in ancestorLines"
+            :key="index"
+            :class="[ns.be('node', 'indent-unit'), ns.is('line', line)]"
+            :style="{ width: indent + 'px' }"
+          />
+        </span>
+        <span
+          :class="[
+            ns.be('node', 'connector'),
+            ns.is('leaf', !!node.isLeaf || hiddenExpandIcon),
+            ns.is('first', isFirst),
+            ns.is('last', isLast),
+          ]"
+          aria-hidden="true"
+        />
+      </template>
       <el-icon
         v-if="icon"
         :class="[
@@ -80,6 +99,7 @@ defineOptions({
 const props = withDefaults(defineProps<TreeNodeProps>(), {
   node: () => mutable(EMPTY_NODE),
   itemSize: 26,
+  ancestorLines: () => [],
 })
 const emit = defineEmits(treeNodeEmits)
 
@@ -88,6 +108,7 @@ const ns = useNamespace('tree')
 
 const indent = computed(() => tree?.props.indent ?? 16)
 const icon = computed(() => tree?.props.icon ?? CaretRight)
+const showLine = computed(() => tree?.props.showLine ?? false)
 
 const getNodeClass = (node: TreeNode) => {
   const nodeClassFunc = tree?.props.props?.class

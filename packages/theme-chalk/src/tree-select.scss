@@ -27,6 +27,16 @@
       margin-left: 8px;
     }
 
+    .#{$namespace}-tree--show-line {
+      .#{$namespace}-tree-node__indent {
+        margin-left: 8px;
+      }
+
+      .#{$namespace}-tree-node__expand-icon {
+        margin-left: 0;
+      }
+    }
+
     // remove icon when show checkbox
     .#{$namespace}-tree-node.is-checked
       > .#{$namespace}-tree-node__content

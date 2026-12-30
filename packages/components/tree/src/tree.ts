@@ -60,6 +60,7 @@ export const treeProps = buildProps({
     type: definePropType<RenderContentFunction>(Function),
   },
   showCheckbox: Boolean,
+  showLine: Boolean,
   draggable: Boolean,
   allowDrag: {
     type: definePropType<AllowDragFunction>(Function),
