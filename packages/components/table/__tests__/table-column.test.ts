@@ -1463,6 +1463,32 @@ describe('table column', () => {
         wrapper.unmount()
       })
     })
+    it('align and header-align with custom values', async () => {
+      const wrapper = mount({
+        components: {
+          ElTable,
+          ElTableColumn,
+        },
+        template: `
+          <el-table :data="testData">
+            <el-table-column prop="name" align="justify" header-align="justify"/>
+          </el-table>
+        `,
+
+        created() {
+          this.testData = getTestData()
+        },
+      })
+
+      await doubleWait()
+      expect(
+        wrapper.findAll('.el-table__body td.is-justify').length
+      ).toBeGreaterThan(0)
+      expect(
+        wrapper.findAll('.el-table__header th.is-justify').length
+      ).toBeGreaterThan(0)
+      wrapper.unmount()
+    })
     it('header-align', async () => {
       const wrapper = mount({
         components: {
