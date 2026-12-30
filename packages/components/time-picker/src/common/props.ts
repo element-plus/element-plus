@@ -62,6 +62,13 @@ export const timePickerDefaultProps = buildProps({
    */
   popperStyle: useTooltipContentProps.popperStyle,
   /**
+   * @description when picker dropdown is inactive and `persistent` is `false`, dropdown will be destroyed
+   */
+  persistent: {
+    type: Boolean,
+    default: true,
+  },
+  /**
    * @description format of the displayed value in the input box
    */
   format: String,
