@@ -95,9 +95,9 @@ tree-v2/filter
 
 :::
 
-## Connecting lines ^(2.14.10)
+## Connecting lines ^(2.14.11)
 
-Set `show-line` to display connecting lines between nodes. Use the `--el-tree-line-color` CSS variable to customize the line color.
+Set `show-line` to display connecting lines between nodes. Use the `--el-tree-line-color` and `--el-tree-line-style` CSS variables to customize the line color and style.
 
 :::demo
 

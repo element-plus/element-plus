@@ -1198,6 +1198,7 @@ $tree: map.merge(
     'text-color': getCssVar('text-color-regular'),
     'expand-icon-color': getCssVar('text-color-placeholder'),
     'line-color': getCssVar('border-color-light'),
+    'line-style': solid,
   ),
   $tree
 );
