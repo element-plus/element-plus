@@ -47,8 +47,8 @@ export const useStops = (
 
   const getStopStyle = (position: number): CSSProperties => {
     return props.vertical
-      ? { bottom: `${position}%` }
-      : { left: `${position}%` }
+      ? { [props.reverse ? 'top' : 'bottom']: `${position}%` }
+      : { [props.reverse ? 'right' : 'left']: `${position}%` }
   }
 
   return {

@@ -34,7 +34,7 @@ $slider-height: map.merge(
     cursor: pointer;
 
     &.show-input {
-      margin-right: 30px;
+      margin-inline-end: 30px;
       width: auto;
     }
 
@@ -169,6 +169,19 @@ $slider-height: map.merge(
     }
   }
 
+  @include when(reverse) {
+    .#{$namespace}-slider__bar {
+      border-radius: 0 getCssVar('slider-border-radius')
+        getCssVar('slider-border-radius') 0;
+    }
+
+    .#{$namespace}-slider__button-wrapper,
+    .#{$namespace}-slider__stop,
+    .#{$namespace}-slider__marks-text {
+      transform: translateX(50%);
+    }
+  }
+
   @include when(vertical) {
     position: relative;
     display: inline-flex;
@@ -199,6 +212,18 @@ $slider-height: map.merge(
       margin-top: 0;
       left: 15px;
       transform: translateY(50%);
+    }
+
+    @include when(reverse) {
+      .#{$namespace}-slider__bar {
+        border-radius: 3px 3px 0 0;
+      }
+
+      .#{$namespace}-slider__button-wrapper,
+      .#{$namespace}-slider__stop,
+      .#{$namespace}-slider__marks-text {
+        transform: translateY(-50%);
+      }
     }
   }
 
