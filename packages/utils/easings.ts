@@ -1,4 +1,5 @@
 export function easeInOutCubic(t: number, b: number, c: number, d: number) {
+  if (d <= 0) return c
   const cc = c - b
   t /= d / 2
   if (t < 1) {
