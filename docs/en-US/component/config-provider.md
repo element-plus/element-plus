@@ -57,7 +57,7 @@ config-provider/message
 
 :::
 
-## Empty Values Configurations ^(2.7.0)
+## Empty Values Configurations ^(2.7.0){#empty-values-configurations}
 
 <details>
   <summary>Supported components list</summary>
@@ -116,7 +116,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | value-on-clear ^(2.7.0) | global clear return value                                                                                                                                              | ^[string] / ^[number] / ^[boolean] / ^[Function]                                                                                                                                                                                                               | —                                                                                      |
 | table ^(2.13.3)         | table related configuration, [see the following table](#table-attribute)                                                                                               | ^[object]`{showOverflowTooltip?: boolean \| object, tooltipEffect?: string, tooltipOptions?: object, tooltipFormatter?: Function}`                                                                                                                             | see the following table                                                                |
 
-### Button Attribute
+### Button Attribute{#button-attribute}
 
 | Attribute        | Description                                                                                                                                          | Type                                                                                      | Default |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------- |
@@ -127,7 +127,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | round ^(2.9.11)  | determine whether it's a round button                                                                                                                | ^[boolean]                                                                                | false   |
 | dashed ^(2.13.3) | determine whether it's a dashed button                                                                                                               | ^[boolean]                                                                                | false   |
 
-### Link Attribute
+### Link Attribute{#link-attribute}
 
 | Attribute           | Description                   | Type                                                                            | Default |
 | ------------------- | ----------------------------- | ------------------------------------------------------------------------------- | ------- |
@@ -140,7 +140,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | ---------------- | ------------------------- | --------------------------------- | ------- |
 | shadow ^(2.10.5) | when to show card shadows | ^[enum]`always \| never \| hover` | —       |
 
-### Dialog Attribute
+### Dialog Attribute{#dialog-attribute}
 
 | Attribute              | Description                                                                                                                    | Type                                   | Default |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- | ------- |
@@ -149,7 +149,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | overflow ^(2.10.7)     | draggable Dialog can overflow the viewport long                                                                                | ^[boolean]                             | false   |
 | transition ^(2.10.7)   | custom transition configuration for dialog animation. Can be a string (transition name) or an object with Vue transition props | ^[string] / ^[object]`TransitionProps` | —       |
 
-### Message Attribute
+### Message Attribute{#message-attribute}
 
 | Attribute           | Description                                                                    | Type                                                                                       | Default |
 | ------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------- |
@@ -161,7 +161,7 @@ In this section, you can learn how to use Config Provider to provide experimenta
 | plain ^(2.9.11)     | whether message is plain                                                       | ^[boolean]                                                                                 | —       |
 | placement ^(2.11.0) | message placement position                                                     | ^[enum]`'top' \| 'top-left' \| 'top-right' \| 'bottom' \| 'bottom-left' \| 'bottom-right'` | —       |
 
-### Table Attribute ^(2.13.3)
+### Table Attribute ^(2.13.3){#table-attribute}
 
 | Attribute             | Description                                                                                                                                             | Type                                                                                                                                                                 | Default                                                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |

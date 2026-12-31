@@ -31,7 +31,7 @@ function sanitizeUrl(url) {
 
 :::
 
-## Basic
+## Basic{#basic}
 
 Basic text link
 

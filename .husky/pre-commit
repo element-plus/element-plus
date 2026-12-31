@@ -1,1 +1,2 @@
 pnpm exec lint-staged
+NO_COLOR=1 pnpm run docs:lint-anchors

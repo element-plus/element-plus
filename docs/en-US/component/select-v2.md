@@ -295,7 +295,7 @@ select-v2/custom-width
 | popper-append-to-body ^(deprecated)   | whether to append the popper menu to body. If the positioning of the popper is wrong, you can try to set this prop to false                                                                      | ^[boolean]                                                                                                                                                                  | false                                          |
 | tabindex ^(2.9.0)                     | tabindex for input                                                                                                                                                                               | ^[string] / ^[number]                                                                                                                                                       | —                                              |
 
-### props
+### props{#props}
 
 | Attribute | Description                                                     | Type      | Default  |
 | --------- | --------------------------------------------------------------- | --------- | -------- |
@@ -304,7 +304,7 @@ select-v2/custom-width
 | options   | specify which key of node object is used as the node's children | ^[string] | options  |
 | disabled  | specify which key of node object is used as the node's disabled | ^[string] | disabled |
 
-### tag-tooltip ^(2.13.3)
+### tag-tooltip ^(2.13.3){#tag-tooltip}
 
 :::tip Fallback Mechanism
 

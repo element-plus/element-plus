@@ -137,7 +137,7 @@ When implementing your own `count-graphemes` function, consider using `Intl.Segm
 
 ## API
 
-### Attributes
+### Attributes{#attributes}
 
 | Name                          | Description                                                                                                                                                                                                                                                                         | Type                                                                                                | Default     |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------- |
@@ -177,7 +177,7 @@ When implementing your own `count-graphemes` function, consider using `Intl.Segm
 | inputmode ^(2.10.3)           | same as `inputmode` in native input                                                                                                                                                                                                                                                 | ^[string]                                                                                           | —           |
 | count-graphemes ^(2.13.7)     | custom function to count graphemes; when set, native `maxlength`/`minlength` constraints are bypassed. Component uses `Intl.Segmenter` (Chrome 87+, Firefox 125+, Safari 14.1+) for proper grapheme clustering; older browsers fall back to `Array.from()` for code-point iteration | ^[Function]`(value: string) => number`                                                              | —           |
 
-### Events
+### Events{#events}
 
 | Name              | Description                                                                                           | Type                                                                                              |
 | ----------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -193,7 +193,7 @@ When implementing your own `count-graphemes` function, consider using `Intl.Segm
 | compositionupdate | triggers when the composition is updated                                                              | ^[Function]`(event: CompositionEvent) => void`                                                    |
 | compositionend    | triggers when the composition ends                                                                    | ^[Function]`(event: CompositionEvent) => void`                                                    |
 
-### Slots
+### Slots{#slots}
 
 | Name                    | Description                                                                                                           |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------- |
