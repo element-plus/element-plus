@@ -23,8 +23,12 @@ export default defineComponent({
     const instance = getCurrentInstance()
     const parent = inject(TABLE_INJECTION_KEY)
     const ns = useNamespace('table')
-    const { wrappedRowRender, tooltipContent, tooltipTrigger } =
-      useRender(props)
+    const {
+      resetRenderCache,
+      wrappedRowRender,
+      tooltipContent,
+      tooltipTrigger,
+    } = useRender(props)
     const { onColumnsChange, onScrollableChange } = useLayoutObserver(parent!)
 
     const hoveredCellList: HTMLTableCellElement[] = []
@@ -99,14 +103,16 @@ export default defineComponent({
       ns,
       onColumnsChange,
       onScrollableChange,
+      resetRenderCache,
       wrappedRowRender,
       tooltipContent,
       tooltipTrigger,
     }
   },
   render() {
-    const { wrappedRowRender, store } = this
+    const { resetRenderCache, wrappedRowRender, store } = this
     const data = store?.states.data.value || []
+    resetRenderCache()
     // Why do we need tabIndex: -1 ?
     // If you set the tabindex attribute on an element ,
     // then its child content cannot be scrolled with the arrow keys,

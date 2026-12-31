@@ -182,11 +182,21 @@ onMounted(() => {
 })
 
 let headerSlot = slots.header
+let defaultSlot = slots.default
+let expandSlot = slots.expand
 onBeforeUpdate(() => {
   // The header renders in the table header component, which does not track this column's slots.
   if (slots.header !== headerSlot) {
     headerSlot = slots.header
     triggerRef(columnConfig)
+  }
+  // The body cells skip their update while the column is unchanged, so a
+  // replaced (dynamic) cell slot has to change the column to reach them.
+  if (slots.default !== defaultSlot || slots.expand !== expandSlot) {
+    defaultSlot = slots.default
+    expandSlot = slots.expand
+    columnConfig.value.cellSlotsRevision =
+      (columnConfig.value.cellSlotsRevision ?? 0) + 1
   }
 })
 
