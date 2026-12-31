@@ -9,7 +9,7 @@ export default {
       clear: 'Jelas',
       defaultLabel: 'pemilih warna',
       description:
-        'warna semasa ialah {warna}. tekan enter untuk memilih warna baharu.',
+        'warna semasa ialah {color}. tekan enter untuk memilih warna baharu.',
       alphaLabel: 'pilih nilai alfa',
       alphaDescription: 'alpha {alpha}, current color is {color}', // to be translated
       hueLabel: 'pick hue value', // to be translated
@@ -150,7 +150,7 @@ export default {
       continue: 'Teruskan',
     },
     slider: {
-      defaultLabel: 'peluncur antara {min} dan {maks}',
+      defaultLabel: 'peluncur antara {min} dan {max}',
       defaultRangeStartLabel: 'pilih nilai mula',
       defaultRangeEndLabel: 'pilih nilai akhir',
     },

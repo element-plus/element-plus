@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: AgentScan
         id: agentscan
-        uses: MatteoGabriele/agentscan-action@7ad606f1e21df2119da8be99b763f282a670a1c5 # v2.8.0
+        uses: MatteoGabriele/agentscan-action@cf04c35d68aaf0f556a82d91f02d455a6e6d8823 # v2.8.1
         with:
           mode: labels
           trusted-author-associations: 'member,owner,collaborator'
@@ -44,7 +44,7 @@ jobs:
         if: |
           steps.agentscan.outputs.classification == 'automation' ||
           steps.agentscan.outputs.community-flagged == 'true'
-        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # v1.1.1
+        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # 1.1.1
         with:
           actions: 'maintain-comment'
           pr-number: ${{ github.event.pull_request.number }}
@@ -113,7 +113,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Comment
-        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # v1.1.1
+        uses: actions-awesome/pr-helper@48f7641b8b2feebab7d6a2fbc22812fd0bfee829 # 1.1.1
         with:
           actions: 'maintain-comment'
           pr-number: ${{ github.event.pull_request.number }}

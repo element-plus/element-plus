@@ -1,6 +1,6 @@
 {
   "private": true,
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "cz": "czg",
     "test": "vitest",
@@ -67,7 +67,7 @@
     "@pnpm/logger": "^5.2.0",
     "@pnpm/types": "^12.2.0",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitejs/plugin-vue": "catalog:",
     "@vitejs/plugin-vue-jsx": "catalog:",
     "@vitest/coverage-v8": "^5.1.2",
@@ -79,7 +79,7 @@
     "csstype": "^3.2.4",
     "cz-git": "^1.14.1",
     "czg": "^1.14.1",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "expect-type": "^1.4.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
@@ -88,13 +88,13 @@
     "prettier": "catalog:",
     "puppeteer": "^25.9.0",
     "resize-observer-polyfill": "^1.5.1",
-    "rimraf": "^6.1.4",
+    "rimraf": "^6.1.5",
     "tinyglobby": "^0.2.17",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "^5.1.2",
     "vue": "catalog:",
-    "vue-router": "^5.6.1",
+    "vue-router": "^5.7.6",
     "vue-tsc": "=3.1.5"
   },
   "engines": {
