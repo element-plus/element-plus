@@ -635,9 +635,12 @@ describe('InputNumber.vue', () => {
         </InputNumber>
       `,
     })
+    // A remount could render the right slots but replace the native input.
+    const originalInput = wrapper.get('input').element
 
     // 2. Both the forwarded content and its layout classes must update.
     await wrapper.setProps({ unit: 'kg' })
+    expect(wrapper.get('input').element).toBe(originalInput)
     expect(wrapper.get('.el-input__prefix').text()).toBe('≈')
     expect(wrapper.get('.el-input__suffix').text()).toBe('kg')
     expect(wrapper.get('.el-input').classes()).toContain('el-input--prefix')
@@ -645,6 +648,7 @@ describe('InputNumber.vue', () => {
 
     // 3. Removing the slots must not leave empty wrappers or stale classes.
     await wrapper.setProps({ unit: '' })
+    expect(wrapper.get('input').element).toBe(originalInput)
     expect(wrapper.find('.el-input__prefix').exists()).toBe(false)
     expect(wrapper.find('.el-input__suffix').exists()).toBe(false)
     expect(wrapper.get('.el-input').classes()).not.toContain('el-input--prefix')
