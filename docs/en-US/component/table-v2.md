@@ -58,6 +58,16 @@ table-v2/cell-templating
 
 :::
 
+## Customize cells with a template
+
+Use the `#cell` slot to customize cells in a Vue template. Here, `v-if` checks `column.key` so only the Status column displays a tag. For the Name column, the slot renders nothing and the table displays the default cell value.
+
+:::demo
+
+table-v2/cell-slot
+
+:::
+
 ## Table with selections
 
 Using customized cell renderer to allow selection for your table.
