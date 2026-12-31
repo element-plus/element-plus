@@ -68,13 +68,6 @@ const alias: AliasOptions = [
 export const getViteConfig = ({ mode }: { mode: string }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          silenceDeprecations: ['legacy-js-api'],
-        },
-      },
-    },
     server: {
       host: true,
       port: 2000,
