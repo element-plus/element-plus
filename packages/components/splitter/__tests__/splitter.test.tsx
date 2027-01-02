@@ -459,4 +459,62 @@ describe('Splitter', () => {
     await nextTick()
     expect(wrapper.find('.el-splitter__mask').exists()).toBeFalsy()
   })
+
+  it('should only start resizing with the left mouse button', async () => {
+    const onResizeStart = vi.fn()
+    const onResize = vi.fn()
+    const onResizeEnd = vi.fn()
+
+    const wrapper = mount(() => (
+      <div style={{ width: '400px', height: '400px' }}>
+        <ElSplitter
+          onResizeStart={onResizeStart}
+          onResize={onResize}
+          onResizeEnd={onResizeEnd}
+        >
+          <ElSplitterPanel>Left Panel</ElSplitterPanel>
+          <ElSplitterPanel>Right Panel</ElSplitterPanel>
+        </ElSplitter>
+      </div>
+    ))
+    await nextTick()
+    const panels = wrapper.findAll('.el-splitter-panel')
+    const splitBar = wrapper.find('.el-splitter-bar__dragger')
+
+    const startDrag = async (button: number) => {
+      const mousedown = new MouseEvent('mousedown', { bubbles: true, button })
+      Object.defineProperty(mousedown, 'pageX', { value: 200 })
+      splitBar.element.dispatchEvent(mousedown)
+
+      const mousemove = new MouseEvent('mousemove', { bubbles: true })
+      Object.defineProperty(mousemove, 'pageX', { value: 100 })
+      window.dispatchEvent(mousemove)
+      await nextTick()
+    }
+
+    const endDrag = async () => {
+      window.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }))
+      await nextTick()
+    }
+
+    // right and middle buttons
+    for (const button of [2, 1]) {
+      await startDrag(button)
+      expect(onResizeStart).not.toHaveBeenCalled()
+      expect(onResize).not.toHaveBeenCalled()
+      expect(splitBar.classes()).not.toContain(
+        'el-splitter-bar__dragger-active'
+      )
+      expect(panels[0].attributes('style')).toContain('flex-basis: 200px;')
+      await endDrag()
+    }
+
+    // left button
+    await startDrag(0)
+    expect(onResizeStart).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(panels[0].attributes('style')).toContain('flex-basis: 100px;')
+    await endDrag()
+    expect(onResizeEnd).toHaveBeenCalledWith(0, [100, 300])
+  })
 })
