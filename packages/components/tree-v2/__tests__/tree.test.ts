@@ -1345,6 +1345,248 @@ describe('Virtual Tree', () => {
     expect(wrapper.findAll('.expanded').length).toBe(2)
   })
 
+  test('filter clear should restore pre-filter expanded state', async () => {
+    const { treeRef, wrapper } = createTree({
+      data() {
+        return {
+          data: [
+            {
+              id: '1',
+              label: 'node-1',
+              children: [
+                {
+                  id: '1-1',
+                  label: 'node-1-1',
+                  children: [
+                    {
+                      id: '1-1-1',
+                      label: 'node-1-1-1',
+                    },
+                  ],
+                },
+                {
+                  id: '1-2',
+                  label: 'node-1-2',
+                  children: [
+                    {
+                      id: '1-2-1',
+                      label: 'node-1-2-1',
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: '2',
+              label: 'node-2',
+              children: [
+                {
+                  id: '2-1',
+                  label: 'node-2-1',
+                },
+              ],
+            },
+          ],
+          filterMethod(query: string, node: TreeNodeData) {
+            return node.label.includes(query)
+          },
+        }
+      },
+    })
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(0)
+
+    // Filter expands matching path
+    treeRef.filter('node-1-1-1')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-1-1',
+      'node-1-1-1',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(2)
+
+    // Subsequent non-empty filter keeps original pre-filter snapshot
+    treeRef.filter('node-1-2-1')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-1-2',
+      'node-1-2-1',
+    ])
+
+    // Clearing filter collapses back to initial state
+    treeRef.filter('')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(0)
+  })
+
+  test('filter clear should preserve defaultExpandedKeys and handle empty query directly', async () => {
+    const { treeRef, wrapper } = createTree({
+      data() {
+        return {
+          defaultExpandedKeys: ['2'],
+          data: [
+            {
+              id: '1',
+              label: 'node-1',
+              children: [
+                {
+                  id: '1-1',
+                  label: 'node-1-1',
+                },
+              ],
+            },
+            {
+              id: '2',
+              label: 'node-2',
+              children: [
+                {
+                  id: '2-1',
+                  label: 'node-2-1',
+                },
+              ],
+            },
+          ],
+          filterMethod(query: string, node: TreeNodeData) {
+            return node.label.includes(query)
+          },
+        }
+      },
+    })
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+      'node-2-1',
+    ])
+
+    // Calling filter('') directly should not expand node-1
+    treeRef.filter('')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+      'node-2-1',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(1)
+
+    // Filter to a non-matching query then clear should restore defaultExpandedKeys
+    treeRef.filter('not-found')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).length).toBe(0)
+
+    treeRef.filter('')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+      'node-2-1',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(1)
+  })
+
+  test('filter clear should still respect custom filterMethod hiding nodes on empty query', async () => {
+    const { treeRef, wrapper } = createTree({
+      data() {
+        return {
+          data: [
+            {
+              id: '1',
+              label: 'node-1',
+              children: [
+                {
+                  id: '1-1',
+                  label: 'hidden-child',
+                },
+              ],
+            },
+            {
+              id: '2',
+              label: 'node-2',
+            },
+          ],
+          filterMethod(query: string, node: TreeNodeData) {
+            if (node.label === 'hidden-child') return false
+            return node.label.includes(query)
+          },
+        }
+      },
+    })
+    await nextTick()
+    treeRef.filter('node-1')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+    ])
+
+    treeRef.filter('')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(0)
+    // Expand icon on node-1 should still be hidden since its only child is filtered out
+    expect(
+      wrapper.findAll(TREE_NODE_EXPAND_ICON_CLASS_NAME)[0].classes()
+    ).toContain('is-hidden')
+  })
+
+  test('setExpandedKeys during filter should not be overwritten on filter clear', async () => {
+    const { treeRef, wrapper } = createTree({
+      data() {
+        return {
+          data: [
+            {
+              id: '1',
+              label: 'node-1',
+              children: [
+                {
+                  id: '1-1',
+                  label: 'node-1-1',
+                },
+              ],
+            },
+            {
+              id: '2',
+              label: 'node-2',
+              children: [
+                {
+                  id: '2-1',
+                  label: 'node-2-1',
+                },
+              ],
+            },
+          ],
+          filterMethod(query: string, node: TreeNodeData) {
+            return node.label.includes(query)
+          },
+        }
+      },
+    })
+    await nextTick()
+    treeRef.filter('node-1-1')
+    await nextTick()
+    treeRef.setExpandedKeys(['2'])
+    treeRef.filter('')
+    await nextTick()
+    expect(wrapper.findAll(TREE_NODE_CLASS_NAME).map((n) => n.text())).toEqual([
+      'node-1',
+      'node-2',
+      'node-2-1',
+    ])
+    expect(wrapper.findAll('.expanded').length).toBe(1)
+  })
+
   describe('events', () => {
     test('current-change', async () => {
       const onCurrentChange = vi.fn()
