@@ -622,6 +622,39 @@ describe('InputNumber.vue', () => {
     ])
   })
 
+  /** Regression #25271: toggle the slots without remounting the input. */
+  test('updates conditional prefix and suffix slots', async () => {
+    // 1. Start with neither slot provided by the parent.
+    const wrapper = mount({
+      components: { InputNumber },
+      props: { unit: String },
+      template: `
+        <InputNumber>
+          <template v-if="unit" #prefix>≈</template>
+          <template v-if="unit" #suffix>{{ unit }}</template>
+        </InputNumber>
+      `,
+    })
+    // A remount could render the right slots but replace the native input.
+    const originalInput = wrapper.get('input').element
+
+    // 2. Both the forwarded content and its layout classes must update.
+    await wrapper.setProps({ unit: 'kg' })
+    expect(wrapper.get('input').element).toBe(originalInput)
+    expect(wrapper.get('.el-input__prefix').text()).toBe('≈')
+    expect(wrapper.get('.el-input__suffix').text()).toBe('kg')
+    expect(wrapper.get('.el-input').classes()).toContain('el-input--prefix')
+    expect(wrapper.get('.el-input').classes()).toContain('el-input--suffix')
+
+    // 3. Removing the slots must not leave empty wrappers or stale classes.
+    await wrapper.setProps({ unit: '' })
+    expect(wrapper.get('input').element).toBe(originalInput)
+    expect(wrapper.find('.el-input__prefix').exists()).toBe(false)
+    expect(wrapper.find('.el-input__suffix').exists()).toBe(false)
+    expect(wrapper.get('.el-input').classes()).not.toContain('el-input--prefix')
+    expect(wrapper.get('.el-input').classes()).not.toContain('el-input--suffix')
+  })
+
   test('use slot custom icon', async () => {
     const wrapper = mount(() => (
       <InputNumber

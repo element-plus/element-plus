@@ -3,6 +3,10 @@
     :class="[
       containerKls,
       {
+        [nsInput.b('group')]: $slots.prepend || $slots.append,
+        [nsInput.m('prefix')]: $slots.prefix || prefixIcon,
+        [nsInput.m('suffix')]:
+          $slots.suffix || suffixIcon || clearable || showPassword,
         [nsInput.bm('group', 'append')]: $slots.append,
         [nsInput.bm('group', 'prepend')]: $slots.prepend,
       },
@@ -58,7 +62,10 @@
         />
 
         <!-- suffix slot -->
-        <span v-if="suffixVisible" :class="nsInput.e('suffix')">
+        <span
+          v-if="$slots.suffix || suffixVisible"
+          :class="nsInput.e('suffix')"
+        >
           <span :class="nsInput.e('suffix-inner')">
             <el-icon
               v-if="renderClear"
@@ -192,7 +199,6 @@ import {
   shallowRef,
   toRef,
   useAttrs as useRawAttrs,
-  useSlots,
   watch,
 } from 'vue'
 import { useResizeObserver } from '@vueuse/core'
@@ -244,7 +250,6 @@ const props = withDefaults(defineProps<InputProps>(), inputPropsDefaults)
 const emit = defineEmits(inputEmits)
 
 const rawAttrs = useRawAttrs()
-const slots = useSlots()
 
 const containerKls = computed(() => [
   props.type === 'textarea' ? nsTextarea.b() : nsInput.b(),
@@ -252,10 +257,6 @@ const containerKls = computed(() => [
   nsInput.is('disabled', inputDisabled.value),
   nsInput.is('exceed', inputExceed.value),
   {
-    [nsInput.b('group')]: slots.prepend || slots.append,
-    [nsInput.m('prefix')]: slots.prefix || props.prefixIcon,
-    [nsInput.m('suffix')]:
-      slots.suffix || props.suffixIcon || props.clearable || props.showPassword,
     [nsInput.bm('suffix', 'password-clear')]:
       showClear.value && showPwdVisible.value,
     [nsInput.b('hidden')]: props.type === 'hidden',
@@ -394,9 +395,9 @@ const inputExceed = computed(
     // show exceed style if length of initial value greater then maxlength
     !!isWordLimitVisible.value && textLength.value > Number(maxlength.value)
 )
+// WHY: Conditional slots can change without invalidating a computed value.
 const suffixVisible = computed(
   () =>
-    !!slots.suffix ||
     !!props.suffixIcon ||
     props.clearable ||
     props.showPassword ||
