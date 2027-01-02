@@ -32,14 +32,6 @@ export default defineConfig(async ({ mode }): Promise<UserConfig> => {
     experimental: {
       bundledDev: true,
     },
-    css: {
-      preprocessorOptions: {
-        scss: {
-          // additionalData: `@use "/styles/custom.scss" as *;`,
-          silenceDeprecations: ['legacy-js-api'],
-        },
-      },
-    },
     resolve: {
       alias: [
         {
