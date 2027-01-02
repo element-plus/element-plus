@@ -70,7 +70,7 @@ const startPos = ref<[x: number, y: number] | null>(null)
 
 // Start dragging
 const onMousedown = (e: MouseEvent) => {
-  if (!props.resizable) return
+  if (!props.resizable || e.button !== 0) return
   startPos.value = [e.pageX, e.pageY]
   emit('moveStart', props.index)
   window.addEventListener('mouseup', onMouseUp)
