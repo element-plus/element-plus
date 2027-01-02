@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, unref } from 'vue'
-import { pick } from 'lodash-unified'
+import { pick } from 'es-toolkit/compat'
 import { ElTooltip } from '@element-plus/components/tooltip'
 import { addUnit, isArray } from '@element-plus/utils'
 import { useNamespace } from '@element-plus/hooks'

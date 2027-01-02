@@ -215,9 +215,9 @@ snapshots:
 				"@vue/shared": "3.5.25",
 				"@vue/test-utils": "2.4.6",
 				"@vueuse/core": "15.0.0",
-				"lodash-unified": {
-					"specifier": "^1.0.3",
-					"version": "1.0.3",
+				"es-toolkit": {
+					"specifier": "^1.53.0",
+					"version": "1.54.0",
 				},
 				"normalize-wheel-es": {
 					"specifier": "^1.2.0",
@@ -267,14 +267,6 @@ snapshots:
 				"@element-plus/utils": "workspace:*",
 				"@floating-ui/dom": "catalog:",
 				"@popperjs/core": "catalog:",
-				"@types/lodash": {
-					"specifier": "^4.17.24",
-					"version": "4.17.24",
-				},
-				"@types/lodash-es": {
-					"specifier": "^4.17.12",
-					"version": "4.17.12",
-				},
 				"@vueuse/core": "catalog:",
 				"async-validator": {
 					"specifier": "^4.2.5",
@@ -284,18 +276,7 @@ snapshots:
 					"specifier": "^1.11.20",
 					"version": "1.11.20",
 				},
-				"lodash": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
-				"lodash-es": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
-				"lodash-unified": {
-					"specifier": "^1.0.3",
-					"version": "1.0.3",
-				},
+				"es-toolkit": "catalog:",
 				"memoize-one": {
 					"specifier": "^6.0.0",
 					"version": "6.0.0",
@@ -572,10 +553,7 @@ snapshots:
 					"specifier": "^3.4.2",
 					"version": "3.4.2",
 				},
-				"lodash": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
+				"es-toolkit": "catalog:",
 				"magic-string": {
 					"specifier": "^1.4.3",
 					"version": "1.4.3",
@@ -715,18 +693,11 @@ snapshots:
 				"@element-plus/build": "workspace:*",
 				"@element-plus/build-constants": "workspace:*",
 				"@element-plus/build-utils": "workspace:*",
-				"@types/lodash-es": {
-					"specifier": "^4.17.12",
-					"version": "4.17.12",
-				},
 				"consola": {
 					"specifier": "^3.4.2",
 					"version": "3.4.2",
 				},
-				"lodash-es": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
+				"es-toolkit": "catalog:",
 				"octokit": {
 					"specifier": "^5.0.7",
 					"version": "5.0.7",
@@ -750,7 +721,7 @@ snapshots:
 				"@element-plus/utils": "workspace:^",
 				"@popperjs/core": "catalog:",
 				"@vueuse/core": "catalog:",
-				"lodash-unified": "catalog:",
+				"es-toolkit": "catalog:",
 			},
 			"devDependencies": {
 				"@element-plus/test-utils": "workspace:^",
@@ -786,14 +757,6 @@ snapshots:
 				},
 				"@floating-ui/dom": "catalog:",
 				"@popperjs/core": "catalog:",
-				"@types/lodash": {
-					"specifier": "^4.17.24",
-					"version": "4.17.24",
-				},
-				"@types/lodash-es": {
-					"specifier": "^4.17.12",
-					"version": "4.17.12",
-				},
 				"@vueuse/core": "catalog:",
 				"async-validator": {
 					"specifier": "^4.2.5",
@@ -803,18 +766,7 @@ snapshots:
 					"specifier": "^1.11.20",
 					"version": "1.11.20",
 				},
-				"lodash": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
-				"lodash-es": {
-					"specifier": "^4.18.1",
-					"version": "4.18.1",
-				},
-				"lodash-unified": {
-					"specifier": "^1.0.3",
-					"version": "1.0.3",
-				},
+				"es-toolkit": "catalog:",
 				"memoize-one": {
 					"specifier": "^6.0.0",
 					"version": "6.0.0",
@@ -844,7 +796,7 @@ snapshots:
 				"@floating-ui/dom": "catalog:",
 				"@popperjs/core": "catalog:",
 				"@vueuse/core": "catalog:",
-				"lodash-unified": "catalog:",
+				"es-toolkit": "catalog:",
 			},
 			"devDependencies": {
 				"@vue/test-utils": "catalog:",
@@ -860,7 +812,7 @@ snapshots:
 			"name": "@element-plus/test-utils",
 			"dependencies": {
 				"@vue/test-utils": "catalog:",
-				"lodash-unified": "catalog:",
+				"es-toolkit": "catalog:",
 				"vue": "catalog:",
 			},
 		},
@@ -891,7 +843,7 @@ snapshots:
 				"@element-plus/constants": "workspace:^",
 				"@element-plus/icons-vue": "catalog:",
 				"@vueuse/core": "catalog:",
-				"lodash-unified": "catalog:",
+				"es-toolkit": "catalog:",
 				"vue-component-type-helpers": "catalog:",
 			},
 			"devDependencies": {
@@ -1567,7 +1519,7 @@ snapshots:
 			"engines": {"node": ">=22.12.0"},
 			"dependencies": {
 				"@commitlint/types": "21.3.0",
-				"es-toolkit": "1.46.1",
+				"es-toolkit": "1.54.0",
 			},
 		},
 
@@ -1620,7 +1572,7 @@ snapshots:
 				"@commitlint/resolve-extends": "21.3.0",
 				"@commitlint/types": "21.3.0",
 				"cosmiconfig": "9.0.1",
-				"es-toolkit": "1.46.1",
+				"es-toolkit": "1.54.0",
 				"is-plain-obj": "4.1.0",
 				"jiti": "2.7.0",
 				"picocolors": "1.1.1",
@@ -1659,7 +1611,7 @@ snapshots:
 			"dependencies": {
 				"@commitlint/config-validator": "21.3.0",
 				"@commitlint/types": "21.3.0",
-				"es-toolkit": "1.46.1",
+				"es-toolkit": "1.54.0",
 				"global-directory": "5.0.0",
 				"resolve-from": "5.0.0",
 			},
@@ -7485,8 +7437,8 @@ snapshots:
 			},
 		},
 
-		"es-toolkit@1.46.1": {
-			"integrity": "sha512-5eNtXOs3tbfxXOj04tjjseeWkRWaoCjdEI+96DgwzZoe6c9juL49pXlzAFTI72aWC9Y8p7168g6XIKjh7k6pyQ==",
+		"es-toolkit@1.54.0": {
+			"integrity": "sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==",
 		},
 
 		"esbuild@0.25.12": {
