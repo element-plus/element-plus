@@ -164,18 +164,33 @@ export const useFocusReason = (): {
   lastUserFocusTimestamp: typeof lastUserFocusTimestamp
   lastAutomatedFocusTimestamp: typeof lastAutomatedFocusTimestamp
 } => {
+  let registered = false
+
   onMounted(() => {
-    if (focusReasonUserCount === 0) {
+    if (registered) return
+
+    // A previous instance may have unmounted before it mounted and left the
+    // shared counter below zero. Treat that as "no active users" so the
+    // document listeners can be attached again.
+    if (focusReasonUserCount <= 0) {
       document.addEventListener('mousedown', notifyFocusReasonPointer)
       document.addEventListener('touchstart', notifyFocusReasonPointer)
       document.addEventListener('keydown', notifyFocusReasonKeydown)
+      focusReasonUserCount = 0
     }
+
     focusReasonUserCount++
+    registered = true
   })
 
   onBeforeUnmount(() => {
+    // Vue still runs beforeUnmount when an instance is torn down before mount.
+    // Only the instance that registered may release the shared listeners.
+    if (!registered) return
+
+    registered = false
     focusReasonUserCount--
-    if (focusReasonUserCount <= 0) {
+    if (focusReasonUserCount === 0) {
       document.removeEventListener('mousedown', notifyFocusReasonPointer)
       document.removeEventListener('touchstart', notifyFocusReasonPointer)
       document.removeEventListener('keydown', notifyFocusReasonKeydown)
